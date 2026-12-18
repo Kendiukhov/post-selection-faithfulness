@@ -1,0 +1,400 @@
+% ===========================================================================
+% Theorem F: necessity relative to a class of alternatives
+% (intersection-union test on exact paired p-values).
+% PROOFS for the appendix (statements: paper/theory/thm_necessity_statement.tex).
+%
+% Contents
+%   1. Theorem thm:necessity                 (validity; sample size)
+%   2. Proposition prop:necessity-level      (the level actually attained)
+%   3. Proposition prop:necessity-components (several components)
+%   4. Proposition prop:necessity-margin     (bound on the necessity margin)
+%   5. Proposition prop:necessity-reference  (choice of the reference circuit)
+%   6. The claims made in Remark rem:necessity-reading
+%
+% Source: notes/theory_v2.md, Theorem F, in the version corrected by the
+% referee. Every number quoted in the statements was recomputed exactly
+% (binomial sums; no Monte Carlo).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   eq:necessity-cells, eq:necessity-conditional, eq:necessity-bernstein,
+%   eq:necessity-events, eq:necessity-quadratic, eq:necessity-wallis,
+%   eq:necessity-cp                                             (equations)
+% Labels used from elsewhere:
+%   def:necessity-test, thm:necessity, prop:necessity-level,
+%   prop:necessity-components, prop:necessity-margin,
+%   prop:necessity-reference, rem:necessity-reading
+%                                        (thm_necessity_statement.tex)
+%   def:selection-setting, lem:selection-pvalues
+%                                        (thm_selection_statement.tex)
+%   def:exact-bounds                     (thm_exact_statement.tex)
+% Citation keys: boucheron2013concentration, hoeffding1963probability,
+%   clopper1934use (in the agreed list); holm1979simple (NOT in the agreed
+%   list; a bibliography entry must be added).
+% ===========================================================================
+
+\subsection{Proof of Theorem~\ref{thm:necessity}}
+
+Throughout this section all probabilities are conditional on
+$\mathcal{F}_{\mathrm{disc}}$, as in Definition~\ref{def:necessity-test}. For
+an alternative $a\in A$ write
+\begin{equation}
+\label{eq:necessity-cells}
+q^{+}_a=\Prb\big(\varphi(c;Z)=1,\ \varphi(a;Z)=0\big),
+\qquad
+q^{-}_a=\Prb\big(\varphi(c;Z)=0,\ \varphi(a;Z)=1\big),
+\end{equation}
+so that $d_a=q^{+}_a+q^{-}_a$ and $\Delta_a=q^{+}_a-q^{-}_a$. Each
+instance $Z_i$ is, independently of the others, a win of $c$ (probability
+$q^{+}_a$), a win of $a$ (probability $q^{-}_a$) or a tie. Hence
+$D_a\sim\Bin(n,d_a)$ and, if $d_a>0$,
+\begin{equation}
+\label{eq:necessity-conditional}
+\text{conditionally on } D_a=D\ge1:\qquad W_a\sim\Bin(D,\rho_a),
+\qquad \rho_a=\frac{q^{+}_a}{q^{+}_a+q^{-}_a},
+\end{equation}
+and $\Delta_a=d_a(2\rho_a-1)$.
+
+\paragraph{Part (a)}
+Let $a_0\in A$ with $\theta(a_0)\ge\theta(c)$. Since $p_A\ge p(a_0,c)$, the
+event $\{p_A\le u\}$ is contained in $\{p(a_0,c)\le u\}$; this is the first
+inequality. For the second, there is nothing to prove if $u=1$; let
+$u\in[0,1)$. If $d_{a_0}=0$, then $D_{a_0}=0$ and $p(a_0,c)=1>u$ almost
+surely. Otherwise $\rho_{a_0}\le1/2$, because
+$\Delta_{a_0}=\theta(c)-\theta(a_0)\le0$. On the event $\{D_{a_0}=0\}$ we have
+$p(a_0,c)=1>u$. For $D\ge1$, by \eqref{eq:necessity-conditional} and
+Lemma~\ref{lem:selection-pvalues}(i), applied conditionally on $D_{a_0}=D$
+with $N=D$, $\mu=\rho_{a_0}$ and $\tau=1/2$,
+\begin{align*}
+\Prb\big(p(a_0,c)\le u\mid D_{a_0}=D\big)
+&=\Prb\big(\bar B(W_{a_0};D,\tfrac12)\le u\mid D_{a_0}=D\big)\\
+&\le s(D,\tfrac12,u)\;\le\;u .
+\end{align*}
+Averaging over the distribution of $D_{a_0}$ gives
+$\Prb\big(p(a_0,c)\le u\big)\le u$.
+
+\paragraph{Part (b)}
+We use two classical inequalities. First, Hoeffding's inequality
+\citep[Thm.~2]{hoeffding1963probability} for the $\Bin(D,\tfrac12)$
+distribution: for $D\ge1$ and $t\ge0$,
+$\Prb\big(\Bin(D,\tfrac12)\ge D/2+t\big)\le\exp(-2t^2/D)$. Second, Bernstein's
+inequality in the form of \citet[Thm.~2.10]{boucheron2013concentration}: if
+$\zeta_1,\dots,\zeta_n$ are independent and centred, $\zeta_i\le b$ almost
+surely for a constant $b>0$, and $\sum_i\Ex\zeta_i^2\le v$ with $v>0$, then
+for every $t>0$
+\begin{equation}
+\label{eq:necessity-bernstein}
+\Prb\Big(\sum_{i=1}^{n}\zeta_i\ge\sqrt{2vt}+\frac{bt}{3}\Big)\;\le\;e^{-t}.
+\end{equation}
+(Their theorem requires
+$\sum_i\Ex(\zeta_i)_+^q\le\tfrac12q!\,v\,(b/3)^{q-2}$ for every integer
+$q\ge3$; this holds because $(\zeta_i)_+^q\le b^{q-2}\zeta_i^2$ and
+$q!\ge2\cdot3^{q-2}$.)
+
+Fix $a\in A$ and write $\Delta=\Delta_a$, $d=d_a$, $W=W_a$, $V=V_a$ and
+$D=D_a$; note that $d\ge\Delta>0$. Let
+$\xi_i=\varphi(c;Z_i)-\varphi(a;Z_i)\in\{-1,0,1\}$, so that
+\[
+R:=\sum_{i=1}^{n}\xi_i=W-V,
+\qquad
+D=\sum_{i=1}^{n}|\xi_i| ,
+\qquad
+W=\frac{D+R}{2}.
+\]
+If $D\ge1$ and $R\ge0$, Hoeffding's inequality with $t=R/2$ gives
+$p(a,c)=\bar B\big(\tfrac{D+R}{2};D,\tfrac12\big)\le\exp\{-R^2/(2D)\}$. Hence
+\begin{equation}
+\label{eq:necessity-events}
+D\ge1\ \text{ and }\ R\ge\sqrt{2D\,\ell_u}
+\quad\Longrightarrow\quad p(a,c)\le e^{-\ell_u}=u .
+\end{equation}
+The $\xi_i$ are i.i.d.\ with mean $\Delta$ and
+$\Var\xi_i\le\Ex\xi_i^2=d$, and the $|\xi_i|$ are i.i.d.\ Bernoulli$(d)$.
+Apply \eqref{eq:necessity-bernstein} with $t=\ell_\beta$ twice: to
+$\zeta_i=\Delta-\xi_i$, for which $\zeta_i\le2$ and
+$\sum_i\Ex\zeta_i^2\le nd$ (so that $b=2$ and $v=nd$), and to
+$\zeta_i=|\xi_i|-d$, for which $\zeta_i\le1$ and
+$\sum_i\Ex\zeta_i^2=nd(1-d)\le nd$ (so that $b=1$ and $v=nd$). Since
+$\sum_i(\Delta-\xi_i)=n\Delta-R$ and $\sum_i(|\xi_i|-d)=D-nd$, each of the
+following two events has probability at least $1-e^{-\ell_\beta}$:
+\begin{align*}
+R&>n\Delta-\sqrt{2nd\,\ell_\beta}-\frac{2\ell_\beta}{3},\\
+D&<nd+\sqrt{2nd\,\ell_\beta}+\frac{\ell_\beta}{3}
+\;\le\;\Big(\sqrt{nd}+\sqrt{\ell_\beta/2}\Big)^2 .
+\end{align*}
+On the second event
+$\sqrt{2D\,\ell_u}\le\sqrt{2nd\,\ell_u}+\sqrt{\ell_u\ell_\beta}$. Suppose that
+\begin{equation}
+\label{eq:necessity-quadratic}
+n\Delta\;\ge\;\sqrt{2nd}\,\Big(\sqrt{\ell_u}+\sqrt{\ell_\beta}\Big)+\sqrt{\ell_u\ell_\beta}+\frac{2\ell_\beta}{3}.
+\end{equation}
+Then, on both events,
+$R>\sqrt{2nd\,\ell_u}+\sqrt{\ell_u\ell_\beta}\ge\sqrt{2D\,\ell_u}$; in
+particular $R>0$, hence $D\ge R\ge1$, and \eqref{eq:necessity-events} gives
+$p(a,c)\le u$. Consequently
+$\Prb\big(p(a,c)>u\big)\le2e^{-\ell_\beta}=\beta/|A|$ under
+\eqref{eq:necessity-quadratic}.
+
+It remains to see that the condition of the theorem implies
+\eqref{eq:necessity-quadratic}. With $y=\sqrt n$,
+$b_0=\sqrt{2d}\,(\sqrt{\ell_u}+\sqrt{\ell_\beta})$ and
+$\kappa=\sqrt{\ell_u\ell_\beta}+2\ell_\beta/3$,
+\eqref{eq:necessity-quadratic} reads $\Delta y^2-b_0y-\kappa\ge0$, which holds
+when $y\ge\big(b_0+\sqrt{b_0^2+4\Delta\kappa}\big)/(2\Delta)$. Since
+$\big(b_0+\sqrt{b_0^2+4\Delta\kappa}\big)^2\le2b_0^2+2(b_0^2+4\Delta\kappa)=4b_0^2+8\Delta\kappa$,
+this is implied by
+\[
+n\;\ge\;\frac{b_0^2}{\Delta^2}+\frac{2\kappa}{\Delta}
+=\frac{2d}{\Delta^2}\Big(\sqrt{\ell_u}+\sqrt{\ell_\beta}\Big)^2
++\frac{2}{\Delta}\Big(\sqrt{\ell_u\ell_\beta}+\frac{2\ell_\beta}{3}\Big),
+\]
+which is the term of index $a$ in the maximum of the statement. Under the
+condition of the theorem this holds for every $a\in A$, and the union bound
+gives
+$\Prb(p_A>u)\le\sum_{a\in A}\Prb\big(p(a,c)>u\big)\le\beta$.
+\hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:necessity-level}}
+
+\paragraph{Part (a)}
+Let $D\ge1$ and $x=x_u(D,\tfrac12)\in\{1,\dots,D+1\}$. By definition
+$s(D,\tfrac12,u)=\bar B(x;D,\tfrac12)\le u$. Moreover
+$\bar B(x-1;D,\tfrac12)>u$: by the minimality of $x$ if $x\ge2$, and because
+$\bar B(0;D,\tfrac12)=1$ if $x=1$. Since
+$\bar B(x-1;D,\tfrac12)-\bar B(x;D,\tfrac12)=\Prb\big(\Bin(D,\tfrac12)=x-1\big)$
+and the largest point probability of the $\Bin(D,\tfrac12)$ distribution is
+$\binom{D}{\lfloor D/2\rfloor}2^{-D}$,
+\[
+s(D,\tfrac12,u)\;>\;u-\binom{D}{\lfloor D/2\rfloor}2^{-D}.
+\]
+We now show that
+\begin{equation}
+\label{eq:necessity-wallis}
+\binom{D}{\lfloor D/2\rfloor}2^{-D}\;\le\;\sqrt{\frac{2}{\pi D}}
+\qquad\text{for every } D\ge1 .
+\end{equation}
+Let $w_m=\binom{2m}{m}4^{-m}$ for $m\ge1$. Then
+$w_{m+1}/w_m=(2m+1)/(2m+2)$, so that
+\[
+\frac{(m+1)\,w_{m+1}^2}{m\,w_m^2}=\frac{(2m+1)^2}{4m(m+1)}>1 :
+\]
+the sequence $m\,w_m^2$ is increasing. Its limit is $1/\pi$ by Wallis's
+product formula, so $w_m\le(\pi m)^{-1/2}$ for every $m\ge1$. If $D=2m$, the
+left-hand side of \eqref{eq:necessity-wallis} is $w_m\le\sqrt{2/(\pi D)}$. If
+$D=2m-1$, it is
+$\binom{2m-1}{m-1}2^{-(2m-1)}=\tfrac12\binom{2m}{m}2^{-(2m-1)}=w_m
+\le\sqrt{2/(\pi(D+1))}<\sqrt{2/(\pi D)}$.
+This proves \eqref{eq:necessity-wallis} and the two-sided bound on
+$s(D,\tfrac12,u)$.
+
+Since $s(0,\tfrac12,u)=0$ and $s(D,\tfrac12,u)\le u$ for $D\ge1$,
+$S_n(d,u)\le u$. For the limit, let $nd>0$ and $D\sim\Bin(n,d)$, so that
+$u-S_n(d,u)=\Ex\big[u-s(D,\tfrac12,u)\big]$. The integrand is at most $u$
+always, and on the event $\{D>nd/2\}$ it is less than
+$\sqrt{2/(\pi D)}<2/\sqrt{\pi nd}$. By Chebyshev's inequality,
+$\Prb(D\le nd/2)\le nd(1-d)/(nd/2)^2=4(1-d)/(nd)$. Hence
+\[
+0\;\le\;u-S_n(d,u)\;\le\;\frac{4u(1-d)}{nd}+\frac{2}{\sqrt{\pi nd}},
+\]
+which tends to $0$ as $nd\to\infty$.
+
+\paragraph{Part (b)}
+Let $\theta(a_0)=\theta(c)$, so that $q^{+}_{a_0}=q^{-}_{a_0}=d_{a_0}/2$ in
+\eqref{eq:necessity-cells}. If $d_{a_0}=0$, then $p(a_0,c)=1$ almost surely
+and $\Prb\big(p(a_0,c)\le u\big)=0=S_n(0,u)$. If $d_{a_0}>0$, then
+$\rho_{a_0}=1/2$ in \eqref{eq:necessity-conditional}, and
+Lemma~\ref{lem:selection-pvalues}(i) with $\mu=\tau=1/2$ gives
+$\Prb\big(p(a_0,c)\le u\mid D_{a_0}=D\big)=s(D,\tfrac12,u)$ for every
+$D\ge1$; the same holds for $D=0$, both sides being $0$. As
+$D_{a_0}\sim\Bin(n,d_{a_0})$, averaging gives
+$\Prb\big(p(a_0,c)\le u\big)=S_n(d_{a_0},u)$. The upper bound on
+$\Prb(p_A\le u)$ is the first inequality of
+Theorem~\ref{thm:necessity}(a), and $S_n(d_{a_0},u)\le u$ by part~(a). For
+the lower bound,
+\[
+\{p_A\le u\}=\bigcap_{a\in A}\{p(a,c)\le u\}
+\;\supseteq\;\{p(a_0,c)\le u\}\setminus\bigcup_{a\ne a_0}\{p(a,c)>u\},
+\]
+and, by the union bound, the probability of the event on the right is at
+least $S_n(d_{a_0},u)$ minus $\sum_{a\ne a_0}\Prb\big(p(a,c)>u\big)$.
+\hfill$\square$
+
+\paragraph{The numerical values quoted after the proposition}
+The values of $S_n(d,u)$ are finite sums of binomial probabilities. For
+$u=0.05$, $s(D,\tfrac12,u)=0$ for $D\le4$, because then
+$\bar B(x;D,\tfrac12)\ge2^{-D}>u$ for every $x\le D$; hence $S_n(d,u)=0$ for
+$n\le4$. For the example with two ties, let $N_1$ be the number of
+instances on which $c$ succeeds, so that $N_1\sim\Bin(n,\theta(c))$. An
+alternative that is exactly tied with $c$, with discordance $d$, fails on an
+instance on which $c$ succeeds with probability $d/(2\theta(c))$ and
+succeeds on one on which $c$ fails with probability $d/(2(1-\theta(c)))$.
+When the scores of the alternatives are conditionally independent given those
+of $c$, each alternative has, given $N_1$,
+$W_a\sim\Bin\big(N_1,d/(2\theta(c))\big)$ and
+$V_a\sim\Bin\big(n-N_1,d/(2(1-\theta(c)))\big)$, independently of each other
+and of the other alternatives. With $g(N_1)$ the conditional probability,
+given $N_1$, that $p(a,c)\le u$, the probability that $r$ such alternatives
+are all rejected is $\Ex\big[g(N_1)^{r}\big]$, which is a finite sum; for
+$\theta(c)=0.9$,
+$n=1000$, $d=0.1$ and $u=0.05$ it is $0.0403$ for one alternative and
+$0.0048$ for two.
+
+\subsection{Proof of Proposition~\ref{prop:necessity-components}}
+
+\paragraph{Part (a)}
+Let $A=A_1\cup\dots\cup A_s$, a finite non-empty set determined by
+$\mathcal{F}_{\mathrm{disc}}$. Then $\max_{j\le s}p_j=\max_{a\in A}p(a,c)=p_A$,
+and the hypothesis ``at least one component is not necessary relative to its
+class'' says that some $a\in A$ has $\theta(a)\ge\theta(c)$. The claim is
+Theorem~\ref{thm:necessity}(a) for this set $A$.
+
+\paragraph{Part (b)}
+Let $I_0$ be the set of components that are not necessary relative to their
+class and $s_0=|I_0|\le s$; if $s_0=0$ there is nothing to prove. By
+Theorem~\ref{thm:necessity}(a), $\Prb(p_j\le u)\le u$ for every $j\in I_0$
+and every $u$. Let $E$ be the event that $p_j>\alpha/s_0$ for every
+$j\in I_0$; by the union bound, $\Prb(E)\ge1-\alpha$. On $E$ no component of
+$I_0$ has $p_j\le\alpha/s$, because $\alpha/s\le\alpha/s_0$; this is the claim
+for the first rule. Holm's procedure orders the p-values,
+$p_{(1)}\le\dots\le p_{(s)}$, and rejects the hypotheses of ranks
+$1,\dots,i^{\ast}$, where $i^{\ast}$ is the largest $i$ such that
+$p_{(i')}\le\alpha/(s-i'+1)$ for every $i'\le i$. Suppose that on $E$ it
+rejects a component of $I_0$, and let $i$ be the smallest rank of such a
+component. The $i-1$ components of smaller rank are not in $I_0$, so
+$i-1\le s-s_0$, and the rejection requires
+$p_{(i)}\le\alpha/(s-i+1)\le\alpha/s_0$, which contradicts the definition of
+$E$. Hence neither rule declares a component of $I_0$ necessary on $E$. The
+argument for the second rule is that of \citet{holm1979simple}.
+
+\paragraph{The uncorrected rule}
+In the design described at the end of the proof of
+Proposition~\ref{prop:necessity-level}, let each of the $s$ classes consist of
+one alternative that is exactly tied with $c$. No component is necessary, and
+the probability that at least one $p_j$ is at most $\alpha$ is
+$1-\Ex\big[(1-g(N_1))^{s}\big]$, a finite sum. For $\theta(c)=0.9$, $n=1000$,
+$d=0.1$ and $\alpha=0.05$ it equals $0.0758$, $0.1624$, $0.3987$ and $0.7812$
+for $s=2$, $5$, $20$ and $144$, all of which exceed $\alpha$; with $\alpha/s$
+in place of $\alpha$ the corresponding values are $0.0379$, $0.0358$,
+$0.0310$ and $0.0272$. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:necessity-margin}}
+
+\paragraph{Part (a)}
+Let $a^{\ast}\in A$ attain the minimum of $\Delta_a$; it is determined by the
+population, not by the sample. Since $L\le L_{a^{\ast}}$ and
+$\nu=\Delta_{a^{\ast}}$, the event $\{\nu<L\}$ is contained in
+$\{\Delta_{a^{\ast}}<L_{a^{\ast}}\}$, which has probability at most $\alpha$.
+
+\paragraph{Part (b): the Clopper--Pearson bound}
+For $1\le x\le N$ the function $q\mapsto\bar B(x;N,q)$ is a polynomial with
+derivative $N\binom{N-1}{x-1}q^{x-1}(1-q)^{N-x}>0$ on $(0,1)$; it is therefore
+continuous and strictly increasing on $[0,1]$, from $0$ to $1$. So the
+equation $\bar B(x;N,q)=\delta$ has a unique root in $(0,1)$, which is
+$\LCP(x,N;\delta)$ (Definition~\ref{def:exact-bounds}), and for every
+$q\in[0,1]$
+\begin{equation}
+\label{eq:necessity-cp}
+q<\LCP(x,N;\delta)\quad\Longleftrightarrow\quad\bar B(x;N,q)<\delta
+\qquad(1\le x\le N).
+\end{equation}
+If $X\sim\Bin(N,q)$, then $\Prb\big(q<\LCP(X,N;\delta)\big)\le\delta$
+\citep{clopper1934use}. Indeed, since $\LCP(0,N;\delta)=0$, the event is
+$\{X\ge1,\ \bar B(X;N,q)<\delta\}$ by \eqref{eq:necessity-cp}. It has
+probability $0$ if $q=0$, because then $X=0$ almost surely, and also if
+$q=1$, because then $X=N$ almost surely and $\bar B(N;N,1)=1$. For
+$q\in(0,1)$ it is contained in $\{\bar B(X;N,q)\le\delta\}$, which has
+probability at most $\delta$ by Lemma~\ref{lem:selection-pvalues}(i) with
+$\mu=\tau=q$.
+
+\paragraph{Part (b): validity of $L_a$}
+Fix $a\in A$ and write $d=d_a$ and $\rho=\rho_a$, with $\rho_a$ as in
+\eqref{eq:necessity-conditional} if $d>0$ and $\rho=1/2$ if $d=0$; in both
+cases $\Delta_a=d(2\rho-1)$. Let $E_1=\{d<\underline d_a\}$ and
+$E_2=\{\rho<\underline\rho_a\}$. Since $D_a\sim\Bin(n,d)$,
+$\Prb(E_1)\le\alpha/2$. On $\{D_a=0\}$ we have
+$\underline\rho_a=0\le\rho$, so $E_2\subseteq\{D_a\ge1\}$; this event has
+probability $0$ if $d=0$, and if $d>0$ then, by
+\eqref{eq:necessity-conditional},
+$\Prb\big(\rho<\LCP(W_a,D;\alpha/2)\mid D_a=D\big)\le\alpha/2$ for every
+$D\ge1$. Hence $\Prb(E_2)\le\alpha/2$. Outside $E_1\cup E_2$ we have
+$d\ge\underline d_a\ge0$ and $\rho\ge\underline\rho_a$, and then
+$\Delta_a\ge L_a$:
+\begin{itemize}
+\item if $\underline\rho_a>1/2$, then $2\rho-1\ge2\underline\rho_a-1>0$ and
+$\Delta_a=d(2\rho-1)\ge\underline d_a(2\underline\rho_a-1)=L_a$;
+\item otherwise $2\underline\rho_a-1\le0$, and
+$\Delta_a=d(2\rho-1)\ge d(2\underline\rho_a-1)\ge2\underline\rho_a-1=L_a$,
+the last step because $0\le d\le1$.
+\end{itemize}
+Therefore $\Prb(\Delta_a<L_a)\le\Prb(E_1)+\Prb(E_2)\le\alpha$.
+
+\paragraph{Part (b): when the bound is positive}
+In the second case of its definition $L_a\le0$, so $L_a>0$ if and only if
+$\underline\rho_a>1/2$ and $\underline d_a>0$. If $\underline\rho_a>1/2$ then
+$W_a\ge1$, hence $D_a\ge1$ and $\underline d_a=\LCP(D_a,n;\alpha/2)>0$. So
+$L_a>0$ if and only if $\underline\rho_a>1/2$. For $W_a\ge1$, by
+\eqref{eq:necessity-cp} with $q=1/2$, $\underline\rho_a>1/2$ if and only if
+$\bar B(W_a;D_a,\tfrac12)<\alpha/2$, that is, $p(a,c)<\alpha/2$; for $W_a=0$
+both $\underline\rho_a>1/2$ and $p(a,c)<\alpha/2$ are false, because
+$\underline\rho_a=0$ and $p(a,c)=1$. Hence $L_a>0$ if and only if
+$p(a,c)<\alpha/2$, and $L=\min_aL_a>0$ if and only if
+$p_A=\max_ap(a,c)<\alpha/2$. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:necessity-reference}}
+
+\paragraph{Part (a)}
+Let $W$ be the number of instances on which $a$ succeeds and $b$ fails,
+and $D$ the number of instances on which the two circuits disagree, so
+that $b$ wins $D-W$ times and
+$\thetahat_n(a)-\thetahat_n(b)=(2W-D)/n$. Since $\theta(a)=\theta(b)$, a
+discordant instance is a win of $a$ with probability $1/2$; hence
+$D\sim\Bin(n,d)$ and, conditionally on $D$, $W\sim\Bin(D,\tfrac12)$. The
+circuit with the larger sample mean has $\max(W,D-W)$ wins over the other
+one, so that $p_A=\bar B\big(\max(W,D-W);D,\tfrac12\big)$; when the sample
+means are tied, $W=D-W$ and this holds whichever circuit is taken as $c$. Let
+$u\in(0,1/2)$ and $D\ge1$. By Lemma~\ref{lem:selection-pvalues}(i),
+$p_A\le u$ if and only if $\max(W,D-W)\ge x_u(D,\tfrac12)$. For every integer
+$x\le D/2$, the symmetry of the $\Bin(D,\tfrac12)$ distribution about $D/2$
+gives $\bar B(x;D,\tfrac12)\ge\Prb\big(\Bin(D,\tfrac12)\ge D/2\big)\ge1/2>u$;
+therefore $x_u(D,\tfrac12)>D/2$. It follows that the events
+$\{W\ge x_u(D,\tfrac12)\}$ and $\{D-W\ge x_u(D,\tfrac12)\}$ are disjoint, and
+each has conditional probability $s(D,\tfrac12,u)$, because $W$ and $D-W$ are
+both $\Bin(D,\tfrac12)$ given $D$. Hence
+$\Prb(p_A\le u\mid D)=2s(D,\tfrac12,u)$ for $D\ge1$; for $D=0$ both sides are
+$0$. Averaging over $D\sim\Bin(n,d)$ gives $\Prb(p_A\le u)=2S_n(d,u)$. By
+Proposition~\ref{prop:necessity-level}, $S_n(d,u)$ is the level of the test
+when $c$ is fixed in advance, and it tends to $u$ as $nd\to\infty$.
+
+\paragraph{Part (b)}
+Let $p^{(i)}$ be the p-value $p_{A_i}$ computed with reference circuit $c_i$,
+let $I_0$ be the set of indices $i$ for which the union null of the pair
+$(c_i,A_i)$ is true, and let $\hat\imath$ be the index chosen by the data. The
+event in question is contained in
+$\bigcup_{i\in I_0}\{p^{(i)}\le u/M\}$. By Theorem~\ref{thm:necessity}(a)
+each of these at most $M$ events has probability at most $u/M$, whatever the
+rule that selects $\hat\imath$, and the union bound gives the claim.
+\hfill$\square$
+
+\subsection{The claims made in Remark~\ref{rem:necessity-reading}}
+
+\emph{Item (i).} Since $W_a\le D_a$,
+$p(a,c)\ge\Prb\big(\Bin(D_a,\tfrac12)=D_a\big)=2^{-D_a}$. Hence
+$p(a,c)\le\alpha$ requires $D_a\ge\log_2(1/\alpha)$, which is $4.32$ at
+$\alpha=0.05$.
+
+\emph{Item (ii).} For each $a$ with $\theta(a)\ge\theta(c)$,
+Theorem~\ref{thm:necessity}(a) applied to the class $\{a\}$ gives
+$\Prb\big(p(a,c)\le\alpha/|A|\big)\le\alpha/|A|$. By the union bound over the
+at most $|A|$ such alternatives, with probability at least $1-\alpha$ every
+one of them has $p(a,c)>\alpha/|A|$.
+
+\emph{Item (iii).} The proofs of Theorem~\ref{thm:necessity}(a), of
+Proposition~\ref{prop:necessity-components} and of
+Proposition~\ref{prop:necessity-reference}(b) use one property of the
+p-values only: $\Prb\big(p(a,c)\le u\big)\le u$ for every $u\in[0,1]$
+whenever $\theta(a)\ge\theta(c)$. For scores in $[0,1]$, the variables
+$Y_{a,i}=\big(\varphi(c;Z_i)-\varphi(a;Z_i)+1\big)/2$ are i.i.d.\ with values
+in $[0,1]$ and mean $(1+\Delta_a)/2$, which is at most $1/2$ when
+$\theta(a)\ge\theta(c)$. Lemma~\ref{lem:selection-pvalues}(ii) with $N=n$ and
+$\tau=1/2$ shows that the p-value of the remark has this property.
+\hfill$\square$

@@ -1,0 +1,24 @@
+A circuit found in a neural network is reported with a faithfulness score
+measured on a finite set of prompts, after a search, and read component by
+component. We ask which of these statements the data support, and measure the
+answers on circuits returned by real discovery pipelines. Because all
+candidate circuits are scored on the same prompts, what matters for two
+circuits is their discordance, the probability that they disagree on a
+prompt. As in covariance-adaptive best-arm identification, discordance $d$
+and gap $\Delta$ set the number of prompts needed to tell circuits apart:
+about $(d/\Delta^2)\log(1/\alpha)$ to exclude one close rival, and
+$(d/\Delta^2)\log m$ to single out the best of $m$ near-ties. We give
+finite-sample confidence sets for the best circuit of a declared class;
+verdicts that a component is necessary relative to named rivals, replaceable
+by a named substitute, or unresolved, with a query bound showing that, for
+rivals evaluated as black boxes, necessity cannot be certified without
+evaluating a constant fraction of them; certificates for new templates and
+their ceiling; and a size rule with a guarantee. Under a protocol written
+before the confirmatory runs, on GPT-2 small: a mask learned over
+\TOneUnitsTotal{} units from $96$ indirect-object prompts reproduces the
+model's output distribution on $\TOneSmallKlSamePct\%$ of its own prompts and
+$\TOneSmallKlFreshPct\%$ of fresh ones; twenty discovery runs on that task
+return twenty different circuits, and $100$ prompts separate two that differ by at least a
+point with average probability \RivIoiKNinetyPrompt--\RivIoiKEightyPrompt{}; in the
+published indirect-object circuit, \AbstractTrialSentence{}; prompt-level
+intervals fail for new templates; and \AbstractMediumSentence{}.

@@ -6,6 +6,53 @@
 [`submission/manuscript.pdf`](https://github.com/Kendiukhov/post-selection-faithfulness/blob/main/submission/manuscript.pdf) (journal version)
 · archived at [`10.5281/zenodo.21891261`](https://doi.org/10.5281/zenodo.21891261)
 
+## Second version (in preparation)
+
+The second version of this work is a different paper: *Which Circuits Can the Data Tell
+Apart? Confidence Sets, Component Verdicts and the Limits of Certification in Circuit
+Discovery* (source: `paper/main_v2.tex`, technical supplement: `paper/supplement.tex`).
+It asks which statements about a discovered circuit the data support: how faithful it is
+after a search, whether the data can tell it apart from its rivals, which of its components
+are necessary or replaceable, what holds for new prompt templates, and how to choose its size.
+
+| What | Where |
+|---|---|
+| Exact bounds, template-level bounds and ceilings | `src/psf/exact.py` |
+| Confidence sets for the best circuit, component statements | `src/psf/identify.py` |
+| Three-way component verdicts, near-best sets, cut sets | `src/psf/trials.py` |
+| Anytime-valid sets and racing | `src/psf/racing.py` |
+| Size rules with guarantees | `src/psf/sizing.py` |
+| Reference procedures (split-sample set, model confidence set) | `src/psf/baselines.py` |
+| Counterfactual patching engine for GPT-2 (heads, MLP layers, neurons) | `src/psf/lm.py` |
+| Edge-level engine with EAP / EAP-IG (built and tested, not used in the paper) | `src/psf/lm_edges.py` |
+| Five tasks with 215-222 screened templates each | `data/tasks/`, `src/psf/lmtasks.py`, `results/tasks/` |
+| Analysis protocol, written before the confirmatory runs, with every amendment | `PROTOCOL.md` |
+| Control circuits for the component trials; size calibration for a second model | `experiments/trial_controls.py`, `experiments/calibrate_sizes.py` |
+| Experiments and analyses | `experiments/` (see `experiments/README.md`) |
+| Every number, table and figure of the paper from stored results | `experiments/make_paper_assets.py` |
+
+The language-model experiments need a GPU (Apple MPS or CUDA) and the GPT-2 weights; every
+analysis, table and figure is recomputed from the stored score matrices without one:
+
+```
+PYTHONDONTWRITEBYTECODE=1 python experiments/make_paper_assets.py
+cd paper && latexmk -pdf main_v2.tex
+```
+
+## Status of the first version (erratum)
+
+The first version (release 0.1.0: the archived release and the paper linked above) contains errors, found by
+an independent audit on 2026-12-18. They are listed in [`CHANGELOG.md`](CHANGELOG.md) under "Corrections to the
+first version"; the affected functions are kept for reproducibility and emit `KnownDefectWarning`. The text
+below still describes the first version. Three errors change a conclusion:
+
+1. The headline "59% coverage against 99%" is largely the failure of a normal-theory interval for a binary
+   score near 1, which occurs without any search, made worse by the search: with an exact interval the search
+   costs about 7 points of coverage on IOI, with the normal-theory interval about 24.
+2. Sample splitting, the remedy proposed for adaptive search, used a t interval on the held-out half and
+   under-covers (0.16 to 0.87 at a nominal 0.95); with an exact bound on that half it is valid.
+3. The wild cluster bootstrap under-covers for skewed scores, and the IOI template experiment was confounded.
+
 Mechanistic interpretability reports a faithfulness score — interchange-intervention
 accuracy, logit difference recovered, behavioural agreement under ablation — for a
 circuit that was *selected* by maximising that same score on the same interventions.

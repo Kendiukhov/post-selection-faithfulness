@@ -1,0 +1,123 @@
+\section{Introduction}
+\label{sec:intro}
+
+Circuit discovery explains a behaviour of a neural network by a small part of
+it: a set of attention heads, neurons or edges that, when everything else is
+replaced by its activation on a corrupted input, still produces the behaviour
+\citep{wang2023interpretability,conmy2023towards,syed2024attribution,
+bhaskar2024edgepruning}. A circuit is reported with a faithfulness score,
+read component by component (``this head moves the name, that one inhibits
+the subject''), and increasingly compared with circuits found by other methods
+on a benchmark \citep{mueller2025mib}. Each of these steps is a statistical
+inference from a finite set of prompts, made after a search, and each raises a
+question that the faithfulness number does not answer.
+
+\emph{Is the number honest?} The circuit was chosen because it scored well,
+often on the prompts on which it is then scored. \emph{Is it the circuit?}
+Another sample of prompts, another seed or another method returns a different
+circuit. Some circuits explain a behaviour exactly equally well
+\citep{meloux2025everything}, and then no amount of data separates them; many
+more are nearly tied, and whether the data can tell those apart is a question
+about the data, with an answer. \emph{Is this component needed?} A knock-out
+shows that removing a component hurts; it does not show that nothing else
+could take its place. \emph{Does it hold for the task?} The prompts are
+generated from a handful of templates, and a claim about the task is a claim
+about templates that were not written.
+
+This paper gives these questions statistical answers with guarantees, shows
+what limits those answers cannot exceed, and measures how the answers come out
+for circuits returned by real discovery pipelines on GPT-2. The organising
+observation is simple. Circuits are scored on the \emph{same} prompts, and two
+circuits that give the same outcome on a prompt say nothing about which is
+better. What matters for a pair of circuits is therefore their
+\emph{discordance}, the probability that they disagree on a prompt, together
+with their gap in faithfulness, as it does for paired comparisons generally
+\citep{saad2023covariance,zhang2024winners,miller2024adding}. Discordance bounds how much a
+search can overstate the circuits near the top and sets how many prompts are
+needed to tell the selected circuit from its rivals, so the property that
+near-best circuits rarely disagree makes the search cheap and the
+identification of the circuit expensive.
+
+\paragraph{Contributions.}
+The new results are three limits that bind in practice (a budget for
+certificates after a search, a black-box query bound for necessity, and a
+ceiling on what a few templates can certify), verdicts for components with
+family-wise error control, finite-sample constants for designs in which every
+circuit is scored on every prompt, and measurements of what the data from real
+pipelines support. The statistical tools they rest on are classical; each is
+credited where it is used, and Appendix~\ref{app:related} lists each with its
+source.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{The cost of a search} (Section~\ref{sec:methods}; a new
+budget inequality; the bounds are classical). For binary faithfulness scores, exact
+simultaneous bounds certify a circuit after a search over $m$ circuits at a
+cost of order $\log m/n$ for circuits that are nearly perfect on the sample
+(and $\sqrt{2(1-\theta)\log m/n}$ otherwise). A budget inequality shows that no
+valid procedure that selects a circuit and certifies it can do better when the
+rivals are near ties. The expected optimism of the selected circuit is
+bounded through the variance of the differences between the near-best
+circuits and the best one, which for binary scores is at most their
+discordance.
+\item \emph{Which circuits the data can tell apart}
+(Section~\ref{sec:identification}; explicit constants for classical tests). A
+confidence set for the best circuit of a declared class, built from exact
+paired tests on shared prompts, excludes a rival after about
+$(d/\Delta^2)\log((m-1)/\alpha)$ prompts; lower bounds show that
+$(d/\Delta^2)\log(1/\alpha)$ prompts are needed to exclude one close rival
+and $(d/\Delta^2)\log m$ to name the best of $m$ near-ties, the rates of
+covariance-adaptive best-arm identification \citep{saad2023covariance} and of
+locally minimax confidence sets for the best model \citep{kim2025locally}.
+\item \emph{Verdicts for components} (Section~\ref{sec:components}; new).
+Statements about the components of a circuit (in every best circuit, in none,
+necessary relative to declared rivals, replaceable by a named substitute,
+unresolved) with family-wise error control, and a query lower bound, from the
+argument of \citet{nisan1991crew}, showing that a procedure that treats the rivals as black boxes cannot certify
+necessity without evaluating a constant fraction of them, whereas a single
+substitute witnesses replaceability.
+\item \emph{Templates} (Section~\ref{sec:templates}; new limits). With
+templates as the unit of replication, a valid certificate for new templates
+(Hoeffding's inequality with templates as the unit);
+the ceiling $\alpha^{1/G}$, which no deterministic procedure valid whatever
+the template effects can exceed for a circuit that succeeds on every prompt of
+$G$ templates (the rule of three in another guise); and a limit on ordering
+two circuits from $G$ templates, by the mixture construction of
+\citet{bahadur1956nonexistence}.
+\item \emph{Choosing a size} (Section~\ref{sec:sizing}; a new
+analysis of a common rule; the remedy is classical). What a common rule (the smallest circuit whose measured
+faithfulness reaches a target) guarantees, and two corrections from
+fixed-sequence testing and conformal risk control: one that controls the
+probability of reporting a circuit below the target and one that controls the
+expected faithfulness.
+\item \emph{Experiments under a written protocol}
+(Section~\ref{sec:experiments}; new). Three registered tests (fixed, with their
+decision rules, in a protocol written before the confirmatory runs and kept
+with time-stamped amendments, but not deposited with a third party;
+Appendix~\ref{app:protocol}) on GPT-2 small,
+two of them repeated on GPT-2 medium, descriptive analyses on five tasks, and
+tiny transformers where the truth is known for every circuit
+(Table~\ref{tab:roadmap}). On indirect-object identification (IOI), masks
+learned over \TOneUnitsTotal{} units fit their discovery prompts: they
+reproduce the model's output distribution on $\TOneSmallKlSamePct\%$ of them
+and on $\TOneSmallKlFreshPct\%$ of fresh prompts (a post hoc reading; the
+registered test of the same-data gap also rejects), whereas attribution
+patching over the same units shows no such gap. Twenty discovery runs return
+twenty different circuits; $100$ evaluation prompts separate two of them that
+differ by at least a point with average probability between about one half and
+two thirds on IOI, and almost never on greater-than. In the published IOI circuit, \IntroTrialSentence{}; with
+templates as the unit no head is shown replaceable. Intervals computed from prompts do not hold for new templates.
+\IntroMediumSentence{}
+\end{enumerate}
+
+The closest work on circuits tests one fixed circuit against idealised
+criteria with faithfulness values treated as known \citep{shi2024hypothesis},
+gives intervals for one estimand fixed in advance, without the correction
+needed after a search \citep{asiaee2026certified}, or certifies the stability
+of a selection rather than its faithfulness on new prompts
+\citep{anani2026certified}; \citet{meloux2026dead} argue that, when circuits
+are not identifiable, the output of discovery should be an equivalence class,
+in practice a confidence set, without constructing one. Here circuits are
+compared with named rivals on shared prompts, the bounds hold after a search,
+and the confidence set is constructed for an enumerated class. Section~\ref{sec:related} discusses related work.
+Appendix~\ref{app:corrections} corrects \earlierversion{}, whose headline
+result was largely an interaction of the search with a normal-theory interval
+that fails near one, rather than a cost of the search alone.

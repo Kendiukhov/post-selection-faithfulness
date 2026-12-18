@@ -1,0 +1,202 @@
+\subsection{Necessity relative to a class of alternatives}
+\label{appc:necessity}
+% Condensed from theory/thm_necessity_{statement,proof}.tex; the full
+% files are the technical supplement.
+
+\begin{definition}[The necessity test]
+\label{def:necessity-test}
+Let the scores be binary. The reference circuit $c$, the finite non-empty set
+$A$ of alternative circuits, the level and the number $n$ of interventions are
+determined by $\mathcal{F}_{\mathrm{disc}}$
+(Definition~\ref{def:selection-setting}), and conditionally on
+$\mathcal{F}_{\mathrm{disc}}$ the instances $Z_1,\dots,Z_n$ are i.i.d.\ from
+$P$; in particular, $c$ itself must have been found on other data. The
+example to keep in mind is the set $A$ of all circuits obtained from $c$ by
+deleting a component $j$ and adding at most $r$ other components. For
+$a\in A$ let
+\begin{align*}
+W_a&=\#\{i:\ \varphi(c;Z_i)=1,\ \varphi(a;Z_i)=0\}&&\text{(wins of $c$),}\\
+V_a&=\#\{i:\ \varphi(c;Z_i)=0,\ \varphi(a;Z_i)=1\}&&\text{(wins of $a$),}
+\end{align*}
+let $D_a=W_a+V_a$ be the number of discordant instances, and let
+\[
+p(a,c)\;=\;\bar B\big(W_a;D_a,\tfrac12\big),
+\qquad
+p_A\;=\;\max_{a\in A}p(a,c),
+\]
+where, as in Definition~\ref{def:selection-setting},
+$\bar B(x;N,q)=\Prb(\Bin(N,q)\ge x)$; in particular $p(a,c)=1$ when $D_a=0$.
+Thus $p(a,c)$ is the p-value of the exact conditional form of McNemar's test
+\citep{mcnemar1947note}, that is, of the sign test on the discordant
+instances, for the hypothesis $H_a:\theta(a)\ge\theta(c)$. The
+\emph{necessity test} at level $u$ rejects the union null ``some alternative
+in $A$ is at least as faithful as $c$'' when $p_A\le u$. We write
+\begin{gather*}
+\Delta_a=\theta(c)-\theta(a),
+\qquad
+d_a=\Prb\big(\varphi(a;Z)\ne\varphi(c;Z)\big),\\
+\nu=\min_{a\in A}\Delta_a=\theta(c)-\max_{a\in A}\theta(a)
+\end{gather*}
+for the gap, the discordance and the \emph{necessity margin}, and, for
+$u\in[0,1)$ and $d\in[0,1]$,
+\[
+S_n(d,u)\;=\;\sum_{D=0}^{n}\Prb\big(\Bin(n,d)=D\big)\,s\big(D,\tfrac12,u\big),
+\]
+where, as in Definition~\ref{def:selection-setting}, $x_u(D,\tfrac12)$ is the
+smallest $x\in\{1,\dots,D+1\}$ with $\bar B(x;D,\tfrac12)\le u$, that is, the
+smallest number of wins that rejects at level $u$ among $D$ discordant
+instances, and $s(D,\tfrac12,u)=\bar B\big(x_u(D,\tfrac12);D,\tfrac12\big)$
+is the exact conditional size of the sign test. Note that
+$s(0,\tfrac12,u)=0$.
+\end{definition}
+
+\begin{theorem}[Necessity relative to a class of alternatives]
+\label{thm:necessity}
+In the setting of Definition~\ref{def:necessity-test}:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Validity.} If some $a_0\in A$ has
+$\theta(a_0)\ge\theta(c)$, then for every $u\in[0,1]$
+\[
+\Prb(p_A\le u)\;\le\;\Prb\big(p(a_0,c)\le u\big)\;\le\;u .
+\]
+No assumption is made on the size of $A$ or on the dependence between the
+alternatives.
+\item[\textup{(b)}] \emph{Power; what a large class costs.} Suppose that
+$\Delta_a>0$ for every $a\in A$. Let $u,\beta\in(0,1)$,
+$\ell_u=\log(1/u)$ and $\ell_\beta=\log(2|A|/\beta)$. If
+\[
+n\;\ge\;\max_{a\in A}\bigg[\frac{2d_a}{\Delta_a^2}\Big(\sqrt{\ell_u}+\sqrt{\ell_\beta}\Big)^2
++\frac{2}{\Delta_a}\Big(\sqrt{\ell_u\ell_\beta}+\frac{2\ell_\beta}{3}\Big)\bigg],
+\]
+then $\Prb(p_A\le u)\ge1-\beta$.
+\end{enumerate}
+\end{theorem}
+
+Rejecting at level $\alpha$ says that every alternative in $A$ is strictly
+less faithful than $c$, with error probability at most $\alpha$. Part~(a) is
+an application of known results: the maximum of the p-values of the component
+hypotheses is the intersection--union test \citep{berger1982multiparameter},
+and each $p(a,c)$ is the exact conditional p-value of McNemar's test. By
+parts (a) and (b), the size of $A$ enters the level not at all and the
+sample size only through $\log|A|$: the class is paid for in power, not in
+level.
+
+\paragraph{Proof of Theorem~\ref{thm:necessity}}
+Throughout this section all probabilities are conditional on
+$\mathcal{F}_{\mathrm{disc}}$, as in Definition~\ref{def:necessity-test}. For
+an alternative $a\in A$ write
+\begin{equation}
+\label{eq:necessity-cells}
+q^{+}_a=\Prb\big(\varphi(c;Z)=1,\ \varphi(a;Z)=0\big),
+\qquad
+q^{-}_a=\Prb\big(\varphi(c;Z)=0,\ \varphi(a;Z)=1\big),
+\end{equation}
+so that $d_a=q^{+}_a+q^{-}_a$ and $\Delta_a=q^{+}_a-q^{-}_a$. Each
+instance $Z_i$ is, independently of the others, a win of $c$ (probability
+$q^{+}_a$), a win of $a$ (probability $q^{-}_a$) or a tie. Hence
+$D_a\sim\Bin(n,d_a)$ and, if $d_a>0$,
+\begin{equation}
+\label{eq:necessity-conditional}
+\text{conditionally on } D_a=D\ge1:\qquad W_a\sim\Bin(D,\rho_a),
+\qquad \rho_a=\frac{q^{+}_a}{q^{+}_a+q^{-}_a},
+\end{equation}
+and $\Delta_a=d_a(2\rho_a-1)$.
+
+\paragraph{Part (a)}
+Let $a_0\in A$ with $\theta(a_0)\ge\theta(c)$. Since $p_A\ge p(a_0,c)$, the
+event $\{p_A\le u\}$ is contained in $\{p(a_0,c)\le u\}$; this is the first
+inequality. For the second, there is nothing to prove if $u=1$; let
+$u\in[0,1)$. If $d_{a_0}=0$, then $D_{a_0}=0$ and $p(a_0,c)=1>u$ almost
+surely. Otherwise $\rho_{a_0}\le1/2$, because
+$\Delta_{a_0}=\theta(c)-\theta(a_0)\le0$. On the event $\{D_{a_0}=0\}$ we have
+$p(a_0,c)=1>u$. For $D\ge1$, by \eqref{eq:necessity-conditional} and
+Lemma~\ref{lem:selection-pvalues}(i), applied conditionally on $D_{a_0}=D$
+with $N=D$, $\mu=\rho_{a_0}$ and $\tau=1/2$,
+\begin{align*}
+\Prb\big(p(a_0,c)\le u\mid D_{a_0}=D\big)
+&=\Prb\big(\bar B(W_{a_0};D,\tfrac12)\le u\mid D_{a_0}=D\big)\\
+&\le s(D,\tfrac12,u)\;\le\;u .
+\end{align*}
+Averaging over the distribution of $D_{a_0}$ gives
+$\Prb\big(p(a_0,c)\le u\big)\le u$.
+
+\paragraph{Part (b)}
+We use two classical inequalities. First, Hoeffding's inequality
+\citep[Thm.~2]{hoeffding1963probability} for the $\Bin(D,\tfrac12)$
+distribution: for $D\ge1$ and $t\ge0$,
+$\Prb\big(\Bin(D,\tfrac12)\ge D/2+t\big)\le\exp(-2t^2/D)$. Second, Bernstein's
+inequality in the form of \citet[Thm.~2.10]{boucheron2013concentration}: if
+$\zeta_1,\dots,\zeta_n$ are independent and centred, $\zeta_i\le b$ almost
+surely for a constant $b>0$, and $\sum_i\Ex\zeta_i^2\le v$ with $v>0$, then
+for every $t>0$
+\begin{equation}
+\label{eq:necessity-bernstein}
+\Prb\Big(\sum_{i=1}^{n}\zeta_i\ge\sqrt{2vt}+\frac{bt}{3}\Big)\;\le\;e^{-t}.
+\end{equation}
+(Their theorem requires
+$\sum_i\Ex(\zeta_i)_+^q\le\tfrac12q!\,v\,(b/3)^{q-2}$ for every integer
+$q\ge3$; this holds because $(\zeta_i)_+^q\le b^{q-2}\zeta_i^2$ and
+$q!\ge2\cdot3^{q-2}$.)
+
+Fix $a\in A$ and write $\Delta=\Delta_a$, $d=d_a$, $W=W_a$, $V=V_a$ and
+$D=D_a$; note that $d\ge\Delta>0$. Let
+$\xi_i=\varphi(c;Z_i)-\varphi(a;Z_i)\in\{-1,0,1\}$, so that
+\[
+R:=\sum_{i=1}^{n}\xi_i=W-V,
+\qquad
+D=\sum_{i=1}^{n}|\xi_i| ,
+\qquad
+W=\frac{D+R}{2}.
+\]
+If $D\ge1$ and $R\ge0$, Hoeffding's inequality with $t=R/2$ gives
+$p(a,c)=\bar B\big(\tfrac{D+R}{2};D,\tfrac12\big)\le\exp\{-R^2/(2D)\}$. Hence
+\begin{equation}
+\label{eq:necessity-events}
+D\ge1\ \text{ and }\ R\ge\sqrt{2D\,\ell_u}
+\quad\Longrightarrow\quad p(a,c)\le e^{-\ell_u}=u .
+\end{equation}
+The $\xi_i$ are i.i.d.\ with mean $\Delta$ and
+$\Var\xi_i\le\Ex\xi_i^2=d$, and the $|\xi_i|$ are i.i.d.\ Bernoulli$(d)$.
+Apply \eqref{eq:necessity-bernstein} with $t=\ell_\beta$ twice: to
+$\zeta_i=\Delta-\xi_i$, for which $\zeta_i\le2$ and
+$\sum_i\Ex\zeta_i^2\le nd$ (so that $b=2$ and $v=nd$), and to
+$\zeta_i=|\xi_i|-d$, for which $\zeta_i\le1$ and
+$\sum_i\Ex\zeta_i^2=nd(1-d)\le nd$ (so that $b=1$ and $v=nd$). Since
+$\sum_i(\Delta-\xi_i)=n\Delta-R$ and $\sum_i(|\xi_i|-d)=D-nd$, each of the
+following two events has probability at least $1-e^{-\ell_\beta}$:
+\begin{align*}
+R&>n\Delta-\sqrt{2nd\,\ell_\beta}-\frac{2\ell_\beta}{3},\\
+D&<nd+\sqrt{2nd\,\ell_\beta}+\frac{\ell_\beta}{3}
+\;\le\;\Big(\sqrt{nd}+\sqrt{\ell_\beta/2}\Big)^2 .
+\end{align*}
+On the second event
+$\sqrt{2D\,\ell_u}\le\sqrt{2nd\,\ell_u}+\sqrt{\ell_u\ell_\beta}$. Suppose that
+\begin{equation}
+\label{eq:necessity-quadratic}
+n\Delta\;\ge\;\sqrt{2nd}\,\Big(\sqrt{\ell_u}+\sqrt{\ell_\beta}\Big)+\sqrt{\ell_u\ell_\beta}+\frac{2\ell_\beta}{3}.
+\end{equation}
+Then, on both events,
+$R>\sqrt{2nd\,\ell_u}+\sqrt{\ell_u\ell_\beta}\ge\sqrt{2D\,\ell_u}$; in
+particular $R>0$, hence $D\ge R\ge1$, and \eqref{eq:necessity-events} gives
+$p(a,c)\le u$. Consequently
+$\Prb\big(p(a,c)>u\big)\le2e^{-\ell_\beta}=\beta/|A|$ under
+\eqref{eq:necessity-quadratic}.
+
+It remains to see that the condition of the theorem implies
+\eqref{eq:necessity-quadratic}. With $y=\sqrt n$,
+$b_0=\sqrt{2d}\,(\sqrt{\ell_u}+\sqrt{\ell_\beta})$ and
+$\kappa=\sqrt{\ell_u\ell_\beta}+2\ell_\beta/3$,
+\eqref{eq:necessity-quadratic} reads $\Delta y^2-b_0y-\kappa\ge0$, which holds
+when $y\ge\big(b_0+\sqrt{b_0^2+4\Delta\kappa}\big)/(2\Delta)$. Since
+$\big(b_0+\sqrt{b_0^2+4\Delta\kappa}\big)^2\le2b_0^2+2(b_0^2+4\Delta\kappa)=4b_0^2+8\Delta\kappa$,
+this is implied by
+\[
+n\;\ge\;\frac{b_0^2}{\Delta^2}+\frac{2\kappa}{\Delta}
+=\frac{2d}{\Delta^2}\Big(\sqrt{\ell_u}+\sqrt{\ell_\beta}\Big)^2
++\frac{2}{\Delta}\Big(\sqrt{\ell_u\ell_\beta}+\frac{2\ell_\beta}{3}\Big),
+\]
+which is the term of index $a$ in the maximum of the statement. Under the
+condition of the theorem this holds for every $a\in A$, and the union bound
+gives
+$\Prb(p_A>u)\le\sum_{a\in A}\Prb\big(p(a,c)>u\big)\le\beta$.
+\hfill$\square$

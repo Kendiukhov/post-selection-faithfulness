@@ -1,0 +1,21 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+capital_country/gpt2/layer: 222 screened templates -> 32 discovery (512 prompts), 190 pool (2280 prompts)
+  atp: discovery 30s, scoring 212s (224 pairs/s)
+     k=     2  NLD disc  0.142 pool  0.147 | agree disc 0.012 pool 0.013
+     k=     4  NLD disc  0.362 pool  0.357 | agree disc 0.178 pool 0.171
+     k=     6  NLD disc  0.386 pool  0.388 | agree disc 0.217 pool 0.221
+     k=     8  NLD disc  0.377 pool  0.381 | agree disc 0.182 pool 0.193
+     k=    10  NLD disc  0.416 pool  0.418 | agree disc 0.275 pool 0.289
+     k=    12  NLD disc  0.491 pool  0.495 | agree disc 0.473 pool 0.497
+     k=    16  NLD disc  0.630 pool  0.632 | agree disc 0.760 pool 0.811
+     k=    20  NLD disc  0.760 pool  0.764 | agree disc 0.947 pool 0.947
+     k=    24  NLD disc  0.864 pool  0.867 | agree disc 0.980 pool 0.985
+     k=    32  NLD disc  0.898 pool  0.899 | agree disc 0.988 pool 0.988
+     k=    40  NLD disc  0.929 pool  0.925 | agree disc 0.988 pool 0.993
+     k=    48  NLD disc  0.954 pool  0.952 | agree disc 0.994 pool 0.996
+     k=    64  NLD disc  0.984 pool  0.986 | agree disc 1.000 pool 0.999
+     k=    80  NLD disc  0.981 pool  0.981 | agree disc 1.000 pool 1.000
+     k=   100  NLD disc  0.992 pool  0.991 | agree disc 1.000 pool 1.000
+     k=   128  NLD disc  0.999 pool  0.999 | agree disc 1.000 pool 1.000
+     k=   156  NLD disc  1.000 pool  1.000 | agree disc 1.000 pool 1.000

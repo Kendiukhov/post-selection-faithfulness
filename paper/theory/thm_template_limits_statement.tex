@@ -1,0 +1,511 @@
+% ===========================================================================
+% Section K: templates as the unit of replication -- limits for procedures
+% that assume nothing about the template law.
+% STATEMENTS for the main text: theorem-like environments, each followed by
+% at most one paragraph of reading.
+%
+% Proofs, the two lemmas they rest on, four tables and two further remarks
+% are in paper/theory/thm_template_limits_proof.tex.
+%
+% Source: notes/theory_v3.md, Section K (K.1-K.3), in the version corrected
+% by the referee (K.0-K.5 of the referee's text). Changes with respect to the
+% notes:
+%   * the title "Templates: limits that no method can beat" is NOT used. The
+%     limits bind only procedures that are valid over a class of laws that is
+%     closed under contamination. That assumption, (S3), is now stated, with
+%     the cases in which it holds and a counterexample for a known finite
+%     list of templates. The number of templates is fixed, (S1), with a
+%     separate statement for stopping rules;
+%   * K.1 is a proposition attributed to the mixture argument of Bahadur and
+%     Savage (1956); its sample-size consequence is exact, for a general
+%     probability beta, with the case beta = 1; a version under a floor on
+%     the template means is added;
+%   * K.2 is a corollary of K.1 and is typeset as a remark, the label the
+%     referee assigned (to make it a corollary environment, change the
+%     environment name and the prefix of rem:tlimits-ordering); the sentence
+%     about Bonferroni is replaced by three precise statements; a version for
+%     differences that are bounded below and an example of tests that exceed
+%     the bound are added;
+%   * the bounds of K.1 and K.2 are best cases over laws with a given mean:
+%     the sharpness statements and the dispersion-aware necessary condition
+%     (known: Honda and Takemura 2010) are a remark;
+%   * K.3, unfinished in the notes, is replaced by the exact ceiling
+%     max{1 - rho, 1 - (1 - alpha^{1/G})/k_eff}, with a procedure that
+%     attains it. The value 1 - rho (1 - alpha^{1/G}) of the notes is its
+%     limit for infinitely many prompts per template and is NOT valid for a
+%     finite number;
+%   * an attribution remark is added. Nothing in this file is a theorem.
+%
+% Notation that differs from the referee's text: a test is \psi (the referee
+% uses phi, which is the score \varphi in the manuscript); the gap on new
+% templates is \Delta_{new}(Q), the difference of the template means is
+% \Delta(t) (the referee uses D for it) and D_g is the observed difference in
+% block g; the contaminating law is Q^\circ (Q_bad); the ceiling of K.3 is
+% v^\star (the referee uses c*, which is the best hypothesis \cstar in the
+% manuscript) and the argument of s is v (c); the number of all-success
+% templates is J (N), N being the stopping time of part (d); the
+% Clopper-Pearson bound for it is \underline\pi (Lpi); alpha^{1/G} is a_0
+% (a, which is a hypothesis here); the floor parameter rho is NOT the
+% intra-template correlation rho_I of thm_templates_statement.tex.
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   def:tlimits-setting         Definition   (K.0: procedures, contamination,
+%                                             assumptions (S1)-(S3))
+%   rem:tlimits-closure         Remark       (K.0: when (S3) holds and fails)
+%   prop:tlimits-contamination  Proposition  (K.1: contamination bound)
+%   rem:tlimits-ordering        Remark       (K.2: ordering two circuits;
+%                                             corollary of K.1; K.2(a),(d)-(f))
+%   rem:tlimits-sharp           Remark       (K.1' and K.2(b),(c): best cases)
+%   prop:tlimits-floor          Proposition  (K.3: ceiling under a floor)
+%   rem:tlimits-attribution     Remark       (K.5: attribution)
+% Labels used from elsewhere:
+%   def:template-model, eq:template-U, thm:template-bound,
+%   thm:template-ceiling                  (thm_templates_statement.tex);
+%   def:exact-bounds                      (thm_exact_statement.tex);
+%   app:tlimits                           (thm_template_limits_proof.tex).
+% Citation keys: bahadur1956nonexistence, hanley1983nothing, clopper1934use,
+%   waudbysmith2024estimating (in the agreed list or already in
+%   paper/references.bib); clark1973language, westfall2014statistical,
+%   miller2024adding, kaplan1987method, wang2003nonparametric,
+%   ramdas2023randomized, honda2010asymptotically, shekhar2023near (NOT in
+%   the agreed list: the referee asks for these attributions; bibliography
+%   entries must be added. miller2024adding is Miller, "Adding error bars to
+%   evals", not the existing key miller2024faithfulness).
+% ===========================================================================
+
+\begin{definition}[Validity over a class of template laws; contamination]
+\label{def:tlimits-setting}
+We work in the template model of Definition~\ref{def:template-model}, with one
+or several hypotheses that are fixed independently of the data and are scored
+on the same templates and prompts. For a hypothesis $c$ and a law $Q$ of the
+model, $\mu_c(t)$ is the faithfulness of $c$ on template $t$,
+$\thetanew(c;Q)=\Ex_Q[\mu_c(T)]$ is its faithfulness on a new template, and
+$\bar M_g(c)$ is its mean score in block $g$; the index $c$ is dropped when a
+single hypothesis is considered. The \emph{block} $B_g$ is everything that is
+observed about the $g$-th sampled template: its text or identity if it is
+recorded, the number $k_g$ of prompts, the prompts, and the scores of every
+hypothesis under study. The design is fixed; $\Prb_Q$ and $\Ex_Q$ refer to
+data generated under $Q$ with this design and to a randomisation variable $U$
+that is independent of the data.
+
+\emph{Procedures.} A \emph{lower bound} for $c$ is a statistic
+$L=\ell(B_1,\dots,B_G,U)$; it is \emph{deterministic} if it does not depend on
+$U$. For a class $\mathcal{Q}$ of laws, $L$ is \emph{valid at level $\alpha$
+over $\mathcal{Q}$} if $\Prb_Q\big(\thetanew(c;Q)<L\big)\le\alpha$ for every
+$Q\in\mathcal{Q}$. A \emph{test} is a function $\psi(B_1,\dots,B_G)$ with
+values in $[0,1]$, the probability with which the null hypothesis is rejected
+given the data. It has \emph{level $\alpha$ over $\mathcal{Q}$} if
+$\Ex_Q\psi\le\alpha$ for every $Q\in\mathcal{Q}$ that satisfies the null
+hypothesis, and $\Ex_Q\psi$ is its \emph{power} at $Q$.
+
+\emph{Contamination.} For two laws $Q$ and $Q^{\circ}$ and $w\in[0,1]$, the
+law $(1-w)Q+wQ^{\circ}$ draws each template from $Q^{\circ}$ with probability
+$w$ and from $Q$ otherwise, every template keeping its fill distribution and
+its scores, so that
+\[
+\thetanew\big(c;(1-w)Q+wQ^{\circ}\big)\;=\;(1-w)\,\thetanew(c;Q)+w\,\thetanew(c;Q^{\circ}).
+\]
+The class $\mathcal{Q}$ is \emph{closed under contamination} by templates with
+a given property if, for every $Q\in\mathcal{Q}$ and every $w\in[0,1)$, there
+is a law $Q^{\circ}$, almost all of whose templates have the property, such
+that $(1-w)Q+wQ^{\circ}\in\mathcal{Q}$.
+
+The standing assumptions are the following.
+\begin{itemize}
+\item[(S1)] \emph{A fixed number of templates.} $G$ is a constant, fixed
+before the data are seen, as in every design of
+Definition~\ref{def:template-model};
+Proposition~\ref{prop:tlimits-contamination}(d) treats stopping rules.
+\item[(S2)] \emph{No outcome-dependent number of prompts.} Assumptions
+\textup{(A1)--(A3)} of Definition~\ref{def:template-model} hold for every
+hypothesis under study. In particular $k_g$ does not depend on the scores of
+block $g$, and every hypothesis has property~\eqref{eq:template-U}.
+\item[(S3)] \emph{Closure under contamination.} $\mathcal{Q}$ is closed under
+contamination by templates that are \emph{bad} for $c$: $\mu_c(t)=0$, that is,
+the score of $c$ is $0$ on almost every prompt of the template.
+\end{itemize}
+The limits below use \textup{(S1)} and \textup{(S3)}, with templates sampled
+independently as in \textup{(A1)}; \textup{(S2)} is needed only for the
+validity of the procedures that attain them.
+\end{definition}
+
+In this section, `valid for every template law' means valid over a class with
+property (S3), and every limit below binds only procedures that are valid in
+this sense. A procedure that assumes more (normally distributed template
+effects, a cluster-robust standard error with a normal quantile, prompts
+treated as independent) can report more, and it is then not valid over such a
+class; Remark~\ref{rem:tlimits-ordering}(d) gives examples. The sampling of
+templates in (A1) is itself an assumption: the $15$ frames of the IOI data set
+were written, not sampled, and without (A1) nothing can be said about new
+templates.
+
+\begin{remark}[When is the class closed under contamination?]
+\label{rem:tlimits-closure}
+Whether \textup{(S3)} holds depends on what the procedure uses and on what is
+known about the population of templates.
+\begin{itemize}
+\item[\textup{(i)}] \emph{All laws.} The class of all laws of the template
+model is closed under contamination by templates of any kind, because a
+mixture of two laws of the model is a law of the model. This is the class of
+Theorem~\ref{thm:template-ceiling}, and it is the relevant one for a procedure
+that uses only the scores and their grouping into templates when nothing is
+assumed about the population of templates.
+\item[\textup{(ii)}] \emph{Procedures that read the templates; an infinite
+population.} Let the templates form a given infinite set $\mathcal{T}$, each
+with a given fill distribution, a prompt determining its template, and let
+$\mathcal{Q}_{\mathcal{T}}$ consist of all laws on it: every distribution
+over $\mathcal{T}$, combined with every score function. Then the conclusions of
+Proposition~\ref{prop:tlimits-contamination}(a),(b) and the inequality of
+Remark~\ref{rem:tlimits-ordering} hold for
+$\mathcal{Q}=\mathcal{Q}_{\mathcal{T}}$ as they are stated. The bad templates
+are placed on a template that has probability at most $\delta$ under $Q$,
+which changes every probability by at most $G\delta$, and $\delta$ can be
+taken arbitrarily small because $\mathcal{T}$ is infinite.
+\item[\textup{(iii)}] \emph{A known finite list.} Closure fails, and the
+limits with it, when the population is a known finite list of templates. Let
+the population consist of two known templates on each of which the score is
+constant, so that the template means are observed without error, and let
+$\mathcal{Q}$ consist of all laws on these two templates. The statistic $L$
+that equals the smaller of the two template means if both templates were
+sampled, and $0$ otherwise, never exceeds $\thetanew$; it is therefore valid
+over $\mathcal{Q}$ at every level. If the two templates are equally likely and
+have the same mean $\theta>0$, then $\Prb_Q(L>t)=1-2^{1-G}$ for every
+$t<\theta$, whereas the bound $\alpha(\theta/t)^G$ of
+Proposition~\ref{prop:tlimits-contamination}(a) tends to $\alpha$ as
+$t\uparrow\theta$.
+\end{itemize}
+\end{remark}
+
+In case (iii) the analyst knows every template that can occur. A claim about
+new templates is of interest precisely when this is not so, and then (i) or
+(ii) applies. The verifications are in Appendix~\ref{app:tlimits}, with the
+proofs of all results of this section.
+
+\begin{proposition}[Contamination bound; after Bahadur and Savage, 1956]
+\label{prop:tlimits-contamination}
+In the setting of Definition~\ref{def:tlimits-setting}, assume \textup{(S1)}
+and \textup{(S3)} for a hypothesis $c$, let $\alpha\in(0,1)$, and let
+$Q\in\mathcal{Q}$ with $\theta=\thetanew(Q)>0$.
+\begin{itemize}
+\item[\textup{(a)}] \emph{The bound.} Let $0<t\le\theta$. If a test $\psi$ of
+$H_0:\thetanew\le t$ has level $\alpha$ over $\mathcal{Q}$, then
+$\Ex_Q\psi\le\alpha\,(\theta/t)^{G}$. Hence, if a lower bound $L$ is valid at
+level $\alpha$ over $\mathcal{Q}$, then
+\[
+\Prb_Q(L>t)\;\le\;\alpha\Big(\frac{\theta}{t}\Big)^{G}
+\qquad\text{for every } t\in(0,\theta].
+\]
+\item[\textup{(b)}] \emph{Templates needed.} If such an $L$ satisfies
+$\Prb_Q(L>\theta-\varepsilon)\ge\beta$ for some $\varepsilon\in(0,\theta)$
+and some $\beta\in(\alpha,1]$, then
+\[
+G\;\ge\;\frac{\log(\beta/\alpha)}{\log\big(\theta/(\theta-\varepsilon)\big)}
+\;\ge\;\frac{(\theta-\varepsilon)\,\log(\beta/\alpha)}{\varepsilon}\,,
+\]
+and the first of the two lower bounds is at most
+$\theta\log(\beta/\alpha)/\varepsilon$.
+\item[\textup{(c)}] \emph{Under a floor.} Let $\rho\in(0,1]$. Suppose that,
+instead of \textup{(S3)}, $\mu(T)\ge1-\rho$ almost surely under every law of
+$\mathcal{Q}$ and $\mathcal{Q}$ is closed under contamination by templates
+with $\mu(t)=1-\rho$. If $L$ is valid at level $\alpha$ over $\mathcal{Q}$,
+then
+\[
+\Prb_Q(L>t)\;\le\;\alpha\Big(\frac{\theta-1+\rho}{t-1+\rho}\Big)^{G}
+\qquad\text{for } 1-\rho<t\le\theta ;
+\]
+for $\rho=1$ this is \textup{(a)}.
+\item[\textup{(d)}] \emph{Stopping rules.} Suppose that, instead of
+\textup{(S1)}, the number of templates is a stopping time $N$: the blocks are
+generated one after another, the event $\{N=n\}$ is determined by
+$B_1,\dots,B_n$ and $U$, and $N$ is finite almost surely under every law of
+$\mathcal{Q}$. If $L=\ell(B_1,\dots,B_N,U)$ is valid at level $\alpha$ over
+$\mathcal{Q}$, then for every $t\in(0,\theta]$
+\[
+\Ex_Q\Big[\Big(\frac{t}{\theta}\Big)^{N}\ind\{L>t\}\Big]\;\le\;\alpha ,
+\]
+and hence $\Prb_Q(L>t)\le\alpha\,(\theta/t)^{G_{\max}}$ whenever
+$N\le G_{\max}$.
+\end{itemize}
+The proof is the mixture argument of \citet{bahadur1956nonexistence}. In
+their setting the mean is unrestricted and the weight of the contaminating
+law can be sent to zero; here the scores are bounded, the weight is fixed at
+$1-t/\theta$, and the argument gives a quantitative bound instead of an
+impossibility.
+\end{proposition}
+
+A valid lower bound cannot be close to the truth unless many templates were
+sampled. At $\alpha=0.05$ and $\thetanew=1$, a bound that exceeds $0.95$ with
+probability at least $1/2$ needs $G\ge45$ templates, and one that does so with
+certainty needs $G\ge59$; for $0.99$ the two numbers are $230$ and $299$.
+Nothing else enters: not the number of prompts per template, whether fixed,
+random or chosen adaptively, not the scores of other hypotheses, not the use
+of non-binary scores, not randomisation.
+Theorem~\ref{thm:template-ceiling}(i) is the case $\theta=1$, in which the
+data are all-success with probability one. These are necessary conditions in
+the most favourable case; Remark~\ref{rem:tlimits-sharp} says when they are
+also sufficient.
+
+\begin{remark}[Ordering two circuits on new templates: a corollary of Proposition~\ref{prop:tlimits-contamination}]
+\label{rem:tlimits-ordering}
+Let $a$ and $b$ be two hypotheses, let $\Delta(t)=\mu_a(t)-\mu_b(t)$ be the
+difference of their faithfulness on template $t$, and let
+$\Delta_{\mathrm{new}}(Q)=\thetanew(a;Q)-\thetanew(b;Q)=\Ex_Q[\Delta(T)]$.
+Assume \textup{(S1)}, and let $\mathcal{Q}$ be closed under contamination by
+templates on which $a$ always fails and $b$ always succeeds
+\textup{(}$\mu_a(t)=0$ and $\mu_b(t)=1$\textup{)}. If a test $\psi$ of
+$H_0:\thetanew(a)\le\thetanew(b)$ has level $\alpha$ over $\mathcal{Q}$, then
+for every $Q\in\mathcal{Q}$ with $\Delta_{\mathrm{new}}(Q)>0$
+\[
+\Ex_Q\psi\;\le\;\alpha\,\big(1+\Delta_{\mathrm{new}}(Q)\big)^{G}.
+\]
+This is Proposition~\ref{prop:tlimits-contamination}(a) for the score
+$\big(1+\varphi(a;z)-\varphi(b;z)\big)/2\in[0,1]$, with $t=1/2$ and
+$\theta=(1+\Delta_{\mathrm{new}}(Q))/2$; it is a corollary, not an independent
+result.
+\begin{itemize}
+\item[\textup{(a)}] \emph{Templates needed.} Power $\beta$ at level $\alpha$
+requires $(1+\Delta_{\mathrm{new}})^{G}\ge\beta/\alpha$, that is,
+$\Delta_{\mathrm{new}}\ge(\beta/\alpha)^{1/G}-1$ and
+$G\ge\log(\beta/\alpha)/\log(1+\Delta_{\mathrm{new}})$. Rejecting with
+certainty requires $\alpha\,2^{G}\ge1$ even if $a$ succeeds and $b$ fails on
+every prompt: at $\alpha=0.05$ five templates are the minimum, and with
+$G\le4$ the power is at most $0.05\cdot2^{G}\le0.8$.
+\item[\textup{(b)}] \emph{Several comparisons.} Let
+$H_j:\thetanew(a_j)\le\thetanew(b_j)$, $j=1,\dots,K$, with differences
+$\Delta_{\mathrm{new},j}$, and let $\mathcal{Q}$ be closed under the
+contamination that corresponds to each pair. A procedure \emph{controls the
+family-wise error rate} at $\alpha$ over $\mathcal{Q}$ if, under every law of
+$\mathcal{Q}$, it rejects at least one true $H_j$ with probability at most
+$\alpha$.
+\textup{(1)}~If a procedure controls the family-wise error rate at $\alpha$
+over $\mathcal{Q}$, then it rejects $H_j$ with probability at most
+$\alpha(1+\Delta_{\mathrm{new},j}(Q))^{G}$ under every $Q\in\mathcal{Q}$ with
+$\Delta_{\mathrm{new},j}(Q)>0$: there is no factor $1/K$.
+\textup{(2)}~If every $H_j$ is tested at level $\alpha/K$, the bound is
+$(\alpha/K)(1+\Delta_{\mathrm{new},j}(Q))^{G}$; this is a property of the
+Bonferroni correction, not of every valid procedure.
+\textup{(3)}~If no hypothesis is the first element of one pair and the second
+element of another, for example when all pairs share the reference $b$, and
+$\mathcal{Q}$ is closed under contamination by templates on which every $a_j$
+always fails and every $b_j$ always succeeds, then a procedure that controls
+the family-wise error rate at $\alpha$ over $\mathcal{Q}$ satisfies
+$\Prb_Q(\text{at least one rejection})\le\alpha\,(1+\max_j\Delta_{\mathrm{new},j}(Q))^{G}$
+whenever the maximum is non-negative.
+\item[\textup{(c)}] \emph{Differences that are bounded below.} Let
+$\rho\in(0,1]$. If $\Delta(T)\ge-\rho$ almost surely under every law of
+$\mathcal{Q}$ and $\mathcal{Q}$ is closed under contamination by templates
+with $\Delta(t)=-\rho$, then
+$\Ex_Q\psi\le\alpha\,(1+\Delta_{\mathrm{new}}(Q)/\rho)^{G}$.
+\item[\textup{(d)}] \emph{Tests that exceed the bound.} A test whose power at
+$Q$ exceeds $\alpha(1+\Delta_{\mathrm{new}}(Q))^{G}$ does not have level
+$\alpha$ over $\mathcal{Q}$: under the contaminated law of the proof, which
+satisfies $H_0$, it rejects with probability at least
+$(1+\Delta_{\mathrm{new}}(Q))^{-G}$ times its power at $Q$. For example, let
+$G=15$, with $32$ prompts per template and $(\mu_a,\mu_b)=(0.95,0.90)$ on
+every template, so that the bound is $0.104$ at $\alpha=0.05$. The paired $t$
+test on the template differences, the $z$ test with a cluster-robust standard
+error, the sign test over templates and McNemar's test on the pooled prompts
+have power $0.88$, $0.91$, $0.72$ and $0.89$. Under the contaminated law, for
+which the two circuits are equally faithful on new templates, they reject
+with probability $0.42$, $0.44$, $0.57$ and $0.43$ \textup{(}simulation;
+Appendix~\ref{app:tlimits}\textup{)}.
+\end{itemize}
+\end{remark}
+
+At $\alpha=0.05$, power $0.8$ requires $(1+\Delta_{\mathrm{new}})^{G}\ge16$:
+a difference of at least $0.741$, $0.203$, $0.097$, $0.047$ and $0.019$ for
+$G=5$, $15$, $30$, $60$ and $150$ templates. With the $15$ sentence frames of
+our IOI evaluation set, no test that is valid for every template law can
+order, with power $0.8$, two circuits whose faithfulness on new frames differs
+by less than $0.20$; with a Bonferroni correction over $K=10$ comparisons the
+figure is $0.40$, and over $K=100$ it is $0.64$. If the difference is known
+never to fall below $-0.1$ on any template, part~(c) lowers it to $0.020$.
+These are again best cases (Remark~\ref{rem:tlimits-sharp}).
+
+\begin{remark}[Best cases: when the two bounds are attained, and when they are not]
+\label{rem:tlimits-sharp}
+The bounds of Proposition~\ref{prop:tlimits-contamination}(a) and of
+Remark~\ref{rem:tlimits-ordering} depend on the law only through $\thetanew$
+or $\Delta_{\mathrm{new}}$; they describe the most favourable laws with that
+value. Assume \textup{(S2)}, let `every law' mean every law of the template
+model, and write $\theta=\thetanew(Q)$.
+\begin{itemize}
+\item[\textup{(i)}] \emph{Equality for $t\ge\alpha^{1/G}$, under every law.}
+Let $U$ be uniform on $(0,1)$ and
+\[
+L_U\;=\;\Big(\frac{\alpha}{U}\prod_{g=1}^{G}\bar M_g\Big)^{1/G}.
+\]
+Then $L_U$ is valid at level $\alpha$ under every law, and
+$\Prb_Q(L_U>t)=\alpha(\theta/t)^{G}$ for every law $Q$ and every
+$t\in[\alpha^{1/G},\theta]$. For example, with $15$ templates, $\alpha=0.05$
+and $\thetanew=0.95$, the largest probability with which a bound that is valid
+under every law can certify more than $0.90$ is exactly
+$0.05\,(0.95/0.90)^{15}=0.1125$, whatever the law.
+\item[\textup{(ii)}] \emph{Certainty.} The deterministic bound
+$L_{\mathrm{geo}}=\big(\alpha\prod_{g}\bar M_g\big)^{1/G}$ is valid at level
+$\alpha$ under every law, by Markov's inequality, and it equals
+$\theta\alpha^{1/G}$ on every data set whose template means all equal
+$\theta$. By Proposition~\ref{prop:tlimits-contamination}(a), no valid bound
+exceeds a value $t>\theta\alpha^{1/G}$ with probability one. On such data
+the certificate $\Lkl^{(G)}(\bar M;\alpha)$ of
+Theorem~\ref{thm:template-bound} is smaller than $\theta\alpha^{1/G}$ when
+$0<\theta<1$: it is $0.7007$, against $0.7780$, for $\theta=0.95$, $G=15$ and
+$\alpha=0.05$.
+\item[\textup{(iii)}] \emph{Ordering.} Let $D_g=\bar M_g(a)-\bar M_g(b)$. The
+test that rejects with probability $\min\{1,\alpha\prod_{g}(1+D_g)\}$ has
+level $\alpha$ under every law. Its power at $Q$ equals
+$\alpha(1+\Delta_{\mathrm{new}}(Q))^{G}$ whenever $\alpha(1+d)^{G}\le1$ for
+an almost sure upper bound $d$ of the $D_g$ under $Q$ \textup{(}$d\le0.221$
+at $G=15$ and $\alpha=0.05$\textup{)}, and it equals
+$\min\{1,\alpha(1+\Delta_{\mathrm{new}}(Q))^{G}\}$ when every $D_g$ equals
+$\Delta_{\mathrm{new}}(Q)$. The non-randomised test that rejects when
+$\prod_{g}(1+D_g)\ge1/\alpha$ also has level $\alpha$ under every law, and in
+the second case its power is one as soon as
+$(1+\Delta_{\mathrm{new}}(Q))^{G}\ge1/\alpha$.
+\item[\textup{(iv)}] \emph{Dispersed template effects
+\textup{(}standard\textup{)}.} Let
+\[
+K_{\inf}(Q)\;=\;\max_{0\le\lambda\le1}\Ex_Q\log\big(1+\lambda\,\Delta(T)\big)
+\;\le\;\log\big(1+\Delta_{\mathrm{new}}(Q)\big).
+\]
+If a test of $H_0:\thetanew(a)\le\thetanew(b)$ has level $\alpha$ under every
+law and power at least $\beta\ge\alpha$ at a law $Q$ with
+$\Delta_{\mathrm{new}}(Q)>0$, then
+\[
+G\,K_{\inf}(Q)\;\ge\;\kl(\beta\,\|\,\alpha)\;\ge\;\beta\log\frac1\alpha-\log2 .
+\]
+For small differences,
+\[
+K_{\inf}(Q)\;\approx\;\frac{\Delta_{\mathrm{new}}(Q)^{2}}{2\,\Ex_Q[\Delta(T)^{2}]}\,.
+\]
+The same holds for a test of $H_0:\thetanew\le t$ at a law $Q$ with
+$\theta>t$, with the quantity
+\[
+\max_{0\le\lambda\le1}\Ex_Q\log\Big(1-\lambda+\lambda\,\frac{\mu(T)}{t}\Big)\;\le\;\log\frac{\theta}{t}
+\]
+in place of $K_{\inf}(Q)$.
+\end{itemize}
+The procedures in \textup{(i)--(iii)} are the product tests for the mean of a
+non-negative variable
+\citep{kaplan1987method,wang2003nonparametric,waudbysmith2024estimating},
+with the randomised Markov inequality of \citet{ramdas2023randomized};
+\textup{(iv)} is a change-of-measure bound in terms of the quantity
+$K_{\inf}$ of bounded-support models \citep{honda2010asymptotically}, and \citet{shekhar2023near} give lower
+bounds of this kind for the width of confidence intervals.
+\end{remark}
+
+So the two bounds cannot be improved when the template effects are nearly
+constant, or in the low-power regime, and they are far from sufficient when
+the template effects are dispersed. If $a$ wins on $60\%$ of the templates
+and loses on $40\%$, so that $\Delta(T)=\pm1$ and
+$\Delta_{\mathrm{new}}=0.20$, the best test that is valid under every law has
+power $0.19$ at $G=15$, against the bound $0.77$, and power $0.8$ needs $153$
+templates, not $16$; for $\Delta_{\mathrm{new}}=0.019$ it needs $17{,}125$,
+not $148$. The figures given after
+Proposition~\ref{prop:tlimits-contamination} and
+Remark~\ref{rem:tlimits-ordering} are therefore necessary conditions in the
+most favourable case.
+
+\begin{proposition}[The ceiling under a floor on the template means]
+\label{prop:tlimits-floor}
+In the setting of Theorem~\ref{thm:template-ceiling} \textup{(}binary scores;
+procedures $\ell(S,U)$ that are functions of the score array\textup{)}, let
+$k_g=k$ for every $g$, let $\rho\in(0,1]$, and let $\mathcal{Q}_\rho$ be the
+class of all laws of the template model with $\mu(T)\ge1-\rho$ almost surely.
+For $\alpha\in(0,1)$ put
+\[
+a_0=\alpha^{1/G},\qquad
+q=(1-\rho)^{k},\qquad
+k_{\mathrm{eff}}=\frac{1-q}{\rho}=\sum_{j=0}^{k-1}(1-\rho)^{j},
+\]
+\[
+v^{\star}\;=\;\max\Big\{1-\rho,\ 1-\frac{1-a_0}{k_{\mathrm{eff}}}\Big\}
+\;=\;1-\rho\,\min\Big\{1,\ \frac{1-a_0}{1-q}\Big\}.
+\]
+\begin{itemize}
+\item[\textup{(i)}] \emph{Ceiling.} If $\ell$ is valid at level $\alpha$ over
+$\mathcal{Q}_\rho$ and $L_{\mathbf{1}}=\ell(\mathbf{1},U)$ is its value on
+the all-success array, then for every $v\in[1-\rho,1)$
+\[
+s(v)^{G}\,\Prb(L_{\mathbf{1}}>v)\;\le\;\alpha ,
+\qquad
+s(v)=q+(1-q)\,\frac{v-1+\rho}{\rho}\,,
+\]
+the probability being over $U$ alone. In particular, a deterministic
+procedure that is valid over $\mathcal{Q}_\rho$ has
+$L_{\mathbf{1}}\le v^{\star}$.
+\item[\textup{(ii)}] \emph{Attainment.} Let $J$ be the number of templates on
+which all $k$ prompts are successes, let
+$\underline{\pi}=\LCP(J,G;\alpha)$ be the Clopper--Pearson lower bound of
+Definition~\ref{def:exact-bounds}, and let
+\[
+L_{\mathrm{PT}}\;=\;1-\rho+\rho\,\frac{\max\{0,\ \underline{\pi}-q\}}{1-q}\,.
+\]
+Then $L_{\mathrm{PT}}$ is deterministic and valid at level $\alpha$ over
+$\mathcal{Q}_\rho$, and it equals $v^{\star}$ on the all-success array. Hence
+$v^{\star}$ is exactly the largest value that a deterministic procedure which
+is valid over $\mathcal{Q}_\rho$ can report for a hypothesis that succeeds on
+every prompt of every template.
+\item[\textup{(iii)}] \emph{Properties.} $v^{\star}=\max\{1-\rho,\alpha^{1/G}\}$
+if $k=1$, and $v^{\star}=\alpha^{1/G}$ for every $k$ if $\rho=1$. $v^{\star}$
+is non-decreasing in $G$ and in $k$ and non-increasing in $\rho$, and it
+increases to $1-\rho\,(1-\alpha^{1/G})$ as $k\to\infty$. Moreover
+$k_{\mathrm{eff}}\le\min\{k,1/\rho\}$. Finally, $v^{\star}>1-\rho$ if and only
+if $(1-\rho)^{kG}<\alpha$, and in that case
+\[
+1-v^{\star}\;=\;\frac{1-\alpha^{1/G}}{k_{\mathrm{eff}}}\;\le\;\frac{\log(1/\alpha)}{G\,k_{\mathrm{eff}}}
+\qquad\text{and}\qquad
+v^{\star}\;\le\;\alpha^{1/(Gk)} .
+\]
+\end{itemize}
+\end{proposition}
+
+A floor is an assumption about templates that have not been seen, and $\rho$
+is not the intra-template correlation $\rho_I$. What the assumption buys is
+that a template with $k$ prompts counts as $k_{\mathrm{eff}}\le\min\{k,1/\rho\}$
+templates in the rule of three, fewer than the $k$ it would count for if the
+$Gk$ prompts were independent. With $k=1$ it buys nothing beyond itself, and
+under a floor of $0.9$ no number of prompts makes a template count for more
+than ten. At $\alpha=0.05$ and $G=15$ the ceiling is
+$0.819$ without an assumption; under a floor of $0.7$ it is $0.942$ for $k=8$
+and $0.946$ for $k\ge32$; under a floor of $0.9$ it is $0.968$ for $k=8$ and
+$0.981$ for $k=32$. Certifying $0.95$ for a circuit that passes every prompt
+takes $59$ templates without an assumption or with $k=1$, $18$ ($k=8$) or
+$17$ ($k\ge32$) under a floor of $0.7$, and $9$ ($k=8$) or $5$ ($k\ge32$)
+under a floor of $0.9$. The value $1-\rho(1-\alpha^{1/G})$ is the limit for
+template means that are observed without error. Reporting it for a finite
+$k$, for instance by rescaling the template means to $[1-\rho,1]$ before
+applying Theorem~\ref{thm:template-bound}, is not valid: at $G=30$, $\rho=0.1$
+and $k=8$ the error probability can exceed $0.188$, against a nominal $0.05$
+(Appendix~\ref{app:tlimits}).
+
+\begin{remark}[Attribution]
+\label{rem:tlimits-attribution}
+None of the results of this section is a new principle. The proof of
+Proposition~\ref{prop:tlimits-contamination}, and hence of
+Remark~\ref{rem:tlimits-ordering}, is the mixture lemma of
+\citet{bahadur1956nonexistence}; because the scores are bounded, the
+contamination weight cannot be sent to zero, and the lemma yields a
+quantitative bound instead of an impossibility. We have not found the
+explicit form $\alpha(\theta/t)^{G}$ in the literature, and we do not claim it
+as new. The case $\theta=1$ is the one-sided bound of \citet{clopper1934use}
+at $G$ successes out of $G$, whose approximation $1-3/G$ at $\alpha=0.05$ is
+the rule of three \citep{hanley1983nothing}. That the sampled language
+material, and not the individual prompt, is the unit of replication is the
+point of \citet{clark1973language}; a ceiling on the power that can be
+reached with a fixed number of stimuli appears, in a normal mixed model, in
+\citet{westfall2014statistical}. For evaluations of language models,
+\citet{miller2024adding} recommends cluster-robust standard errors with a
+normal approximation; Proposition~\ref{prop:tlimits-contamination} and
+Remark~\ref{rem:tlimits-ordering} say what remains possible without that
+approximation when the templates are few. The procedures that attain the
+bounds and the refinement for dispersed template effects are known as well;
+their sources are given in Remark~\ref{rem:tlimits-sharp}.
+Proposition~\ref{prop:tlimits-floor} combines the Clopper--Pearson bound with
+the chord inequality for a convex function. It is elementary and specific to
+the two-stage template design; we have not found the formula stated
+elsewhere. What this section contributes is the finite-sample quantification,
+free of assumptions on the template law, for the evaluation of circuits; the
+principle is not ours.
+\end{remark}

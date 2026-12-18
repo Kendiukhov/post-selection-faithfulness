@@ -1,0 +1,16 @@
+The lattice consists of the $128$ unions of the seven functional groups of the
+published IOI circuit (name movers, backup name movers, negative name movers,
+S-inhibition, induction, duplicate-token and previous-token heads), with the
+MLP layers kept and every other head patched at every position, scored on the
+\RivIoiPool{} prompts of the IOI evaluation pool (descriptive). The union of
+all seven groups agrees with the model on \MonoAllTheta{} of the prompts and
+the empty union on \MonoEmptyTheta{}. Monotonicity fails often:
+\MonoSentence{}. Under top-token agreement the significant decreases number
+\MonoTopSig{}, almost all of them when the negative name movers are added,
+whose role is to lower the score of the answer. The same statistics on the
+lattice cached by \earlierversion{} (mean ablation of heads, decision agreement
+computed from its logit differences) are similar:
+adding a group lowers the score in $\MonoVOneViolShare\%$ of the
+\MonoVOnePairs{} cases, significantly in \MonoVOneSig{}. Which groups matter
+also depends on what else is present, which is why the verdicts of
+Section~\ref{sec:components} name their rival class.

@@ -1,0 +1,22 @@
+[greater_than/neuron/atp] n=  96 reps=4 pick=rule85 size~6144: NLD same 0.898 fresh 0.892 new 0.889 | gap +0.006 [0.001428478520034025, 0.009887789838603502] | agree gap +0.008
+[greater_than/neuron/atp] n= 384 reps=4 pick=rule85 size~6144: NLD same 0.893 fresh 0.893 new 0.893 | gap -0.001 [-0.010648769082072048, 0.009152629673608444] | agree gap +0.014
+[greater_than/neuron/mask] n=  96 reps=4 pick=own size~1994: NLD same 0.989 fresh 0.981 new 0.974 | gap +0.007 [-0.007009883891150259, 0.02178182947392565] | agree gap -0.004
+[greater_than/neuron/mask] n= 384 reps=4 pick=own size~1271: NLD same 0.962 fresh 0.958 new 0.957 | gap +0.004 [-0.0039322343246440275, 0.011651622272631681] | agree gap +0.009
+[ioi/layer/atp] n=  32 reps=4 pick=rule85 size~100: NLD same 0.941 fresh 0.947 new 0.936 | gap -0.006 [-0.057145902668055686, 0.04479961235396895] | agree gap -0.039
+[ioi/layer/atp] n= 128 reps=4 pick=rule85 size~128: NLD same 0.979 fresh 0.986 new 0.991 | gap -0.007 [-0.057567605982941146, 0.04335359706936293] | agree gap +0.001
+[ioi/layer/atp] n= 512 reps=4 pick=rule85 size~100: NLD same 0.951 fresh 0.954 new 0.952 | gap -0.003 [-0.01738693691765257, 0.01040539217103635] | agree gap +0.004
+[ioi/layer/ig] n=  32 reps=4 pick=rule85 size~82: NLD same 0.920 fresh 0.916 new 0.904 | gap +0.004 [-0.027778166248124854, 0.03563757901665338] | agree gap -0.016
+[ioi/layer/ig] n= 128 reps=4 pick=rule85 size~100: NLD same 0.955 fresh 0.970 new 0.967 | gap -0.015 [-0.07607120013941827, 0.04582320726139456] | agree gap +0.004
+[ioi/layer/ig] n= 512 reps=4 pick=rule85 size~64: NLD same 0.914 fresh 0.923 new 0.916 | gap -0.009 [-0.053747295223468064, 0.035799300024014616] | agree gap -0.001
+[ioi/layer/mask] n=  96 reps=3 pick=own size~57: NLD same 0.886 fresh 0.902 new 0.879 | gap -0.016 [-0.1045969559131275, 0.07209482070967467] | agree gap +0.006
+[ioi/layer/mask] n= 384 reps=3 pick=own size~58: NLD same 0.811 fresh 0.811 new 0.780 | gap +0.000 [-0.018496896619970737, 0.018954225522887422] | agree gap +0.001
+[ioi/neuron/atp] n=  32 reps=4 pick=rule85 size~37008: NLD same 1.000 fresh 1.000 new 1.000 | gap +0.000 [-4.115181731241998e-06, 6.495529460278279e-06] | agree gap +0.000
+[ioi/neuron/atp] n=  96 reps=5 pick=rule85 size~37008: NLD same 1.000 fresh 1.000 new 1.000 | gap +0.000 [-4.259764964406352e-06, 4.8407561652000425e-06] | agree gap +0.000
+[ioi/neuron/atp] n= 192 reps=5 pick=rule85 size~37008: NLD same 1.000 fresh 1.000 new 1.000 | gap -0.000 [-4.0234702858490216e-07, 2.4768180653302697e-07] | agree gap +0.000
+[ioi/neuron/atp] n= 384 reps=4 pick=rule85 size~37008: NLD same 1.000 fresh 1.000 new 1.000 | gap +0.000 [-1.9304474532695016e-07, 4.39391257127727e-07] | agree gap +0.000
+[ioi/neuron/mask] n=  32 reps=4 pick=own size~8262: NLD same 1.112 fresh 0.756 new 0.766 | gap +0.356 [0.29428397804126133, 0.41712337553690043] | agree gap +0.061
+[ioi/neuron/mask] n=  96 reps=8 pick=own size~5883: NLD same 1.113 fresh 0.939 new 0.963 | gap +0.174 [0.15270287085757348, 0.19565707881417818] | agree gap +0.040
+[ioi/neuron/mask] n= 192 reps=8 pick=own size~4651: NLD same 1.085 fresh 0.974 new 0.988 | gap +0.112 [0.08552455022528545, 0.1376622883500805] | agree gap +0.042
+[ioi/neuron/mask] n= 384 reps=4 pick=own size~3618: NLD same 1.088 fresh 1.005 new 1.015 | gap +0.083 [0.05060418704217242, 0.11592326750343421] | agree gap +0.024
+[ioi/neuron/mask] n=  96 reps=1 pick=own size~17406: NLD same 1.066 fresh 0.917 new 0.928 | gap +0.149 [None, None] | agree gap +0.014
+wrote results/gen_analysis/gen.json

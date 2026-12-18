@@ -1,0 +1,52 @@
+For each task we took the circuit of the attribution-patching path that
+reaches decision agreement $0.90$ on the evaluation pool and asked how much
+its faithfulness varies from template to template, and what an interval
+computed from a sample of templates says about templates that were not
+sampled. The pool of each task (between $183$ and $190$ templates, twelve
+prompts each) serves as the population of templates; evaluation samples of
+$G$ templates with $r$ prompts each are drawn from it.
+
+Templates matter (Table~\ref{tab:templates}). The standard deviation of the
+circuit's agreement across templates is between \TmplSdMin{} and
+\TmplSdMax{}, the worst template of a task has agreement between
+\TmplWorstMin{} and \TmplWorstMax{}, and the intra-template correlation
+reaches \TmplIccMax{}. The pre-specified condition for shortening this
+section (a standard deviation below $0.02$ and no template below $0.80$ on
+every task) is therefore \TmplGateA{}: it fails on all \TmplGateFail{} tasks,
+and the section is reported in full.
+
+Intervals that treat prompts as independent are not valid for new templates.
+Over all tasks, scores, reference circuits and designs ($G=10$ to $60$
+templates, $r=8$ or $12$ prompts each; \TmplCells{} cells), the exact
+prompt-level bound covers the faithfulness on a new template in
+$\TmplExactMin$ to $\TmplExactMax$ of samples at a nominal $0.95$, the
+normal-theory bound in $\TmplWaldMin$ to $\TmplWaldMax$, and even a
+cluster-robust $t$ interval with templates as clusters in $\TmplClusterMin$ to
+$\TmplClusterMax$, because a small sample of templates with skewed means
+gives it a standard error that is too small (column ``normal'' of the table is
+the normal-theory bound). The template-level bounds of
+Section~\ref{sec:templates} cover in at least $\TmplBoundMin$ of samples
+everywhere. Their price is the one Theorem~\ref{main:ceiling} states: with
+$60$ templates they certify on average \TmplCertKl{} (Chernoff--Hoeffding
+form) and \TmplCertProd{} (product form) for the circuits of
+Table~\ref{tab:templates}, against \TmplCertExact{} for the prompt-level bound
+that is not valid for this claim, and the ceiling at $60$ templates is
+\TmplCeilSixty{}.
+
+\begin{table}[t]
+\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_templates}}
+\caption{Templates as the unit of replication. For each task, the circuit of
+$k$ units on the attribution-patching path whose decision agreement on new
+templates, $\thetanew$, first reaches $0.90$; the standard deviation of its
+agreement across the templates of the pool, the intra-template correlation
+(ICC),
+and its agreement on the worst template. Coverage: the share of $300$
+evaluation samples of $G=20$ templates with twelve prompts each in which a
+nominal $95\%$ lower bound is below $\thetanew$, for the normal-theory and
+exact bounds that treat prompts as independent, a cluster-robust $t$ bound,
+and the template-level bound of Proposition~\ref{main:template-bound}.
+Certified: the mean value of three lower bounds with $G=60$ templates; only
+the last two are valid for new templates.}
+\label{tab:templates}
+\end{table}

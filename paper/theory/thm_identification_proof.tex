@@ -1,0 +1,697 @@
+% ===========================================================================
+% Theorem D: identifying the best circuit -- a finite-sample confidence set
+% and its sample complexity.
+% PROOFS for the appendix.
+%
+% Companion of paper/theory/thm_identification_statement.tex.
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   lem:ident-bernstein   Lemma   (Bernstein's inequality, variables bounded above by one)
+%   lem:ident-change      Lemma   (change of measure / data processing)
+%   rem:ident-fano        Remark  (the route through Fano's inequality)
+%   rem:ident-constants   Remark  (how sharp the constants are; exact computations)
+%   eq:ident-hoeffding, eq:ident-events, eq:ident-star, eq:ident-kl-mono,
+%   eq:ident-kl-series, eq:ident-hard-kl
+% Labels used from elsewhere (all in thm_identification_statement.tex):
+%   def:ident-set, lem:ident-paired, prop:ident-validity, thm:ident-power,
+%   cor:ident-exact, thm:ident-lower, prop:ident-argmax, eq:ident-n,
+%   eq:ident-n-exact, eq:ident-info, eq:ident-lower-a, eq:ident-lower-b,
+%   eq:ident-lower-c, eq:ident-argmax.
+% Citation keys: boucheron2013concentration, hoeffding1963probability,
+%   cover2006elements (all in the agreed list).
+% ===========================================================================
+
+\subsection{Proof of Lemma~\ref{lem:ident-paired} (one paired comparison)}
+
+Write $q_b=p_{b>a}$ and $q_a=p_{a>b}$, so that
+$q_a-q_b=\theta(a)-\theta(b)\ge 0$. Each instance falls, independently of the
+others and with the same probabilities, into one of three cells: $b$ wins
+($\varphi(b;Z)=1$ and $\varphi(a;Z)=0$; probability $q_b$), $a$ wins
+(probability $q_a$), or the two scores agree (probability $1-q_a-q_b$). Hence
+$(W_{ab},W_{ba},n-D_{ab})$ has the multinomial distribution with $n$ trials and
+cell probabilities $(q_b,q_a,1-q_a-q_b)$.
+
+If $q_a+q_b=0$, then $D_{ab}=0$ and $p(a,b)=1$ almost surely, so that
+$\Prb(p(a,b)\le u\mid D_{ab})=\ind\{u\ge 1\}\le u$ for every $u\in[0,1]$.
+
+Suppose now that $q_a+q_b>0$, and let $D$ be a value that $D_{ab}$ takes with
+positive probability. For $0\le w\le D$ the multinomial probability of
+$\{W_{ab}=w,\ W_{ba}=D-w\}$ is
+$\frac{n!}{w!\,(D-w)!\,(n-D)!}\,q_b^{\,w}q_a^{\,D-w}(1-q_a-q_b)^{n-D}$, and the
+binomial probability of $\{D_{ab}=D\}$ is
+$\binom{n}{D}(q_a+q_b)^{D}(1-q_a-q_b)^{n-D}$. Their ratio is
+\[
+\Prb\big(W_{ab}=w \,\big|\, D_{ab}=D\big)
+=\binom{D}{w}\pi^{w}(1-\pi)^{D-w},
+\qquad
+\pi=\frac{q_b}{q_a+q_b} .
+\]
+So, conditionally on $D_{ab}=D$, the count $W_{ab}$ has the $\Bin(D,\pi)$
+distribution, and $\pi\le 1/2$ because $q_b\le q_a$.
+
+Fix $u\in[0,1]$. The function $w\mapsto\bar B(w;D,\tfrac12)$ is non-increasing
+on $\{0,\dots,D\}$, so the set
+$\{w\in\{0,\dots,D\}:\ \bar B(w;D,\tfrac12)\le u\}$ is either empty, in which
+case $\Prb(p(a,b)\le u\mid D_{ab}=D)=0$, or of the form $\{w_u,\dots,D\}$. In
+the second case, since $p(a,b)=\bar B(W_{ab};D,\tfrac12)$ on $\{D_{ab}=D\}$,
+\begin{align*}
+\Prb\big(p(a,b)\le u \,\big|\, D_{ab}=D\big)
+&=\Prb\big(\Bin(D,\pi)\ge w_u\big)\\
+&\le\Prb\big(\Bin(D,\tfrac12)\ge w_u\big)
+=\bar B\big(w_u;D,\tfrac12\big)\ \le\ u .
+\end{align*}
+The first inequality is the monotonicity of the binomial family in its
+success probability: if $U_1,\dots,U_D$ are i.i.d.\ uniform on $[0,1]$, then
+$\sum_{i}\ind\{U_i\le\pi\}$ is $\Bin(D,\pi)$, $\sum_{i}\ind\{U_i\le\tfrac12\}$ is
+$\Bin(D,\tfrac12)$, and the first sum never exceeds the second because
+$\pi\le\tfrac12$. This proves the conditional statement; taking the expectation
+over $D_{ab}$ gives $\Prb(p(a,b)\le u)\le u$. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:ident-validity} (validity of the confidence set)}
+
+\paragraph{(i) Each maximiser}
+By definition, $\cstar\notin\Chat$ if and only if $p(\cstar,b)\le\alpha/(m-1)$
+for some $b\neq\cstar$. For each such $b$ we have $\theta(\cstar)\ge\theta(b)$,
+so Lemma~\ref{lem:ident-paired} with $a=\cstar$ and $u=\alpha/(m-1)\in(0,1)$
+gives $\Prb\big(p(\cstar,b)\le\alpha/(m-1)\big)\le\alpha/(m-1)$. A union bound
+over the $m-1$ values of $b$ yields $\Prb(\cstar\notin\Chat)\le\alpha$. The
+lemma is applied to one pair at a time, so nothing is assumed about the
+dependence between hypotheses.
+
+\paragraph{(ii) All maximisers}
+Let $M$ be the set of maximisers of $\theta$ and $k=|M|\le m$. For
+$t\in(0,1)$, some maximiser is missing from $\Chat_t$ only if $p(a,b)\le t$ for
+at least one of the $k(m-1)$ ordered pairs $(a,b)$ with $a\in M$ and $b\neq a$.
+For each such pair $\theta(a)\ge\theta(b)$, so by
+Lemma~\ref{lem:ident-paired} the event $\{p(a,b)\le t\}$ has probability at
+most $t$. Hence
+\[
+\Prb\big(M\not\subseteq\Chat_t\big)\ \le\ k(m-1)\,t\ \le\ m(m-1)\,t ,
+\]
+which equals $\alpha$ for $t=\alpha/(m(m-1))$. (The first inequality shows that
+the threshold $\alpha/(k(m-1))$ would suffice if the number $k$ of maximisers
+were known.) The expected number of maximisers missing from $\Chat$ is
+$\sum_{a\in M}\Prb(a\notin\Chat)$, which is at most $k\alpha$ by part~(i).
+
+\paragraph{(iii) Non-emptiness}
+Let $a$ have the largest sample mean, let $b\neq a$, and write $D=D_{ab}$.
+Since $n\big(\thetahat_n(a)-\thetahat_n(b)\big)=W_{ba}-W_{ab}\ge 0$ and
+$W_{ab}+W_{ba}=D$, we have $W_{ab}\le D/2$ and therefore
+$W_{ab}\le\lfloor D/2\rfloor$. If $D=0$ then $p(a,b)=1$. If $D\ge 1$, let
+$X\sim\Bin(D,\tfrac12)$; then
+$p(a,b)=\Prb(X\ge W_{ab})\ge\Prb(X\ge\lfloor D/2\rfloor)$. Because $D-X$ has
+the same distribution as $X$,
+\[
+\Prb\big(X\ge\lfloor D/2\rfloor\big)=\Prb\big(D-X\ge\lfloor D/2\rfloor\big)
+=\Prb\big(X\le\lceil D/2\rceil\big).
+\]
+The events $\{X\ge\lfloor D/2\rfloor\}$ and $\{X\le\lceil D/2\rceil\}$ together
+contain every outcome, and their intersection contains
+$\{X=\lfloor D/2\rfloor\}$, which has positive probability. Therefore
+\begin{align*}
+2\,\Prb\big(X\ge\lfloor D/2\rfloor\big)
+&=\Prb\big(X\ge\lfloor D/2\rfloor\big)+\Prb\big(X\le\lceil D/2\rceil\big)\\
+&=1+\Prb\big(\lfloor D/2\rfloor\le X\le\lceil D/2\rceil\big)\ >\ 1 ,
+\end{align*}
+so that $p(a,b)>1/2$ for every $b\neq a$, and $a\in\Chat_t$ for every
+$t\le 1/2$. Now $\alpha/(m(m-1))<1/2$ always, because $m(m-1)\ge 2$ and
+$\alpha<1$; and $\alpha/(m-1)\le 1/2$ if $m\ge 3$ or $\alpha\le 1/2$. This
+gives the statements about $\Chat_{\mathrm{all}}$ and $\Chat$.
+
+For the example, let $m=2$ and $n=2$, and suppose that $a$ alone succeeds on
+the first instance and $b$ alone on the second. Then $W_{ab}=W_{ba}=1$,
+$D_{ab}=2$ and $p(a,b)=p(b,a)=\bar B(1;2,\tfrac12)=3/4$, so $\Chat=\emptyset$
+as soon as
+$\alpha\ge 3/4$. The restriction to $\alpha\ge 3/4$ is a feature of $n=2$ only.
+For even $n$ and a sample in which each of the two hypotheses wins $n/2$
+instances, the identity displayed above gives
+$p(a,b)=p(b,a)=\bar B(n/2;n,\tfrac12)=\tfrac12+\binom{n}{n/2}2^{-n-1}$. With $n=2k$ we have
+$\binom{2k}{k}4^{-k}=\prod_{i=1}^{k}\frac{2i-1}{2i}$ and
+$\big(\frac{2i-1}{2i}\big)^{2}<\frac{2i-1}{2i+1}$, because
+$(2i-1)(2i+1)<(2i)^{2}$; the product of the right-hand sides over
+$i=1,\dots,k$ telescopes to $1/(2k+1)$, so
+$\binom{n}{n/2}2^{-n}<(n+1)^{-1/2}$. Hence, for every $\alpha>1/2$, both
+$p$-values are at most $\alpha$, and $\Chat$ is empty, on such a sample as soon
+as $n\ge(2\alpha-1)^{-2}$.
+
+\paragraph{(iv) Tightness}
+In the example, $\theta(a)=\theta(b)=1/2$, so $a$ is a maximiser; every
+instance is discordant, so $D_{ab}=n$; and $W_{ab}$, the number of instances
+with $\varphi(a;Z_i)=0$, is $\Bin(n,\tfrac12)$. Since $m=2$ the threshold is
+$\alpha=2^{-n}$. Now $\bar B(n;n,\tfrac12)=2^{-n}$ and
+$\bar B(w;n,\tfrac12)\ge(n+1)2^{-n}>2^{-n}$ for $w\le n-1$, so $a\notin\Chat$ if and only if $W_{ab}=n$, an event of
+probability $2^{-n}=\alpha$. \hfill$\square$
+
+\subsection{Proof of Theorem~\ref{thm:ident-power} (sample size that suffices to exclude a competitor)}
+
+The proof uses Hoeffding's inequality for the $p$-value and the following
+one-sided form of Bernstein's inequality for the numbers of wins. The latter is
+\citet[Theorem~2.10]{boucheron2013concentration} with scale parameter $1/3$; we
+include the short proof because the constant $1/3$ in \eqref{eq:ident-n}
+depends on applying it to variables that are bounded above by one but are not
+centred.
+
+\begin{lemma}[Bernstein's inequality for variables bounded above by one]
+\label{lem:ident-bernstein}
+Let $X_1,\dots,X_n$ be independent random variables with $X_i\le 1$ and
+$\Ex X_i^{2}<\infty$, let $v>0$ satisfy $\sum_{i=1}^{n}\Ex X_i^{2}\le v$, and
+let $S=\sum_{i=1}^{n}(X_i-\Ex X_i)$. Then, for every $x>0$,
+\[
+\Prb\Big(S\ \ge\ \sqrt{2vx}+\frac{x}{3}\Big)\ \le\ e^{-x}.
+\]
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:ident-bernstein}}
+Let $f(y)=e^{y}-y-1$. For $y\le 0$, Taylor's formula gives
+$f(y)\le y^{2}/2$; for $y>0$, $f(y)=\sum_{q\ge 2}y^{q}/q!$. Hence, with
+$y_+=\max(y,0)$,
+\[
+f(y)\ \le\ \frac{y^{2}}{2}+\sum_{q\ge 3}\frac{(y_+)^{q}}{q!}
+\qquad\text{for all real }y .
+\]
+Let $0<\lambda<3$ and let $X$ be one of the $X_i$. Since $X_+\le 1$, we have
+$(X_+)^{q}\le(X_+)^{2}\le X^{2}$ for $q\ge 3$, and $q!\ge 2\cdot 3^{\,q-2}$ for
+$q\ge 2$; therefore
+\[
+f(\lambda X)\ \le\ \frac{\lambda^{2}X^{2}}{2}\Big(1+\sum_{q\ge 3}\big(\tfrac{\lambda}{3}\big)^{q-2}\Big)
+=\frac{\lambda^{2}X^{2}}{2\,(1-\lambda/3)} .
+\]
+Using $\log z\le z-1$,
+$\log\Ex e^{\lambda(X-\Ex X)}=\log\Ex e^{\lambda X}-\lambda\Ex X
+\le\Ex f(\lambda X)\le\lambda^{2}\,\Ex X^{2}\big/\big(2(1-\lambda/3)\big)$, and
+by independence
+\[
+\log\Ex e^{\lambda S}\ \le\ \frac{v\lambda^{2}}{2\,(1-\lambda/3)},
+\qquad 0<\lambda<3 .
+\]
+By Markov's inequality,
+$\Prb(S\ge s)\le\exp\big(-\lambda s+v\lambda^{2}/(2(1-\lambda/3))\big)$ for
+every real $s$. Take $s=\sqrt{2vx}+x/3$ and $\lambda=r/(1+r/3)$ with
+$r=\sqrt{2x/v}$, so that $0<\lambda<3$ and $1-\lambda/3=1/(1+r/3)$. Then
+$v\lambda^{2}/(2(1-\lambda/3))=vr^{2}/(2(1+r/3))=x/(1+r/3)$ and
+$\lambda s=(2x+rx/3)/(1+r/3)$, because $r\sqrt{2vx}=2x$. The exponent is
+therefore $-(x+rx/3)/(1+r/3)=-x$. \hfill$\square$
+
+\paragraph{Proof of Theorem~\ref{thm:ident-power}}
+Membership of $c$ in $\Chat_t$ requires $p(c,b)>t$, which gives the first
+inequality of the theorem; it remains to bound $\Prb(p(c,b)>t)$. Let
+$\xi_i=\varphi(b;Z_i)-\varphi(c;Z_i)\in\{-1,0,1\}$. Since
+$p_{b>c}+p_{c>b}=d$ and $p_{b>c}-p_{c>b}=\Delta$,
+\[
+\Prb(\xi_i=1)=p_{b>c}=\frac{d+\Delta}{2},\qquad
+\Prb(\xi_i=-1)=p_{c>b}=\frac{d-\Delta}{2},
+\]
+so that the $\xi_i$ are i.i.d.\ with $\Ex\xi_i=\Delta$ and
+$\Ex\xi_i^{2}=\Ex|\xi_i|=d$. Put
+\[
+T=\sum_{i=1}^{n}\xi_i=W_{cb}-W_{bc},\qquad
+D=\sum_{i=1}^{n}|\xi_i|=W_{cb}+W_{bc}=D_{cb},
+\]
+so that $W_{cb}=(D+T)/2$.
+
+\emph{Step 1 (the $p$-value).} Suppose that $T>0$; then $D\ge T\ge 1$. Let
+$X\sim\Bin(D,\tfrac12)$. Hoeffding's inequality
+\citep[Theorem~2]{hoeffding1963probability} gives
+$\Prb(X-D/2\ge s)\le\exp(-2s^{2}/D)$ for $s>0$, so
+\[
+p(c,b)=\Prb\Big(X\ge\frac{D+T}{2}\Big)=\Prb\Big(X-\frac{D}{2}\ge\frac{T}{2}\Big)
+\ \le\ \exp\Big(-\frac{T^{2}}{2D}\Big).
+\]
+Consequently
+\begin{equation}
+\label{eq:ident-hoeffding}
+T>0\quad\text{and}\quad T\ge\sqrt{2D\ell}
+\qquad\Longrightarrow\qquad p(c,b)\le e^{-\ell}=t .
+\end{equation}
+The condition $T>0$ cannot be dropped: if $D=0$ then $T=0=\sqrt{2D\ell}$, but
+$p(c,b)=1$.
+
+\emph{Step 2 (two concentration bounds).} Apply
+Lemma~\ref{lem:ident-bernstein} twice, with $v=nd$ and $x=L$, so that
+$e^{-x}=\beta/2$. First, to $X_i=-\xi_i$: here $X_i\le 1$, $\Ex X_i^{2}=d$ and
+$S=n\Delta-T$. Secondly, to $X_i=|\xi_i|$: here $X_i\le 1$, $\Ex X_i^{2}=d$ and
+$S=D-nd$. This gives
+\begin{equation}
+\label{eq:ident-events}
+\Prb\Big(T\le n\Delta-\sqrt{2ndL}-\frac{L}{3}\Big)\le\frac{\beta}{2},
+\qquad
+\Prb\Big(D\ge nd+\sqrt{2ndL}+\frac{L}{3}\Big)\le\frac{\beta}{2}.
+\end{equation}
+Let $E$ be the event that neither of the two events in \eqref{eq:ident-events}
+occurs, so that $\Prb(E)\ge 1-\beta$. On $E$,
+\[
+T>n\Delta-\sqrt{2ndL}-\frac{L}{3}
+\qquad\text{and}\qquad
+D<nd+\sqrt{2ndL}+\frac{L}{2}=\Big(\sqrt{nd}+\sqrt{L/2}\Big)^{2},
+\]
+and the second inequality gives, since $\ell>0$,
+$\sqrt{2D\ell}<\sqrt{2nd\ell}+\sqrt{\ell L}$.
+
+\emph{Step 3 (the competitor is excluded on $E$).} Suppose that
+\begin{equation}
+\label{eq:ident-star}
+n\Delta\ \ge\ \sqrt{2nd}\,\big(\sqrt{\ell}+\sqrt{L}\,\big)+\sqrt{\ell L}+\frac{L}{3}.
+\end{equation}
+Then, on $E$,
+\[
+T\ >\ n\Delta-\sqrt{2ndL}-\frac{L}{3}\ \ge\ \sqrt{2nd\ell}+\sqrt{\ell L}\ >\ \sqrt{2D\ell}\ \ge\ 0 ,
+\]
+so that $p(c,b)\le t$ by \eqref{eq:ident-hoeffding}. Hence
+$\{p(c,b)>t\}$ is contained in the complement of $E$, and
+$\Prb(p(c,b)>t)\le\beta$.
+
+\emph{Step 4 (condition \eqref{eq:ident-n} implies \eqref{eq:ident-star}).}
+Write $x=\sqrt{n}$, $u=\sqrt{2d}\,(\sqrt{\ell}+\sqrt{L}\,)$ and
+$\gamma=\sqrt{\ell L}+L/3$. Then \eqref{eq:ident-star} reads
+$\Delta x^{2}-ux-\gamma\ge 0$, which for $x>0$ holds if and only if
+$x\ge\big(u+\sqrt{u^{2}+4\Delta\gamma}\,\big)/(2\Delta)$, that is, if and only if
+$n\ge\big(u+\sqrt{u^{2}+4\Delta\gamma}\,\big)^{2}/(4\Delta^{2})$. For $w\ge 0$,
+\[
+\big(u+\sqrt{u^{2}+w}\,\big)^{2}=2u^{2}+w+2u\sqrt{u^{2}+w}\ \le\ 4u^{2}+2w ,
+\]
+because $2u\sqrt{u^{2}+w}\le u^{2}+(u^{2}+w)$. With $w=4\Delta\gamma$ it
+follows that \eqref{eq:ident-star} holds as soon as
+\[
+n\ \ge\ \frac{u^{2}}{\Delta^{2}}+\frac{2\gamma}{\Delta}
+=\frac{2d}{\Delta^{2}}\big(\sqrt{\ell}+\sqrt{L}\,\big)^{2}
++\frac{2}{\Delta}\Big(\sqrt{\ell L}+\frac{L}{3}\Big),
+\]
+which is \eqref{eq:ident-n}. Finally
+$2\gamma=2\sqrt{\ell L}+2L/3\le\ell+2\sqrt{\ell L}+L=(\sqrt{\ell}+\sqrt{L}\,)^{2}$,
+so the right-hand side of \eqref{eq:ident-n} is at most
+$(2d+\Delta)(\sqrt{\ell}+\sqrt{L}\,)^{2}/\Delta^{2}$. \hfill$\square$
+
+\subsection{Proof of Corollary~\ref{cor:ident-exact} (exact identification)}
+
+By Proposition~\ref{prop:ident-validity}(i),
+$\Prb(\cstar\notin\Chat)\le\alpha$. Let $c\neq\cstar$ and apply
+Theorem~\ref{thm:ident-power} with $b=\cstar$, $t=\alpha/(m-1)$ and
+$\beta/(m-1)\in(0,1)$ in place of $\beta$. Then $\ell=\log((m-1)/\alpha)$, the
+quantity $L$ of the theorem becomes $\log(2(m-1)/\beta)=L'$, and condition
+\eqref{eq:ident-n} for the pair $(\cstar,c)$ is implied by
+\eqref{eq:ident-n-exact}; hence $\Prb(c\in\Chat)\le\beta/(m-1)$. A union bound
+over $\cstar$ and the $m-1$ other hypotheses gives
+\[
+\Prb\big(\Chat\neq\{\cstar\}\big)\ \le\ \Prb(\cstar\notin\Chat)
++\sum_{c\neq\cstar}\Prb(c\in\Chat)\ \le\ \alpha+\beta .
+\]
+For the last claim, the compact form of Theorem~\ref{thm:ident-power} bounds
+the bracket in \eqref{eq:ident-n-exact} by
+$(2d_c+\Delta_c)(\sqrt{\ell}+\sqrt{L'}\,)^{2}/\Delta_c^{2}$, and
+$(\sqrt{\ell}+\sqrt{L'}\,)^{2}\le 4\max(\ell,L')\le 4\log\big(2(m-1)/\min(\alpha,\beta)\big)$.
+\hfill$\square$
+
+\subsection{Proof of Theorem~\ref{thm:ident-lower} (lower bounds)}
+
+For probability distributions $P$ and $Q$ on a finite set $\mathcal{X}$ let
+$\KL(P\,\|\,Q)=\sum_{x}P(x)\log\frac{P(x)}{Q(x)}$, with the conventions
+$0\log\frac{0}{r}=0$ for $r\ge 0$ and $q\log\frac{q}{0}=+\infty$ for $q>0$; the
+same conventions define $\kl(q\,\|\,r)$ for all $q,r\in[0,1]$. All three parts
+rest on the following form of the data-processing inequality.
+
+\begin{lemma}[Change of measure]
+\label{lem:ident-change}
+Let $P$ and $Q$ be probability distributions on a finite set $\mathcal{X}$, let
+$n\ge 1$, and let $P^{n}$ and $Q^{n}$ be the distributions of $n$ independent
+draws. For a function $g\colon\mathcal{X}^{n}\to[0,1]$ write
+$P^{n}g=\sum_{x\in\mathcal{X}^{n}}P^{n}(x)\,g(x)$, and similarly $Q^{n}g$. Then
+\[
+\kl\big(P^{n}g\,\big\|\,Q^{n}g\big)\ \le\ n\,\KL(P\,\|\,Q).
+\]
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:ident-change}}
+If $\KL(P\,\|\,Q)=\infty$ there is nothing to prove. Otherwise
+$Q(x)>0$ whenever $P(x)>0$, and since
+$\log\frac{P^{n}(x)}{Q^{n}(x)}=\sum_{i=1}^{n}\log\frac{P(x_i)}{Q(x_i)}$, where
+each summand has expectation $\KL(P\,\|\,Q)$ under $P^{n}$, we have
+$\KL(P^{n}\,\|\,Q^{n})=n\,\KL(P\,\|\,Q)$. It therefore suffices to prove the
+case $n=1$ and apply it to $P^{n}$ and $Q^{n}$ on the finite set
+$\mathcal{X}^{n}$. The log-sum inequality
+\citep[Theorem~2.7.1]{cover2006elements} states that
+$\sum_{x}a_x\log\frac{a_x}{b_x}\ge\big(\sum_x a_x\big)\log\frac{\sum_x a_x}{\sum_x b_x}$
+for non-negative numbers $a_x,b_x$. Applying it once with $a_x=P(x)g(x)$,
+$b_x=Q(x)g(x)$ and once with $a_x=P(x)(1-g(x))$, $b_x=Q(x)(1-g(x))$, and adding,
+\begin{align*}
+\KL(P\,\|\,Q)
+&=\sum_{x}P(x)\,g(x)\log\frac{P(x)g(x)}{Q(x)g(x)}\\
+&\qquad+\sum_{x}P(x)\big(1-g(x)\big)\log\frac{P(x)(1-g(x))}{Q(x)(1-g(x))}\\
+&\ge\ Pg\,\log\frac{Pg}{Qg}+(1-Pg)\log\frac{1-Pg}{1-Qg}
+=\kl\big(Pg\,\big\|\,Qg\big),
+\end{align*}
+where $Pg=\sum_x P(x)g(x)$ and $Qg=\sum_x Q(x)g(x)$, and where terms with
+$g(x)=0$ in the first sum and with $g(x)=1$ in the second are zero.
+\hfill$\square$
+
+\paragraph{How the lemma is used}
+The data are the $n$ score vectors, an element
+$x$ of $\mathcal{X}^{n}$ with $\mathcal{X}=\{0,1\}^{m}$. For an event $A$
+defined in terms of the output of a procedure, let $g(x)$ be the conditional
+probability of $A$ given that the data equal $x$. The internal randomisation of
+the procedure does not depend on the distribution of the data, so $g$ is the
+same function whatever that distribution is, and the probability of $A$ when
+the instances are i.i.d.\ from $P$ is $P^{n}g$.
+
+\paragraph{Two facts about the binary relative entropy}
+For $0<q<1$ and $0<r<1$,
+$\partial\kl(q\,\|\,r)/\partial q=\log\frac{q(1-r)}{(1-q)r}$ and
+$\partial\kl(q\,\|\,r)/\partial r=\frac{r-q}{r(1-r)}$. Hence $\kl(q\,\|\,r)$
+is non-decreasing in $q$ on $[r,1]$ and non-increasing in $q$ on $[0,r]$, and
+it is non-increasing in $r$ on $(0,q]$ and non-decreasing in $r$ on $[q,1)$;
+with the conventions above this extends to $r\in\{0,1\}$. Moving first $q$ to
+$q_0$ and then $r$ to $r_0$, each time towards the other argument, we obtain
+\begin{equation}
+\label{eq:ident-kl-mono}
+\kl(q\,\|\,r)\ \ge\ \kl(q_0\,\|\,r_0)
+\qquad\text{whenever}\quad r\le r_0\le q_0\le q
+\quad\text{or}\quad q\le q_0\le r_0\le r .
+\end{equation}
+Secondly, for $0\le y<1$,
+$\frac{d}{dy}\big[(1+y)\log(1+y)+(1-y)\log(1-y)\big]=\log\frac{1+y}{1-y}
+=2\sum_{k\ge 1}\frac{y^{2k-1}}{2k-1}$; integrating from $0$ and putting
+$y=2\eta$ gives, for $0\le\eta\le\tfrac12$ (the case $\eta=\tfrac12$ by
+continuity),
+\begin{equation}
+\label{eq:ident-kl-series}
+\kl\big(\tfrac12+\eta\,\big\|\,\tfrac12\big)
+=\big(\tfrac12+\eta\big)\log(1+2\eta)+\big(\tfrac12-\eta\big)\log(1-2\eta)
+=\sum_{k\ge 1}\frac{(2\eta)^{2k}}{2k\,(2k-1)} .
+\end{equation}
+All terms are non-negative and the first is $2\eta^{2}$, so
+$\eta\mapsto\kl(\tfrac12+\eta\,\|\,\tfrac12)/\eta^{2}$ is non-decreasing on
+$(0,\tfrac12]$ and at least $2$. Its value at $\eta=\tfrac12$ is
+$4\,\kl(1\,\|\,\tfrac12)=4\log 2$, and its value at $\eta=\tfrac14$ is
+$16\,\kl(\tfrac34\,\|\,\tfrac12)=12\log 3-16\log 2$. Therefore
+\begin{align*}
+2\eta^{2}\ \le\ \kl\big(\tfrac12+\eta\,\big\|\,\tfrac12\big)
+&\ \le\ 4\log 2\;\eta^{2}
+&&\text{for }0<\eta\le\tfrac12,\\
+\kl\big(\tfrac12+\eta\,\big\|\,\tfrac12\big)
+&\ \le\ (12\log 3-16\log 2)\,\eta^{2}
+&&\text{for }0<\eta\le\tfrac14 .
+\end{align*}
+With $\eta=\Delta/(2d)$, so that $d\eta^{2}=\Delta^{2}/(4d)$, multiplying by $d$
+gives the bounds on $I(\Delta,d)$ stated in \eqref{eq:ident-info}, with
+$c=2\log 2$ in the first line and $c=6\log 3-8\log 2$ in the second.
+
+\paragraph{Part (a)}
+Put $\lambda=2d\in(0,1]$ and $\eta=\Delta/(2d)\in(0,\tfrac12]$. For
+$j=1,\dots,m$ let $Q_j$ be the product distribution on $\{0,1\}^{m}$ whose
+$j$th coordinate is $\mathrm{Bernoulli}(\tfrac12+\eta)$ and whose other
+coordinates are $\mathrm{Bernoulli}(\tfrac12)$; let $Q_0$ be the product
+distribution with all coordinates $\mathrm{Bernoulli}(\tfrac12)$; and let
+$\delta_{e}$ be the point mass at the all-ones vector $e=(1,\dots,1)$. The
+distributions of the theorem are $P_j=(1-\lambda)\,\delta_{e}+\lambda\,Q_j$, and
+we add the reference distribution $P_0=(1-\lambda)\,\delta_{e}+\lambda\,Q_0$. Under
+$P_j$ with $j\ge 1$, and for $k\neq j$,
+\begin{align*}
+\theta(j)-\theta(k)&=\lambda\big(\tfrac12+\eta\big)-\lambda\,\tfrac12=\lambda\eta=\Delta,\\
+d(j,k)&=\lambda\Big[\big(\tfrac12+\eta\big)\tfrac12+\big(\tfrac12-\eta\big)\tfrac12\Big]=\frac{\lambda}{2}=d ,
+\end{align*}
+which proves the claims about the family.
+
+Next we bound $\KL(P_j\,\|\,P_0)$. For $x\neq e$,
+$P_j(x)/P_0(x)=Q_j(x)/Q_0(x)$. For $x=e$ the log-sum inequality with
+$(a_1,a_2)=(1-\lambda,\lambda Q_j(e))$ and
+$(b_1,b_2)=(1-\lambda,\lambda Q_0(e))$ gives
+$P_j(e)\log\frac{P_j(e)}{P_0(e)}\le\lambda\,Q_j(e)\log\frac{Q_j(e)}{Q_0(e)}$.
+Summing over $x$, and using that $Q_j$ and $Q_0$ are product distributions that
+differ in the $j$th coordinate only,
+\begin{equation}
+\label{eq:ident-hard-kl}
+\KL(P_j\,\|\,P_0)\ \le\ \lambda\,\KL(Q_j\,\|\,Q_0)
+=\lambda\,\kl\big(\tfrac12+\eta\,\big\|\,\tfrac12\big)=2\,I(\Delta,d) .
+\end{equation}
+
+Now consider a procedure as in the statement, let $A_j$ be the event that its
+output is $\{j\}$, and let $g_j(x)$ be the conditional probability of $A_j$
+given the data $x$. The events $A_1,\dots,A_m$ are disjoint, so
+$\sum_{j=1}^{m}g_j\le 1$ and $\sum_{j=1}^{m}P_0^{n}g_j\le 1$; fix $j$ with
+$P_0^{n}g_j\le 1/m$. By Lemma~\ref{lem:ident-change} and
+\eqref{eq:ident-hard-kl},
+\[
+\kl\big(P_j^{n}g_j\,\big\|\,P_0^{n}g_j\big)\ \le\ n\,\KL(P_j\,\|\,P_0)\ \le\ 2n\,I(\Delta,d) .
+\]
+By assumption $P_j^{n}g_j\ge p_0>1/m\ge P_0^{n}g_j$, so
+\eqref{eq:ident-kl-mono} gives
+$\kl(P_j^{n}g_j\,\|\,P_0^{n}g_j)\ge\kl(p_0\,\|\,1/m)$. This is the first
+inequality in \eqref{eq:ident-lower-a}. For the second, with
+$h(p)=-p\log p-(1-p)\log(1-p)\le\log 2$,
+\[
+\kl\big(p_0\,\big\|\,1/m\big)=p_0\log m-h(p_0)+(1-p_0)\log\frac{m}{m-1}\ \ge\ p_0\log m-\log 2 .
+\]
+If the right-hand side is negative there is nothing to prove; otherwise divide
+by $2I(\Delta,d)\le c\,\Delta^{2}/d$, which is \eqref{eq:ident-info}.
+
+\paragraph{Part (b)}
+Let first $m=2$, and write a distribution of the two scores as a distribution
+of $(x_b,x_c)$ on $\{0,1\}^{2}$. Then $P(1,0)=p_{b>c}=(d+\Delta)/2$ and
+$P(0,1)=p_{c>b}=(d-\Delta)/2$. Let $P^{0}$ have the same two concordant cells as
+$P$, and $P^{0}(1,0)=P^{0}(0,1)=d/2$. Under $P^{0}$ the two hypotheses are
+equally faithful, so $c$ is a maximiser, and the assumption on $S$ gives that
+$c\in S$ with probability at least $1-\alpha$ when the instances are i.i.d.\
+from $P^{0}$. With $\eta=\Delta/(2d)$, direct computation gives
+\begin{align*}
+\KL(P\,\|\,P^{0})&=\frac{d+\Delta}{2}\log\frac{d+\Delta}{d}+\frac{d-\Delta}{2}\log\frac{d-\Delta}{d}\\
+&=d\,\kl\big(\tfrac12+\eta\,\big\|\,\tfrac12\big)=I(\Delta,d),\\
+\KL(P^{0}\,\|\,P)&=\frac{d}{2}\log\frac{d}{d+\Delta}+\frac{d}{2}\log\frac{d}{d-\Delta}
+=\frac{d}{2}\log\frac{d^{2}}{d^{2}-\Delta^{2}} ,
+\end{align*}
+the second being finite if and only if $\Delta<d$. Let $g(x)$ be the
+conditional probability that $c\in S$ given the data $x$, and put $q=P^{n}g$
+and $r=(P^{0})^{n}g$, so that $q\le\beta<1-\alpha\le r$. By
+Lemma~\ref{lem:ident-change} and \eqref{eq:ident-kl-mono},
+\begin{align*}
+n\,I(\Delta,d)&\ \ge\ \kl(q\,\|\,r)\ \ge\ \kl(\beta\,\|\,1-\alpha),\\
+n\,\frac{d}{2}\log\frac{d^{2}}{d^{2}-\Delta^{2}}&\ \ge\ \kl(r\,\|\,q)\ \ge\ \kl(1-\alpha\,\|\,\beta) ,
+\end{align*}
+which are the first inequality of \eqref{eq:ident-lower-b} and the bound stated
+after it. Finally, with $h$ as in part~(a),
+\[
+\kl(\beta\,\|\,1-\alpha)=(1-\beta)\log\frac{1}{\alpha}-h(\beta)+\beta\log\frac{1}{1-\alpha}
+\ \ge\ (1-\beta)\log\frac{1}{\alpha}-\log 2 ,
+\]
+and $I(\Delta,d)\le c\,\Delta^{2}/(2d)$ by \eqref{eq:ident-info}; this gives
+the second inequality of \eqref{eq:ident-lower-b}.
+
+Now let $m\ge 2$ be arbitrary, let $\Delta<d$, and suppose that
+$\theta(k)\le\theta(c)$ under $P$ for every $k\notin\{b,c\}$; here $P$ is a
+distribution on $\{0,1\}^{m}$ and $S$ is valid under every distribution on
+$\{0,1\}^{m}$. Define $P^{0}(x)=\rho(x)P(x)$ with
+\[
+\rho(x)=\begin{cases}
+d/(d+\Delta) & \text{if }(x_b,x_c)=(1,0),\\
+d/(d-\Delta) & \text{if }(x_b,x_c)=(0,1),\\
+1 & \text{otherwise.}
+\end{cases}
+\]
+Its total mass is $\frac{d}{2}+\frac{d}{2}+(1-d)=1$, so $P^{0}$ is a
+probability distribution, and under it both discordant cells of the pair
+$(b,c)$ have probability $d/2$. Hence
+$\theta^{0}(b)=\theta^{0}(c)=\theta(c)-\frac{d-\Delta}{2}+\frac{d}{2}=\theta(c)+\frac{\Delta}{2}$,
+where $\theta^{0}$ denotes faithfulness under $P^{0}$. For $k\notin\{b,c\}$,
+since $\rho>1$ only on $\{(x_b,x_c)=(0,1)\}$,
+\[
+\theta^{0}(k)-\theta(k)=\sum_{x:\,x_k=1}\big(\rho(x)-1\big)P(x)
+\ \le\ \Big(\frac{d}{d-\Delta}-1\Big)\frac{d-\Delta}{2}=\frac{\Delta}{2},
+\]
+so $\theta^{0}(k)\le\theta(k)+\frac{\Delta}{2}\le\theta^{0}(c)$, and $c$ is a
+maximiser under $P^{0}$. Moreover
+$\KL(P\,\|\,P^{0})=\sum_x P(x)\log\frac{1}{\rho(x)}$ and
+$\KL(P^{0}\,\|\,P)=\sum_x P^{0}(x)\log\rho(x)$ take the same two values as in
+the case $m=2$. The rest of the argument is unchanged.
+
+\paragraph{Part (c)}
+Let $P$ be as in part~(b) with $m=2$, so that $b$ is the more faithful
+hypothesis under $P$ and $c$ under the mirror image
+$P^{\sigma}(x_b,x_c)=P(x_c,x_b)$. Let $g(x)$ be the conditional probability
+that the procedure names $b$, given the data $x$. The assumption is that
+$1-P^{n}g\le\delta$ and $(P^{\sigma})^{n}g\le\delta$. If $\Delta<d$,
+\[
+\KL(P\,\|\,P^{\sigma})=\frac{d+\Delta}{2}\log\frac{d+\Delta}{d-\Delta}+\frac{d-\Delta}{2}\log\frac{d-\Delta}{d+\Delta}
+=\Delta\log\frac{d+\Delta}{d-\Delta},
+\]
+and Lemma~\ref{lem:ident-change} with \eqref{eq:ident-kl-mono} (note that
+$P^{n}g\ge 1-\delta>\delta\ge(P^{\sigma})^{n}g$) gives
+\[
+n\,\Delta\log\frac{d+\Delta}{d-\Delta}\ \ge\ \kl\big(P^{n}g\,\big\|\,(P^{\sigma})^{n}g\big)
+\ \ge\ \kl(1-\delta\,\|\,\delta)=(1-2\delta)\log\frac{1-\delta}{\delta},
+\]
+the first bound in \eqref{eq:ident-lower-c}. With $\eta=\Delta/(2d)$ we have
+$\Delta\log\frac{d+\Delta}{d-\Delta}=2d\,\eta^{2}\cdot\frac{1}{\eta}\log\frac{1+2\eta}{1-2\eta}$,
+and
+$\frac{1}{\eta}\log\frac{1+2\eta}{1-2\eta}=4\sum_{k\ge 0}\frac{(2\eta)^{2k}}{2k+1}$
+is non-decreasing in $\eta$ and equals $4\log 3$ at $\eta=\tfrac14$. Hence
+$\Delta\log\frac{d+\Delta}{d-\Delta}\le 8\log 3\;d\eta^{2}=2\log 3\;\Delta^{2}/d$
+for $\Delta\le d/2$, which gives the last statement of part~(c).
+
+For the second bound in \eqref{eq:ident-lower-c}, which also covers
+$\Delta=d$, let $N_0\subseteq\mathcal{X}^{n}$ be the set of data sequences in
+which every instance is concordant ($x_b=x_c$). The concordant cells have the
+same probabilities under $P$ and $P^{\sigma}$, so $P^{n}(x)=(P^{\sigma})^{n}(x)$
+for every $x\in N_0$, and $P^{n}(N_0)=(1-d)^{n}$. Therefore
+\begin{align*}
+2\delta\ \ge\ \big(1-P^{n}g\big)+(P^{\sigma})^{n}g
+&\ \ge\ \sum_{x\in N_0}P^{n}(x)\big(1-g(x)\big)+\sum_{x\in N_0}(P^{\sigma})^{n}(x)\,g(x)\\
+&\ =\ P^{n}(N_0)=(1-d)^{n},
+\end{align*}
+that is, $n\ge\log(1/(2\delta))/\log(1/(1-d))$ when $d<1$. This bound cannot
+be improved: when $\Delta=d$, the rule that names the hypothesis with more
+wins, and tosses a fair coin when no instance is discordant, errs only on
+$N_0$, with probability $(1-d)^{n}/2$ under either distribution, so that
+$2\delta=(1-d)^{n}$. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:ident-argmax} (the arg-max attains the bound)}
+
+Fix $j$ and generate the data under $P_j$ as in the theorem: each instance is
+hard with probability $\lambda$, independently, and easy otherwise. Let $N$ be
+the number of hard instances and, for each hypothesis $k$, let $S_k$ be the
+number of hard instances on which $k$ scores $1$. Every hypothesis scores $1$
+on the easy instances, so $n\,\thetahat_n(k)=(n-N)+S_k$ and $\hat\jmath$
+maximises $S_k$. Thus $\hat\jmath\neq j$ implies $S_k\ge S_j$ for some
+$k\neq j$, whatever the tie-breaking rule. The variable $N$ is
+$\Bin(n,\lambda)$ and, conditionally on $N$, the $S_k$ are independent, with
+$S_j\sim\Bin(N,\tfrac12+\eta)$ and $S_k\sim\Bin(N,\tfrac12)$ for $k\neq j$.
+
+Let $E_1=\{N\ge(1-\varepsilon_1)\lambda n\}$ and $E_2=\{S_j\ge aN\}$. On
+$E_2$, $S_k\ge S_j$ implies $S_k\ge aN$, so
+\[
+\Prb_j\big(\hat\jmath\neq j\big)\ \le\ \Prb_j\big(E_1^{c}\big)
++\Prb_j\big(E_1\cap E_2^{c}\big)
++\sum_{k\neq j}\Prb_j\big(E_1\cap\{S_k\ge aN\}\big) ,
+\]
+and the three terms are bounded as follows; note that $N\ge 1$ on $E_1$.
+\emph{First term.} $N$ is a sum of $n$ independent indicators with mean
+$\lambda n$, so Hoeffding's inequality
+\citep[Theorem~2]{hoeffding1963probability} gives
+$\Prb_j(N-\lambda n<-\varepsilon_1\lambda n)\le\exp(-2\varepsilon_1^{2}\lambda^{2}n)$.
+\emph{Second term.} If $\eta=\tfrac12$ then $a=1$ and $S_j=N$, so $E_2$ always
+holds and the term vanishes. If $\eta<\tfrac12$, then conditionally on
+$N=N_0\ge(1-\varepsilon_1)\lambda n$ the same inequality gives
+$\Prb_j(S_j<aN_0\mid N=N_0)\le\exp\big(-2(\tfrac12+\eta-a)^{2}N_0\big)
+\le\exp\big(-2(\tfrac12+\eta-a)^{2}(1-\varepsilon_1)\lambda n\big)$.
+\emph{Third term.} For $k\neq j$ and $\tfrac12<a\le 1$, the Chernoff--Hoeffding
+bound \citep[Theorem~1]{hoeffding1963probability} gives
+$\Prb_j(S_k\ge aN_0\mid N=N_0)\le\exp\big(-N_0\,\kl(a\,\|\,\tfrac12)\big)$ (for
+$a=1$ the left-hand side is $2^{-N_0}$, with equality), which on $E_1$ is at
+most $\exp\big(-(1-\varepsilon_1)\lambda n\,\kl(a\,\|\,\tfrac12)\big)$. Adding
+the three bounds, with $m-1$ values of $k$ in the last, gives
+\eqref{eq:ident-argmax}.
+
+For the limit, fix $d$, $\Delta$ and $\varepsilon\in(0,1)$, and put
+$\varepsilon_1=\varepsilon/(4(1+\varepsilon))$, so that
+$(1-\varepsilon_1)(1+\varepsilon)=1+\tfrac34\varepsilon$. If $\eta=\tfrac12$
+take $a=1$. If $\eta<\tfrac12$, the function $a\mapsto\kl(a\,\|\,\tfrac12)$ is
+continuous and increasing on $[\tfrac12,1]$, so there is
+$a\in(\tfrac12,\tfrac12+\eta)$ with
+$\kl(a\,\|\,\tfrac12)\ge\frac{1+\varepsilon/2}{1+3\varepsilon/4}\,\kl(\tfrac12+\eta\,\|\,\tfrac12)$.
+In both cases
+$(1-\varepsilon_1)(1+\varepsilon)\,\kl(a\,\|\,\tfrac12)\ge(1+\tfrac12\varepsilon)\,\kl(\tfrac12+\eta\,\|\,\tfrac12)$,
+and $a$ and $\varepsilon_1$ depend on $\eta$ and $\varepsilon$ only. Since
+$2I(\Delta,d)=\lambda\,\kl(\tfrac12+\eta\,\|\,\tfrac12)$, the assumption
+$n\ge(1+\varepsilon)\log m/(2I(\Delta,d))$ gives
+$(1-\varepsilon_1)\lambda n\,\kl(a\,\|\,\tfrac12)\ge(1+\tfrac12\varepsilon)\log m$,
+so the third term of \eqref{eq:ident-argmax} is at most
+$m\cdot m^{-(1+\varepsilon/2)}=m^{-\varepsilon/2}$. The first two terms tend to
+zero because $n\ge(1+\varepsilon)\log m/(2I(\Delta,d))\to\infty$ as
+$m\to\infty$ while $a$ and $\varepsilon_1$ stay fixed. The bound does not
+depend on $j$. \hfill$\square$
+
+\subsection{Remarks on Theorems~\ref{thm:ident-power} and~\ref{thm:ident-lower}}
+
+\begin{remark}[Fano's inequality]
+\label{rem:ident-fano}
+The usual route to a bound such as \eqref{eq:ident-lower-a} is Fano's
+inequality \citep[Theorem~2.10.1]{cover2006elements}. Combined with the bound
+of the mutual information by the largest pairwise divergence, it gives, for $m$
+distributions and a procedure that is correct with probability at least $p_0$
+under each of them,
+$p_0\le\big(n\max_{j\neq k}\KL(P_j\,\|\,P_k)+\log 2\big)/\log m$. For the
+family of Theorem~\ref{thm:ident-lower}(a) and $\Delta<d$, the all-ones vector
+has the same probability under $P_j$ and $P_k$, and elsewhere the likelihood
+ratio is that of $Q_j$ and $Q_k$, so
+$\KL(P_j\,\|\,P_k)=\lambda\,\KL(Q_j\,\|\,Q_k)=\Delta\log\frac{d+\Delta}{d-\Delta}$
+exactly, which is at most $2\log 3\;\Delta^{2}/d$ when $\Delta\le d/2$ (proof
+of part~(c)). This yields
+$n\ge\frac{d}{2\log 3\,\Delta^{2}}(p_0\log m-\log 2)$ for $\Delta\le d/2$: the
+same form as \eqref{eq:ident-lower-a}, with the constant $2\log 3>2.19$ in
+place of $c<1.047$. It is void for $\Delta=d$, and for $m\le 2^{1/p_0}$ (in
+particular for two hypotheses), whereas the first bound in
+\eqref{eq:ident-lower-a} is positive for every $m\ge 2$ and every $p_0>1/m$.
+Comparing each $P_j$ with the single reference distribution $P_0$, as in the
+proof above, is what removes both restrictions.
+\end{remark}
+
+\begin{remark}[How sharp the constants are]
+\label{rem:ident-constants}
+For two hypotheses the probability $\Prb(p(c,b)>t)$ bounded in
+Theorem~\ref{thm:ident-power} can be computed exactly, as a sum over the
+binomial distribution of $D_{cb}$ and the conditional binomial distribution of
+$W_{cb}$. We did this for $m=2$, $\alpha=0.05$, $\beta=0.1$,
+$d\in\{1,\,0.3,\,0.02\}$ and $\Delta/d\in\{1,\,0.5,\,0.1\}$. In these nine
+cases the smallest $n$ at which the exact probability is at most $\beta$ is
+between $1.5$ and $2.3$ times the lower bound
+$\kl(\beta\,\|\,1-\alpha)/I(\Delta,d)$ of
+Theorem~\ref{thm:ident-lower}(b), and the sufficient sample size
+\eqref{eq:ident-n} is between $2.8$ and $3.4$ times that smallest $n$ when
+$\Delta\le d/2$, and between $4.0$ and $6.4$ times when $\Delta=d$ (a
+competitor that never wins a disagreement). For example, with $d=0.3$ and
+$\Delta=0.03$ the lower bound is $1582$, the exact requirement $2913$ and
+\eqref{eq:ident-n} gives $8255$. The bound \eqref{eq:ident-n} is thus a
+guarantee with explicit constants rather than a sample-size formula; to plan a
+study, the exact probability should be computed instead.
+\end{remark}
+
+\subsection{The numerical values quoted in the main text}
+\label{sec:ident-values}
+
+\paragraph{Remark~\ref{rem:ident-scope}}
+\emph{(a)} In the example of Proposition~\ref{prop:ident-validity}(iv),
+hypothesis $a$ is excluded when $W_{ab}=n$ and $b$ when $W_{ab}=0$; the two
+events are disjoint and each has probability $2^{-n}=\alpha$.
+\emph{(b)} Here every instance is discordant and $b$ wins each of them with
+probability $1/2$, so after $k$ instances $W_{ab}\sim\Bin(k,\tfrac12)$ and
+$p(a,b)=\bar B(W_{ab};k,\tfrac12)$. The probability that
+$p(a,b)\le 0.05$ for at least one $k\le n$ was computed exactly, by propagating
+the distribution of $W_{ab}$ over the paths that have not yet stopped; it is
+$0.0987$, $0.2021$, $0.2446$ and $0.3761$ for $n=20$, $100$, $200$ and $2000$.
+\emph{(c)} With $15$ templates of $20$ prompts each, $D_{ab}=300$ and
+$W_{ab}=20B$, where $B\sim\Bin(15,\tfrac12)$ is the number of templates on
+which $b$ is the successful hypothesis. Since
+$\bar B(180;300,\tfrac12)=3.2\times10^{-4}$ and
+$\bar B(160;300,\tfrac12)=0.136$, hypothesis $a$ is excluded at
+$\alpha=0.05$ if and only if $B\ge 9$, an event of probability
+$9949/32768=0.3036$.
+
+\paragraph{One competitor}
+With $m=2$ and $\beta$ fixed, $\ell=\log(1/\alpha)\to\infty$ and $L$ is
+constant, so the right-hand side of \eqref{eq:ident-n} is
+$(2d/\Delta^{2})\,\ell\,\big(1+O(\ell^{-1/2})\big)$; and
+$\kl(\beta\,\|\,1-\alpha)=(1-\beta)\log(1/\alpha)-h(\beta)+\beta\log\frac{1}{1-\alpha}
+=(1-\beta)\log(1/\alpha)\,(1+o(1))$, where $h$ is the binary entropy. The
+ratio of the two leading terms is
+$2d\,I(\Delta,d)/\big((1-\beta)\Delta^{2}\big)$, which lies between
+$1/(1-\beta)$ and $c/(1-\beta)$ by \eqref{eq:ident-info}. For the example with
+$d=0.01$: $\kl(0.1\,\|\,0.95)=2.3762$; $I(\Delta,d)\le d\log 2$ for every
+$\Delta\le d$, which gives $n\ge 342.8$; and
+$I(\Delta,d)\le d\,\kl(\tfrac34\,\|\,\tfrac12)=0.13081\,d$ for $\Delta\le d/2$,
+which gives $n\ge 1816.5$. In \eqref{eq:ident-lower-c} with $\delta=0.05$,
+$\log(10)/\log(1/0.99)=229.1$.
+
+\paragraph{The best of $m$}
+By \eqref{eq:ident-info} with $c=2\log 2$, the quantity $1/(2I(\Delta,d))$ is
+at least $d/(2\log 2\;\Delta^{2})=0.7213\,d/\Delta^{2}$ and at most
+$d/\Delta^{2}$. On the
+family of Theorem~\ref{thm:ident-lower}(a), $d_c=d$ and $\Delta_c=\Delta$ for
+every competitor, and as $m\to\infty$ with $\alpha$ and $\beta$ fixed,
+$\ell/\log m\to 1$ and $L'/\log m\to 1$. The right-hand side of
+\eqref{eq:ident-n-exact} divided by $\log m$ therefore tends to
+$8d/\Delta^{2}+8/(3\Delta)$, and, with $\eta=\Delta/(2d)$,
+\[
+\Big(\frac{8d}{\Delta^{2}}+\frac{8}{3\Delta}\Big)\,2\,I(\Delta,d)
+=4\Big(1+\frac{2\eta}{3}\Big)\,\frac{\kl\big(\tfrac12+\eta\,\|\,\tfrac12\big)}{\eta^{2}} .
+\]
+By the monotonicity established in the proof of Theorem~\ref{thm:ident-lower},
+the right-hand side increases from $8$ (as $\eta\to 0$) to
+$\tfrac{64}{3}\log 2<14.8$ (at $\eta=\tfrac12$).

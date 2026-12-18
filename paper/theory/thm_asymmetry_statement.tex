@@ -1,0 +1,253 @@
+% ===========================================================================
+% Section J of notes/theory_v3.md: necessity is relative to the rival class;
+% a substitute is a witness for every larger class.
+% STATEMENTS for the main text.
+%
+% Proofs are in paper/theory/thm_asymmetry_proof.tex.
+%
+% Source: notes/theory_v3.md, Section J (J.1 witness, J.2 query lower bound,
+% J.3 monotone case), in the version corrected by the referee. Changes with
+% respect to the notes:
+%   - the section is no longer called "necessity is relative, replaceability is
+%     absolute": replaceability is relative too (to c_0, delta, the budget, the
+%     score, the ablation scheme and the prompts); what is stated is that the
+%     two notions are monotone in opposite directions in the rival class.
+%     Suggested section title: "Necessity is relative to the rival class; a
+%     substitute is a witness for every larger class";
+%   - J.1 no longer puts a probability on a fixed property of the population,
+%     requires the search to be independent of the test sample and the witness
+%     to lie in the rival class; it is a remark (sample splitting);
+%   - J.2 has a defined query model, is stated instance by instance, covers
+%     the sampling model, comes with the procedure that attains it, and is
+%     attributed to Nisan (1991); it is a proposition, not a theorem;
+%   - J.3 distinguishes the case without a budget from the case with one, in
+%     which monotonicity removes the smaller rivals and nothing else, and
+%     quotes the measured failure of monotonicity on the cached IOI lattice;
+%   - the comparison "FACE" of the notes could not be identified and is
+%     dropped.
+% No item of this file is a theorem.
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   def:asymmetry-setting    Definition   (rival class, necessary, replaceable)
+%   rem:asymmetry-witness    Remark       (J.1: a witness found on other data)
+%   prop:asymmetry-query     Proposition  (J.2: query bound; Nisan 1991, transcribed)
+%   rem:asymmetry-monotone   Remark       (J.3: monotone faithfulness)
+% Labels used from elsewhere:
+%   sec:setup                                  (paper/body.tex)
+%   def:exact-bounds                           (thm_exact_statement.tex)
+%   thm:necessity                              (thm_necessity_statement.tex)
+%   rem:resolution-split                       (thm_resolution_statement.tex)
+%   app:asymmetry                              (thm_asymmetry_proof.tex)
+% Citation keys: cox1975note, berger1982multiparameter, nisan1991crew,
+%   buhrman2002complexity, hadad2026formal, mcgrath2023hydra  (new entries
+%   needed); adolfi2025complexity, shi2024hypothesis, wang2023interpretability
+%   (already in paper/references.bib; the first is the paper that the agreed
+%   list calls adolfi2025computational).
+% ===========================================================================
+
+\begin{definition}[Necessary and replaceable components]
+\label{def:asymmetry-setting}
+Let the components of the model be $1,\dots,N$. A circuit is a subset of them,
+and $\theta(c)$ is the faithfulness of the circuit $c$
+(Section~\ref{sec:setup}). Fix a component $j$, a \emph{reference circuit}
+$c_0$ that contains $j$, a \emph{size budget} $k\in\{0,1,\dots,N-1\}$ and a
+\emph{tolerance} $\delta\in[0,1)$. The \emph{rival class} is
+\[
+A_j\;=\;\big\{c\subseteq\{1,\dots,N\}:\ j\notin c,\ |c|\le k\big\},
+\qquad
+M\;=\;|A_j|\;=\;\sum_{i=0}^{k}\binom{N-1}{i}.
+\]
+For a circuit $c$ that avoids $j$ write $\Delta_c=\theta(c_0)-\theta(c)$ for
+its \emph{gap}. Component $j$ is \emph{replaceable} if some $c\in A_j$ has
+$\Delta_c\le\delta$, that is, $\theta(c)\ge\theta(c_0)-\delta$, and it is
+\emph{necessary} if every $c\in A_j$ has $\Delta_c>\delta$. For any other
+non-empty set $A$ of circuits that avoid $j$, \emph{replaceable relative to
+$A$} and \emph{necessary relative to $A$} are defined in the same way, with
+$A$ in place of $A_j$.
+\end{definition}
+
+Exactly one of the two holds. If $j$ is replaceable relative to a class $A$,
+it is replaceable relative to every class that contains $A$: a substitute is a
+witness for every larger class. If $j$ is necessary relative to $A$, it is
+necessary relative to every subclass of $A$, and it may cease to be necessary
+when $A$ grows. That is the whole asymmetry between the two verdicts. Neither
+of them is absolute: both depend on $c_0$, on $\delta$, on the budget $k$, on
+the score, on the ablation scheme and on the distribution of prompts. For
+$\delta=0$, necessity is the property tested in
+Theorem~\ref{thm:necessity}. When the smallest gap
+$\min_{c\in A_j}\Delta_c$ equals $\delta$ exactly, $j$ is replaceable by
+definition, but no test can certify either verdict
+(Appendix~\ref{app:asymmetry}), so a procedure that issues both verdicts has
+to count both as errors there. That components can stand in for one another
+is documented empirically, by the backup name movers of
+\citet{wang2023interpretability} and the self-repair studied by
+\citet{mcgrath2023hydra}, and \citet{shi2024hypothesis} already test
+minimality and a form of necessity relative to reference distributions of
+circuits; what the present section adds is what each of the two verdicts costs.
+
+\begin{remark}[A witness costs nothing for the search, provided the search did not see the test sample; sample splitting as in \citet{cox1975note}]
+\label{rem:asymmetry-witness}
+In the setting of Definition~\ref{def:asymmetry-setting}, let $\hchat$ be a
+random element of $A_j$, the output of any search, and let the test sample
+$Z_1,\dots,Z_n$ be independent of $\hchat$; the reference $c_0$ and the
+tolerance $\delta$ are fixed without reference to the test sample. For each
+fixed $c\in A_j$ let $T_c\in\{0,1\}$ be a test, computed from the test sample,
+of the hypothesis
+\[
+H_0(c):\quad\theta(c)\;\le\;\theta(c_0)-\delta
+\]
+at level $\alpha$, so that $\Prb(T_c=1)\le\alpha$ whenever $H_0(c)$ holds.
+Declare $j$ replaceable, with witness $\hchat$, when $T_{\hchat}=1$. If $j$ is
+necessary, then
+\[
+\Prb\big(T_{\hchat}=1\big)\;\le\;\alpha ,
+\]
+with no factor for $M$, for the number of circuits that the search examined,
+or for the way in which it examined them. For binary scores and $\delta>0$ an
+example is $T_c=\ind\{\overline\Delta_c<\delta\}$, where
+\[
+\overline\Delta_c\;=\;1-\LCP\big(n-n_{10}(c),n;\alpha/2\big)-\LCP\big(n_{01}(c),n;\alpha/2\big)
+\]
+is an upper confidence bound for the gap $\Delta_c$, built from the number
+$n_{10}(c)$ of test instances on which $c_0$ succeeds and $c$ fails, the
+number $n_{01}(c)$ on which $c$ succeeds and $c_0$ fails, and the
+Clopper--Pearson bound of Definition~\ref{def:exact-bounds}. Three
+qualifications apply.
+\begin{enumerate}
+\item[\textup{(i)}] Replaceability is a fixed property of the population, not
+an event. What is bounded is the probability of \emph{declaring} it when it is
+false.
+\item[\textup{(ii)}] The independence of the search from the test sample is
+essential. If the witness is the best-scoring of $r$ rivals on the test sample
+and is tested there at level $\alpha$, the error is not controlled: with
+$\theta(c_0)=0.95$, $n=2000$ and $r=200$ rivals with independent scores, each
+worse than $c_0$ by $0.021>\delta=0.02$, the test above certifies a witness in
+$15\%$ of samples at the nominal level $5\%$ (simulation). On the same sample,
+every one of the $r$ rivals that were tried has to be tested at level
+$\alpha/r$; otherwise the witness is nominated on one part of the sample and
+tested on the other.
+\item[\textup{(iii)}] The witness must itself lie in $A_j$. A substitute with
+more than $k$ components shows replaceability for the larger budget only.
+\end{enumerate}
+\end{remark}
+
+The remark is sample splitting \citep{cox1975note} together with the logical
+fact that an existential claim is proved by a witness; we record it because it
+makes the two verdicts cost opposite things. \emph{Necessary} is a universal
+statement over a declared class $R$ of rivals. It costs $|R|$ evaluations but
+no multiplicity, because the largest of the per-rival p-values is itself a
+valid p-value: this is the intersection--union test
+\citep{berger1982multiparameter} of Theorem~\ref{thm:necessity}.
+\emph{Replaceable} is an existential statement. It costs one evaluation once a
+candidate is in hand, whatever search produced the candidate on other data,
+but a factor $|R|$ in the level if the candidate was found on the same sample.
+The same device, a rival nominated on one part of the data and tested on the
+other, shows in Remark~\ref{rem:resolution-split} that a circuit is not
+optimal in a class that is too large to enumerate.
+
+\begin{proposition}[Certifying necessity means evaluating every rival; the query bound of \citet{nisan1991crew}, transcribed]
+\label{prop:asymmetry-query}
+In the setting of Definition~\ref{def:asymmetry-setting}, consider two query
+models. In the \emph{exact-oracle model} an \emph{instance} is a function
+$\theta$ from the set of all circuits to $[0,1]$. In the \emph{sampling model}
+an instance is a joint law of the score vector $(\varphi(c;Z))_{c}$ of all
+circuits, from which $Z_1,Z_2,\dots$ are drawn independently, and
+$\theta(c)=\Ex\varphi(c;Z)$. A \emph{procedure} has internal randomness $U$,
+independent of $Z_1,Z_2,\dots$ At each step, as a function of $U$ and of the
+answers received so far, it either stops and outputs a verdict, one of the
+possible verdicts being ``necessary'', or it names a circuit $c$ (in the
+sampling model: a circuit $c$ and an index $i$) and receives $\theta(c)$ (in
+the sampling model: the score $\varphi(c;Z_i)$). Any circuit may be queried,
+$c_0$ and the circuits outside $A_j$ included, and the number of queries is
+not limited. Let $Q$ be the set of members of $A_j$ that are queried at least
+once, and let $\{\mathrm{nec}\}$ be the event that the procedure outputs
+``necessary''.
+
+Let $\alpha\in[0,1)$ and suppose that $\Prb_{\theta'}(\mathrm{nec})\le\alpha$
+for every instance $\theta'$ on which $j$ is replaceable. Then, in either
+model, on \emph{every} instance $\theta$ on which $j$ is necessary and for
+every $c'\in A_j$,
+\[
+\Prb_\theta\big(c'\in Q\big)\;\ge\;\Prb_\theta(\mathrm{nec})-\alpha ,
+\qquad\text{and hence}\qquad
+\Ex_\theta|Q|\;\ge\;M\,\big(\Prb_\theta(\mathrm{nec})-\alpha\big).
+\]
+In particular, a procedure that certifies necessity with probability at least
+$1-\beta$ on a necessary instance evaluates at least $(1-\alpha-\beta)\,M$
+rivals in expectation on that instance, $(1-2\alpha)\,M$ when $\beta=\alpha$,
+and a procedure that never errs evaluates all $M$ of them with probability
+one. In the exact-oracle model the bound is attained: for all
+$\alpha,\beta\ge0$ with $\alpha+\beta\le1$ there is a procedure with
+$\Prb_\theta(\mathrm{nec})=\alpha$ on every replaceable instance,
+$\Prb_\theta(\mathrm{nec})=1-\beta$ on every necessary instance, and
+$\Ex_\theta|Q|=(1-\alpha-\beta)\,M$ on every instance.
+\end{proposition}
+
+This is the argument by which \citet{nisan1991crew} bounds the randomised
+query complexity of a Boolean function from below by its block sensitivity
+(he states $R(f)\ge\mathrm{bs}(f)/3$ at error $1/3$; the same argument gives
+$R_\varepsilon(f)\ge(1-2\varepsilon)\,\mathrm{bs}(f)$,
+\citealp[see the survey of][]{buhrman2002complexity}): ``$j$ is necessary'' is
+the conjunction, over the $M$ rivals, of ``this rival falls short'', every
+rival is a sensitive coordinate at every necessary instance, and the statement
+is the lower bound for unstructured search. The transcription adds only that
+the bound holds instance by instance, with separate error probabilities for
+the two verdicts, and in the sampling model, where $Q$ is the set of rivals
+scored on at least one instance. The proposition is a black-box statement:
+validity is demanded for every function $\theta$, so procedures that read the
+weights are not ruled out. For those, \citet{adolfi2025complexity} show that
+the corresponding exact problems, among them finding a small set of neurons
+that meets every sufficient circuit, are NP-hard; their results involve no
+query or sampling model and are complementary to this one. As to scale, the
+$N=144$ attention heads of GPT-2 small and $k=10$ give
+$M=7.7\times10^{14}$: necessity relative to all circuits of at most ten heads
+cannot in practice be certified by a procedure that only evaluates circuits,
+and a certificate of necessity is always relative to a declared class that is
+small enough to be evaluated in full.
+
+\begin{remark}[Monotone faithfulness]
+\label{rem:asymmetry-monotone}
+Suppose that $\theta$ is monotone under inclusion: $c\subseteq c'$ implies
+$\theta(c)\le\theta(c')$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Only the largest rivals matter.} The maximum of
+$\theta$ over $A_j$ is attained among the circuits of size exactly $k$ that
+avoid $j$, because every member of $A_j$ is contained in one of them. So $j$
+is necessary if and only if each of these $\binom{N-1}{k}$ circuits has
+$\theta(c)<\theta(c_0)-\delta$. Without a size budget ($k=N-1$) there is one
+such circuit, $\{1,\dots,N\}\setminus\{j\}$, and a single comparison decides.
+\item[\textup{(b)}] \emph{With a budget, monotonicity removes the smaller
+rivals and nothing else.} Let $k<N-1$, let
+\[
+\theta_0(c)\;=\;\ind\big\{\,j\in c\ \text{ or }\ |c\setminus\{j\}|\ge k+1\,\big\},
+\]
+and, for each circuit $c'$ with $j\notin c'$ and $|c'|=k$, let
+\[
+\theta_{c'}(c)\;=\;\max\big\{\theta_0(c),\ \ind\{c'\subseteq c\}\big\}.
+\]
+All of these functions are monotone; $j$ is necessary under $\theta_0$ and
+replaceable under every $\theta_{c'}$; and $\theta_{c'}$ differs from
+$\theta_0$ at the single circuit $c'$ among all $2^{N}$ circuits. Consequently, by the proof of
+Proposition~\ref{prop:asymmetry-query}, a procedure that outputs ``necessary''
+with probability at most $\alpha$ on every monotone instance on which $j$ is
+replaceable, and with probability at least $1-\beta$ on $\theta_0$, queries on
+$\theta_0$, in expectation, at least $(1-\alpha-\beta)\binom{N-1}{k}$ of the
+circuits of size $k$ that avoid $j$, even though it may query circuits of any
+size. For $N=144$ and $k=10$, $\binom{N-1}{k}=7.1\times10^{14}$, which is
+$93\%$ of $M$.
+\item[\textup{(c)}] \emph{Monotonicity is not a safe assumption for ablation
+scores.} In the cached score matrix of the IOI experiment --- GPT-2 small,
+mean ablation, binary accuracy, $6{,}000$ prompts, and the $128$ unions of the
+seven functional groups of heads of \citet{wang2023interpretability} ---
+adding one group \emph{lowers} the faithfulness in $129$ of the $448$ pairs of
+circuits that differ by one group ($28.8\%$), in $97$ of them ($21.7\%$)
+significantly by the exact paired test at level $0.05/448$, and by as much as
+$0.46$. Over all $2{,}059$ pairs of strictly nested circuits the counts are
+$417$ ($20.3\%$) and, at level $0.05/2059$, $359$ ($17.4\%$).
+\citet{hadad2026formal} prove monotonicity for a different,
+verification-based faithfulness predicate, under conditions on the input and
+patching domains; where it holds, \textup{(a)} applies. For ablation scores estimated on prompts it cannot be
+assumed, which is why the rival class has to be declared.
+\end{enumerate}
+\end{remark}

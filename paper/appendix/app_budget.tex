@@ -1,0 +1,483 @@
+\subsection{A budget for certificates after search; the boundary}
+\label{app:budget}
+% Condensed (by deletion only) from theory/thm_budget_statement.tex and
+% theory/thm_budget_proof.tex; the full files form the technical supplement.
+
+\begin{definition}[Certifying procedures, product-validity and needle configurations]
+\label{def:budget-procedure}
+Let the scores be binary and let $S=(S_{ic})$, $S_{ic}=\varphi(c;Z_i)$, be the
+$n\times m$ score matrix (Section~\ref{sec:setup}). Its rows are i.i.d.\
+draws from a law $R$ on $\{0,1\}^{\Cclass}$, under which hypothesis $c$ has
+faithfulness $\theta_R(c)=R\{x:\ x_c=1\}$. A \emph{certifying procedure} is a
+pair $(\hchat,L)$ of a selected hypothesis $\hchat\in\Cclass$ and a
+certificate $L\in[0,1]$, read as the claim $\theta(\hchat)\ge L$, both
+measurable functions of $(S,U)$, where $U$ is a randomisation variable that is
+independent of $S$ and has the same law under every $R$. The value $L=0$
+means `no certificate': it is never a false claim, so procedures that
+sometimes decline to certify are included. Let $\Prb_R$
+denote the joint law of $(S,U)$. The procedure is \emph{valid at level
+$\alpha$ over a family $\mathcal F$ of laws} if
+\[
+\Prb_R\big(L>\theta_R(\hchat)\big)\;\le\;\alpha
+\qquad\text{for every }R\in\mathcal F .
+\]
+It is \emph{valid at level $\alpha$} if this holds for the family of all laws
+on $\{0,1\}^{\Cclass}$, and \emph{product-valid at level $\alpha$} if it holds
+for the family of all product laws with means in $(0,1)$, that is, whenever
+the $m$ hypotheses have mutually independent scores. A valid procedure is
+product-valid.
+
+For $\tau=(\tau_c)_{c\in\Cclass}\in[0,1]^{\Cclass}$ let $Q_\tau$ be the
+product law with means $\tau_c$, and write $\Prb_\tau$ for $\Prb_{Q_\tau}$.
+Let $A_c$ be the event that $c$ is \emph{perfect on the sample}, that is,
+$S_{ic}=1$ for $i=1,\dots,n$; thus $\Prb_\tau(A_c)=\tau_c^{\,n}$. For
+$c\in\Cclass$ let $\tau^{(c)}$ be the vector $\tau$ with its $c$-th coordinate
+replaced by $1$, and put $\Prb_{c,\tau}=\Prb_{\tau^{(c)}}$. Under
+$\Prb_{c,\tau}$ hypothesis $c$ succeeds on every intervention and has
+faithfulness $1$, while the other hypotheses have mutually independent scores
+and faithfulness $\tau_{c'}$, $c'\ne c$. We call $\Prb_{c,\tau}$ the
+\emph{$\tau$-configuration with needle $c$}. When $\tau_c>0$ it is the
+conditional law of $(S,U)$ under $\Prb_\tau$ given $A_c$
+(Lemma~\ref{lem:budget-conditional} in Appendix~\ref{app:budget}).
+\end{definition}
+
+\begin{proposition}[{Needle budget; extends \citet[Theorem~4.4]{langford2005tutorial}}]
+\label{prop:budget-needle}
+Let $(\hchat,L)$ be a certifying procedure that is product-valid at level
+$\alpha\in(0,1)$.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Budget.} For every $\tau\in(0,1]^{\Cclass}$,
+\begin{equation}
+\label{eq:budget-needle}
+\sum_{c\in\Cclass}\tau_c^{\,n}\;\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)
+\;\le\;\alpha ,
+\end{equation}
+and a fortiori the same holds with $L>\tau_c$ in place of $L\ge\tau_c$.
+\item[\textup{(ii)}] \emph{Budget with power.} Let $\tau\in(0,1]^{\Cclass}$
+and $\beta\in[0,1)$. If
+$\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)\ge1-\beta$ for every
+$c\in\Cclass$, then
+\begin{equation}
+\label{eq:budget-power}
+(1-\beta)\sum_{c\in\Cclass}\tau_c^{\,n}
+\;\le\;\min\Big\{\alpha,\ 1-\prod_{c\in\Cclass}\big(1-\tau_c^{\,n}\big)\Big\}.
+\end{equation}
+In particular $\sum_{c}\tau_c^{\,n}\le\alpha/(1-\beta)$, and $\beta>0$ as soon
+as $m\ge2$.
+\end{enumerate}
+\end{proposition}
+
+The least favourable law $Q_\tau$,
+with independent hypotheses that each sit at their certified value, is the one
+\citet[Theorem~4.4]{langford2005tutorial} uses to show that the Occam bound
+itself cannot be improved; the proposition extends his argument from that
+bound to an arbitrary pair of a selection rule and a certificate, randomised
+or not and free to use all columns, and makes the trade-off with the power
+explicit. The proof is a two-line change of measure of the kind used for
+error budgets in multiple testing \citep{spjotvoll1972optimality}, and for
+$m=1$ part~(i) is the classical fact that no valid bound exceeds
+$\alpha^{1/n}$ on all-success data.
+
+The notation is that of Definition~\ref{def:budget-procedure}. Throughout,
+$\mu$ is the law of the randomisation variable $U$. For a matrix
+$M\in\{0,1\}^{n\times\Cclass}$ let $k_c(M)$ be the number of ones in column
+$c$ of $M$, and for $\tau\in[0,1]^{\Cclass}$ let
+\[
+w_\tau(M)\;=\;\prod_{c\in\Cclass}\tau_c^{\,k_c(M)}\,(1-\tau_c)^{\,n-k_c(M)},
+\]
+with the convention $0^0=1$; this is the probability of $\{S=M\}$ under
+$\Prb_\tau$. Since $U$ is independent of $S$ and has law $\mu$, for every
+event $E$ of $(S,U)$
+\begin{equation}
+\label{eq:budget-expansion}
+\Prb_\tau(E)\;=\;\sum_{M}w_\tau(M)\,\mu(E_M),
+\qquad E_M=\{u:\ (M,u)\in E\},
+\end{equation}
+where the sum is over the $2^{nm}$ matrices $M\in\{0,1\}^{n\times\Cclass}$.
+
+\begin{lemma}[Conditioning on a perfect column]
+\label{lem:budget-conditional}
+Let $\tau\in[0,1]^{\Cclass}$ and $c\in\Cclass$. For every event $E$ of
+$(S,U)$,
+\[
+\Prb_\tau(A_c\cap E)\;=\;\tau_c^{\,n}\;\Prb_{c,\tau}(E).
+\]
+Consequently, if $\tau_c>0$, then $\Prb_{c,\tau}$ is the conditional law of
+$(S,U)$ under $\Prb_\tau$ given $A_c$. Moreover, for a fixed event $E$, the
+map $\tau\mapsto\Prb_{c,\tau}(E)$ is a polynomial in the coordinates
+$\tau_{c'}$, $c'\ne c$; in particular it is continuous on $[0,1]^{\Cclass}$.
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:budget-conditional}}
+The event $A_c$ is $\{k_c(S)=n\}$. If $k_c(M)=n$, the factor of $w_\tau(M)$
+that belongs to column $c$ is $\tau_c^{\,n}$ and that of
+$w_{\tau^{(c)}}(M)$ is $1$, while the factors of the other columns are the
+same; so $w_\tau(M)=\tau_c^{\,n}\,w_{\tau^{(c)}}(M)$. If $k_c(M)<n$, then
+$w_{\tau^{(c)}}(M)$ contains the factor $(1-1)^{n-k_c(M)}=0$. The section
+$(A_c\cap E)_M$ is $E_M$ if $k_c(M)=n$ and is empty otherwise. Applying
+\eqref{eq:budget-expansion} to $\tau$ and to $\tau^{(c)}$,
+\begin{align*}
+\Prb_\tau(A_c\cap E)
+&=\sum_{M:\,k_c(M)=n}w_\tau(M)\,\mu(E_M)
+=\tau_c^{\,n}\sum_{M:\,k_c(M)=n}w_{\tau^{(c)}}(M)\,\mu(E_M)\\
+&=\tau_c^{\,n}\sum_{M}w_{\tau^{(c)}}(M)\,\mu(E_M)
+=\tau_c^{\,n}\,\Prb_{c,\tau}(E).
+\end{align*}
+With $E$ the sure event this gives $\Prb_\tau(A_c)=\tau_c^{\,n}$, and
+dividing by this number when it is positive gives the statement about the
+conditional law. Finally,
+\[
+\Prb_{c,\tau}(E)\;=\;\sum_{M:\,k_c(M)=n}\ \prod_{c'\ne c}
+\tau_{c'}^{\,k_{c'}(M)}\,(1-\tau_{c'})^{\,n-k_{c'}(M)}\ \mu(E_M)
+\]
+is a finite sum of polynomials in the $\tau_{c'}$, $c'\ne c$, with
+coefficients $\mu(E_M)$ that do not depend on $\tau$. \hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:budget-needle}}
+\emph{Part~\textup{(i)}.} Fix $\tau\in(0,1]^{\Cclass}$ and put
+$E_c=\{\hchat=c,\ L\ge\tau_c\}$ for $c\in\Cclass$. For an integer $j\ge2$ let
+$s=(1-1/j)\,\tau$, so that $0<s_c<\tau_c\le1$ for every $c$. Then $Q_s$ is a
+product law with means in $(0,1)$, under which hypothesis $c$ has faithfulness
+$s_c$. The events $\{\hchat=c\}$, $c\in\Cclass$, are disjoint and their union
+is the sure event, so product-validity gives
+\begin{align*}
+\alpha\;\ge\;\Prb_s\big(L>s_{\hchat}\big)
+&\;=\;\sum_{c\in\Cclass}\Prb_s\big(\hchat=c,\ L>s_c\big)\\
+&\;\ge\;\sum_{c\in\Cclass}\Prb_s\big(A_c\cap E_c\big)
+\;=\;\sum_{c\in\Cclass}s_c^{\,n}\;\Prb_{c,s}(E_c).
+\end{align*}
+The second inequality holds because $L\ge\tau_c$ implies $L>s_c$, and the last
+equality is Lemma~\ref{lem:budget-conditional}. The events $E_c$ do not depend
+on $j$. Let $j\to\infty$: then $s\to\tau$, $s_c^{\,n}\to\tau_c^{\,n}$ and
+$\Prb_{c,s}(E_c)\to\Prb_{c,\tau}(E_c)$ by the last assertion of
+Lemma~\ref{lem:budget-conditional}, which gives \eqref{eq:budget-needle}. The
+version with $L>\tau_c$ follows because $\{L>\tau_c\}\subseteq\{L\ge\tau_c\}$.
+
+\emph{Part~\textup{(ii)}.} Under the hypothesis of~(ii), part~(i) gives
+$(1-\beta)\sum_c\tau_c^{\,n}\le\sum_c\tau_c^{\,n}\,\Prb_{c,\tau}(E_c)\le\alpha$.
+For the second bound, Lemma~\ref{lem:budget-conditional} gives
+$\tau_c^{\,n}\,\Prb_{c,\tau}(E_c)=\Prb_\tau(A_c\cap E_c)$. The events
+$A_c\cap E_c$, $c\in\Cclass$, are disjoint, because $E_c\subseteq\{\hchat=c\}$,
+and they are contained in $\bigcup_{c'}A_{c'}$, whose probability under
+$\Prb_\tau$ is $1-\prod_{c'}(1-\tau_{c'}^{\,n})$ because the columns of $S$
+are independent. Therefore
+\[
+(1-\beta)\sum_{c\in\Cclass}\tau_c^{\,n}
+\;\le\;\sum_{c\in\Cclass}\Prb_\tau(A_c\cap E_c)
+\;\le\;1-\prod_{c\in\Cclass}\big(1-\tau_c^{\,n}\big),
+\]
+which completes the proof of \eqref{eq:budget-power}. Finally, enumerate
+$\Cclass$ as $c_1,\dots,c_m$. Then
+\[
+1-\prod_{j=1}^{m}\big(1-\tau_{c_j}^{\,n}\big)
+\;=\;\sum_{j=1}^{m}\tau_{c_j}^{\,n}\prod_{i<j}\big(1-\tau_{c_i}^{\,n}\big),
+\]
+which is smaller than $\sum_j\tau_{c_j}^{\,n}$ when $m\ge2$, because all
+$\tau_c$ are positive. In that case
+$(1-\beta)\sum_c\tau_c^{\,n}<\sum_c\tau_c^{\,n}$, that is, $\beta>0$.
+\hfill$\square$
+
+\begin{remark}[{Attainment: the prior-weighted binomial-tail bound of \citet[Theorem~4.1]{langford2005tutorial}}]
+\label{rem:budget-attain}
+Let $\tau\in(0,1)^{\Cclass}$ satisfy $\sum_{c}\tau_c^{\,n}\le\alpha$. Then
+$\pi(c)=\tau_c^{\,n}/\alpha$ is a sub-probability on $\Cclass$, and
+Theorem~\ref{thm:exact-binomial}(i) with this prior gives the bounds
+$L(c)=\LCP\big(X_c,n;\alpha\pi(c)\big)$, $X_c=n\,\thetahat_n(c)$, which hold
+simultaneously with probability at least $1-\alpha$ under every law. Let
+$\hchat$ be the hypothesis of largest
+prior among those that are perfect on the sample (ties are broken by a fixed
+order, and any fixed rule is used if none is perfect), and let $L=L(\hchat)$.
+Then $(\hchat,L)$ is valid at level $\alpha$; $L(c)=\tau_c$ exactly on $A_c$,
+whatever the other columns are; and for every $c\in\Cclass$
+\begin{equation}
+\label{eq:budget-attain}
+\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)
+\;\ge\;\prod_{c'\ne c}\big(1-\tau_{c'}^{\,n}\big)
+\;\ge\;1-\alpha\big(1-\pi(c)\big)\;>\;1-\alpha .
+\end{equation}
+\end{remark}
+
+Nothing in Remark~\ref{rem:budget-attain} is new: the bound is that of
+\citet[Theorem~4.1]{langford2005tutorial}, after \citet{blumer1987occam} and
+\citet{mcallester1999some}.
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-attain}}
+Since $\tau_c>0$ and $\sum_c\tau_c^{\,n}\le\alpha$, $\pi$ is positive and
+$\sum_c\pi(c)\le1$. Theorem~\ref{thm:exact-binomial}(i), applied with
+$\delta_c=\alpha\pi(c)=\tau_c^{\,n}$ to the scores under an arbitrary law $R$,
+gives $\Prb_R\big(\forall c:\ \theta_R(c)\ge L(c)\big)\ge1-\alpha$. The event
+$\{L(\hchat)>\theta_R(\hchat)\}$ is contained in the complement, whatever the
+rule $\hchat$; hence $(\hchat,L)$ is valid at level $\alpha$. On $A_c$ we have
+$X_c=n$ and $L(c)=\LCP(n,n;\tau_c^{\,n})=\tau_c$ by
+Theorem~\ref{thm:exact-binomial}(v), whatever the other columns are.
+
+Now fix $c$ and work under $\Prb_{c,\tau}$, so that $A_c$ has probability
+one. If no other hypothesis is perfect on the sample, $c$ is the only perfect
+hypothesis, so $\hchat=c$ and $L=L(c)=\tau_c$. The other columns are
+independent and column $c'$ is perfect with probability $\tau_{c'}^{\,n}$.
+Using $\prod_i(1-a_i)\ge1-\sum_ia_i$ for $a_i\in[0,1]$,
+\begin{align*}
+\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)
+&\;\ge\;\prod_{c'\ne c}\big(1-\tau_{c'}^{\,n}\big)
+\;\ge\;1-\sum_{c'\ne c}\tau_{c'}^{\,n}\\
+&\;\ge\;1-\big(\alpha-\tau_c^{\,n}\big)
+\;=\;1-\alpha\big(1-\pi(c)\big),
+\end{align*}
+which is \eqref{eq:budget-attain}; the last term exceeds $1-\alpha$ because
+$\pi(c)>0$. \hfill$\square$
+
+\begin{remark}[{When to hold out: a comparison of two known bounds \citep[Theorems~3.3 and~4.1]{langford2005tutorial}}]
+\label{rem:budget-holdout}
+Fix $n_h$ of the $n$ interventions as a held-out set without reference to the
+scores, choose $\hchat$ from the other $n-n_h$ by any rule, and report
+$L=\LCP\big(X^{h}_{\hchat},n_h;\alpha\big)$, where $X^{h}_c$ is the number of
+successes of $c$ on the held-out set. This procedure is valid at level
+$\alpha$ for every law and every class, enumerable or not, and it needs no
+prior. It certifies $\alpha^{1/n_h}$ for a hypothesis that is perfect on the
+held-out set, whereas the same-data bound of Remark~\ref{rem:budget-attain}
+certifies $(\alpha\pi(c))^{1/n}$ for a hypothesis that is perfect on all $n$
+interventions, and
+\begin{equation}
+\label{eq:budget-threshold}
+\alpha^{1/n_h}\;>\;\big(\alpha\pi(c)\big)^{1/n}
+\quad\Longleftrightarrow\quad
+\frac{n_h}{n}\;>\;h^{\star}(c):=\frac{\log(1/\alpha)}{\log\big(1/(\alpha\pi(c))\big)} .
+\end{equation}
+At $\alpha=0.05$:
+\begin{itemize}
+\item[--] for the uniform prior over $m=840$ hypotheses, $h^{\star}=0.308$;
+\item[--] for a circuit of $10$ of the $N=144$ heads under the size-stratified
+prior $\pi(c)=\big[(N+1)\binom{N}{|c|}\big]^{-1}$, $h^{\star}=0.071$ (and
+$0.080$ under the uniform prior over the $7.67\times10^{14}$ subsets of size
+$10$);
+\item[--] for $1000$ of $37\,008$ units under the size-stratified prior,
+$h^{\star}=6.5\times10^{-4}$; here the same-data value is itself vacuous
+($9.9\times10^{-9}$ at $n=250$, $0.010$ at $n=1000$, $0.100$ at $n=2000$), and
+at each of these sample sizes a hypothesis that succeeds on two held-out
+interventions is already certified at more ($\alpha^{1/2}=0.224$).
+\end{itemize}
+This comparison of certificates leaves out the search. Hold-out selects on
+$n-n_h$ interventions, and Proposition~\ref{prop:budget-needle} applies to it:
+at the near tie at its own value, $\tau_c=\alpha^{1/n_h}$ for every $c$, the
+average over the $m$ needles of
+$\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)$ is at most
+$\min\{1,\alpha^{1-n/n_h}/m\}$, which is $0.0238$ for $m=840$ and $n_h=n/2$.
+\end{remark}
+
+Both bounds
+are standard, and they are compared empirically by
+\citet[Figure~8]{langford2005tutorial}; see also
+\citet{kaariainen2005comparison}.
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-holdout}}
+\emph{Validity.} Let $S^{(s)}$ and $S^{(h)}$ be the search rows and the
+held-out rows of $S$. The rows of $S$ are i.i.d.\ and the held-out set is
+fixed without reference to the scores, so $S^{(h)}$ is independent of
+$(S^{(s)},U)$, of which $\hchat$ is a function. Conditionally on
+$(S^{(s)},U)$, therefore, $\hchat$ is fixed and $X^{h}_{\hchat}$ has the
+$\Bin\big(n_h,\theta_R(\hchat)\big)$ distribution, so that
+$\Prb_R\big(L>\theta_R(\hchat)\mid S^{(s)},U\big)<\alpha$ by Step~1 of the
+proof of Theorem~\ref{thm:exact-binomial}. Integrating gives validity. The
+class enters only through the range of $\hchat$; the argument is the same for
+a class that cannot be enumerated.
+
+\emph{The threshold.} By Theorem~\ref{thm:exact-binomial}(v),
+$\LCP(n_h,n_h;\alpha)=\alpha^{1/n_h}$ and
+$\LCP(n,n;\alpha\pi(c))=(\alpha\pi(c))^{1/n}$. Taking logarithms,
+$\alpha^{1/n_h}>(\alpha\pi(c))^{1/n}$ if and only if
+$\log(1/\alpha)/n_h<\log\big(1/(\alpha\pi(c))\big)/n$, which is
+\eqref{eq:budget-threshold}.
+
+\emph{The numbers.} At $\alpha=0.05$, $\log(1/\alpha)=2.9957$. For the uniform
+prior over $m=840$ hypotheses,
+$\log\big(1/(\alpha\pi(c))\big)=\log16800=9.7291$ and $h^{\star}=0.3079$. For
+the size-stratified prior with $N=144$ and $|c|=10$,
+$\log\big(1/(\alpha\pi(c))\big)=2.9957+\log145+\log\binom{144}{10}=2.9957+4.9767+34.2741=42.2466$
+and $h^{\star}=0.0709$; $\binom{144}{10}=7.67\times10^{14}$, and for the
+uniform prior over these subsets
+$h^{\star}=2.9957/(2.9957+34.2741)=0.0804$. For $N=37\,008$ and $|c|=1000$,
+$\log\binom{N}{|c|}=4593.14$, $\log(N+1)=10.52$,
+$\log\big(1/(\alpha\pi(c))\big)=4606.66$ and
+$h^{\star}=6.50\times10^{-4}$; the same-data value $\exp(-4606.66/n)$ is
+$9.9\times10^{-9}$, $0.00999$ and $0.0999$ for $n=250$, $1000$ and $2000$,
+while two held-out interventions that are both successes certify
+$\alpha^{1/2}=0.2236$.
+
+\emph{The search.} By \eqref{eq:budget-needle} with
+$\tau_c=\tau_0=\alpha^{1/n_h}$ for all $c$,
+\[
+\frac1m\sum_{c\in\Cclass}\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)
+\;\le\;\frac{\alpha}{m\,\tau_0^{\,n}}\;=\;\frac{\alpha^{1-n/n_h}}{m} ,
+\]
+which is $1/(m\alpha)=0.0238$ for $m=840$, $n_h=n/2$ and $\alpha=0.05$. \hfill$\square$
+
+\begin{remark}[{What a normal-theory interval cannot do near the boundary; classical, see \citet{brown2001interval}}]
+\label{rem:budget-boundary}
+No search is involved here. Let the scores be binary and let one hypothesis,
+of faithfulness $\theta$, be fixed in advance, so that the number $X$ of
+successes among the $n$ interventions has the $\Bin(n,\theta)$ distribution
+under $\Prb_\theta$. Let $L$ be a lower bound that is a deterministic function
+of the $n$ scores, with values in $(-\infty,1]$, and let $l_1$ be its value
+when all scores equal $1$. Its \emph{coverage} at $\theta$ is
+$\Prb_\theta(L\le\theta)$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Cap.} For every $\theta<l_1$ the coverage is at most
+$1-\theta^{n}$.
+\item[\textup{(b)}] \emph{Equality.} If $L=L(X)$ depends on the scores through
+$X$ only and $\max_{x<n}L(x)\le\theta<l_1$, the coverage is exactly
+$1-\theta^{n}$. For the $t$ bound $\thetahat_n-q\,\sigmahat/\sqrt n$, with
+$\sigmahat^2$ the unbiased sample variance and $q=t_{1-\alpha,\,n-1}$ the
+Student quantile, $l_1=1$ and this range is
+$\max\{0,1-(1+q)/n\}\le\theta<1$.
+\item[\textup{(c)}] \emph{What validity requires.} If
+$\Prb_\theta(L>\theta)\le\alpha$ for every $\theta\in[0,1]$, then
+$l_1\le\alpha^{1/n}$. More generally,
+a bound $L(X)$ that is non-decreasing in $X$ satisfies
+$\Prb_\theta(L>\theta)\le\alpha$ for every $\theta\in[0,1]$ if and only if
+$L(x)\le\LCP(x,n;\alpha)$ for every $x\in\{0,\dots,n\}$: the bound of
+\citet{clopper1934use} is the largest valid bound that is monotone in the
+number of successes \citep[compare][]{buehler1957confidence}.
+\item[\textup{(d)}] \emph{Values on all-success data.} Write
+$z=z_{1-\alpha}$ for the normal quantile and $u=z^2/(n+z^2)$. One-sided
+bounds at level $\alpha$ return the following values $l_1$; the numbers are
+for $\alpha=0.05$, where $z^2=2.706$ and $\log(1/\alpha)=2.996$.
+\begin{center}
+\begin{tabular}{llcc}
+\hline
+bound & $l_1$ & $n=250$ & $n=1000$\\
+\hline
+Wald; $t$ & $1$ & $1$ & $1$\\
+$t$ with $\sigmahat$ floored at $s_0$ & $1-q\,s_0/\sqrt n$ & $0.99340$ & $0.99835$\\
+Wilson (score) & $n/(n+z^2)$ & $0.98929$ & $0.99730$\\
+Agresti--Coull & $1-\tfrac{u}{2}-u\sqrt{(1-\tfrac{u}{2})/2}$ & $0.98710$ & $0.99674$\\
+Clopper--Pearson & $\alpha^{1/n}$ & $0.98809$ & $0.99701$\\
+\hline
+\end{tabular}
+\end{center}
+(The numbers in the second row are for $s_0=n^{-1/2}$, where $l_1=1-q/n$.)
+Consequently, at $\alpha=0.05$: the coverage of the Wald and $t$ bounds is at
+most $1-\theta^{n}$ for every $\theta<1$ and tends to $0$ as $\theta\to1$.
+With the floor $s_0=n^{-1/2}$ the value $l_1$ is still above $\alpha^{1/n}$;
+the coverage falls to $0.809$ ($n=250$) and $0.808$ ($n=1000$) just below
+$l_1$, and to $0.744$ and $0.742$ just below $1-(1+q)/n$, where the outcomes
+with no failure and with one failure both miss; a floor makes the all-success
+value valid only if $q\,s_0\sqrt n\ge n(1-\alpha^{1/n})$, which is $2.98$ at
+$n=250$ and increases to $\log(1/\alpha)$. The Wilson value exceeds
+$\alpha^{1/n}$ for every $n$, because $z^2<\log(1/\alpha)$, and the coverage
+just below it is $1-(1+z^2/n)^{-n}$, that is $0.9322$ ($n=250$) and $0.9329$
+($n=1000$), with limit $1-e^{-z^2}=0.9332$: a mild failure, not a collapse.
+The Agresti--Coull value is below $\alpha^{1/n}$ for every $n\ge16$, so there
+is no dip at this outcome, but the infimum of its coverage over
+$\theta\in[0.5,1)$ is $0.943$ ($n=250$) and $0.947$ ($n=1000$). Of the bounds
+in the table only that of Clopper and Pearson has coverage at least
+$1-\alpha$ for every $\theta$.
+\end{enumerate}
+\end{remark}
+
+The collapse of the two-sigma interval at zero
+observed errors is discussed by \citet[Section~3.2]{langford2005tutorial}, the
+degenerate Wald interval and its coverage near $0$ and $1$ by
+\citet{agresti1998approximate} and \citet{brown2001interval}, and zero-width
+intervals by \citet{newcombe1998two}; the score bound is that of
+\citet{wilson1927probable}; and $\alpha^{1/n}\approx1-3/n$ is the `rule of
+three' \citep{hanley1983nothing}.
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-boundary}}
+For $x$ successes among $n\ge2$ interventions write $\thetahat=x/n$ and let
+$\sigmahat^2=n\,\thetahat(1-\thetahat)/(n-1)$ be the unbiased sample variance
+of the $n$ scores. With $z=z_{1-\alpha}$ and $q=t_{1-\alpha,\,n-1}$, the
+one-sided bounds at level $\alpha$ are defined as follows.
+\begin{itemize}
+\item[--] Wald: $\thetahat-z\sqrt{\thetahat(1-\thetahat)/n}$.
+\item[--] Student: $L_t(x)=\thetahat-q\,\sigmahat/\sqrt n$, and with a floor
+$s_0>0$ on the standard deviation,
+$\thetahat-q\max\{\sigmahat,s_0\}/\sqrt n$.
+\item[--] Wilson \citep{wilson1927probable}: $L_S(x)$ is the smaller root $p$
+of $(\thetahat-p)^2=z^2p(1-p)/n$, that is,
+\[
+L_S(x)\;=\;\frac{\thetahat+\dfrac{z^2}{2n}-z\sqrt{\dfrac{\thetahat(1-\thetahat)}{n}+\dfrac{z^2}{4n^2}}}{1+\dfrac{z^2}{n}} .
+\]
+\item[--] Agresti--Coull \citep{agresti1998approximate}: with
+$\tilde n=n+z^2$ and $\tilde p=(x+z^2/2)/\tilde n$,
+$L_{AC}(x)=\tilde p-z\sqrt{\tilde p(1-\tilde p)/\tilde n}$.
+\item[--] Clopper--Pearson: $\LCP(x,n;\alpha)$
+(Definition~\ref{def:exact-bounds}).
+\end{itemize}
+We write $T_x(\theta)=\Prb_\theta(X\ge x)$; for $1\le x\le n$ this function is
+continuous and strictly increasing on $[0,1]$ and
+$T_x\big(\LCP(x,n;\alpha)\big)=\alpha$ (fact (T1) in the proof of
+Theorem~\ref{thm:exact-binomial}).
+
+\emph{Part~\textup{(a)}.} With probability $\theta^{n}$ all scores are equal
+to $1$, and then $L=l_1>\theta$. Hence
+$\Prb_\theta(L\le\theta)\le1-\theta^{n}$.
+
+\emph{Part~\textup{(b)}.} If $\max_{x<n}L(x)\le\theta<l_1=L(n)$, the event
+$\{L(X)>\theta\}$ is $\{X=n\}$, which has probability $\theta^{n}$. For the
+$t$ bound, let $k=n-x$ be the number of failures. For $1\le k\le n-1$,
+$\sigmahat^2=k(n-k)/(n(n-1))$ and
+\[
+L_t(n-k)\;=\;1-\frac1n\Big(k+q\sqrt{\frac{k(n-k)}{n-1}}\Big)
+\;\le\;1-\frac{k+q}{n}\;\le\;1-\frac{1+q}{n},
+\]
+because $k(n-k)-(n-1)=(k-1)(n-k-1)\ge0$; both inequalities are equalities for
+$k=1$. Moreover $L_t(0)=0$ and $L_t(n)=1$, because $\sigmahat=0$ when all
+scores are equal. Hence $\max_{x<n}L_t(x)=\max\{0,1-(1+q)/n\}$.
+
+\emph{Part~\textup{(c)}.} By~(a), $\theta^{n}\le\Prb_\theta(L>\theta)\le\alpha$
+for every $\theta\in[0,l_1)$; letting $\theta\uparrow l_1$ gives
+$l_1\le\alpha^{1/n}$ (if $l_1\le0$ there is nothing to prove). Now let $L(X)$
+be non-decreasing in $X$ and suppose that $\Prb_\theta(L>\theta)\le\alpha$
+for every $\theta\in[0,1]$. Fix $x$ and let $\theta\in[0,1]$ with
+$\theta<L(x)$. By monotonicity $\{X\ge x\}\subseteq\{L(X)\ge L(x)\}\subseteq\{L(X)>\theta\}$,
+so $T_x(\theta)\le\alpha$. For $x=0$ this is impossible, because
+$T_0(\theta)=1$; hence there is no such $\theta$, that is,
+$L(0)\le0=\LCP(0,n;\alpha)$. For $x\ge1$ it gives
+$T_x(\theta)\le T_x\big(\LCP(x,n;\alpha)\big)$, hence
+$\theta\le\LCP(x,n;\alpha)$, for every $\theta\in[0,1]$ below $L(x)$; so
+$L(x)\le\LCP(x,n;\alpha)$. Conversely, if $L(x)\le\LCP(x,n;\alpha)$ for every
+$x$, then
+$\Prb_\theta(L>\theta)\le\Prb_\theta\big(\LCP(X,n;\alpha)>\theta\big)<\alpha$
+by Step~1 of the proof of Theorem~\ref{thm:exact-binomial}; monotonicity is
+not needed for this direction.
+
+\emph{Part~\textup{(d)}: the values $l_1$.} For $x=n$ we have $\thetahat=1$
+and $\sigmahat=0$, so the Wald and $t$ bounds equal $1$ and the floored bound
+equals $1-q\,s_0/\sqrt n$. For the Wilson bound, the quadratic
+$(1-p)^2=z^2p(1-p)/n$ has the roots $p=1$ and $p=n/(n+z^2)$. For the
+Agresti--Coull bound, $\tilde p=1-u/2$ and $z^2/\tilde n=u$, so
+$z\sqrt{\tilde p(1-\tilde p)/\tilde n}=\sqrt{u\,(1-u/2)\,u/2}=u\sqrt{(1-u/2)/2}$.
+The Clopper--Pearson value is given by Theorem~\ref{thm:exact-binomial}(v).
+The numbers in the table use $z=1.64485$, $q=1.65100$ for $n=250$ and
+$q=1.64638$ for $n=1000$.
+
+\emph{Part~\textup{(d)}: Wald and $t$.} Here $l_1=1$, and~(a) gives the cap
+for every $\theta<1$; it tends to $0$ as $\theta\to1$.
+
+\emph{Part~\textup{(d)}: Wilson.} For $p\in[0,1]$ the inequality
+$\thetahat-p\le z\sqrt{p(1-p)/n}$ holds if and only if $p\ge L_S(x)$: it
+holds for $p\ge\thetahat$, and for $p<\thetahat$ it is equivalent to
+$(\thetahat-p)^2\le z^2p(1-p)/n$, that is, to $p$ lying between the two roots.
+Hence $L_S(x)=\min\{p\in[0,1]:\ x/n-p\le z\sqrt{p(1-p)/n}\}$, which is
+non-decreasing in $x$. At $p=l_1=n/(n+z^2)$ we have
+$z\sqrt{p(1-p)/n}=z^2/(n+z^2)=1-p>(n-1)/n-p$, so the inequality for $x=n-1$
+holds strictly at $l_1$ and, by continuity, at some $p<l_1$:
+$L_S(n-1)<l_1$. Next, $n/(n+z^2)>\alpha^{1/n}$ if and only if
+$n\log(1+z^2/n)<\log(1/\alpha)$, and $n\log(1+z^2/n)<z^2$. At $\alpha=0.05$,
+$z^2=2.7055<2.9957=\log(1/\alpha)$, so $l_1>\alpha^{1/n}$ for every $n$. By~(b)
+and monotonicity the coverage is $1-\theta^{n}$ for $L_S(n-1)\le\theta<l_1$;
+its infimum over this range is $1-(1+z^2/n)^{-n}$, which is $0.9322$ for
+$n=250$ and $0.9329$ for $n=1000$, and which increases to
+$1-e^{-z^2}=0.9332$ because $(1+z^2/n)^{n}$ increases to $e^{z^2}$. For other
+levels, $n\log(1+z^2/n)$ increases to $z^2$, so the Wilson value is below
+$\alpha^{1/n}$ for all large $n$ if and only if
+$z_{1-\alpha}^2>\log(1/\alpha)$, which for $\alpha<1/2$ is the case exactly
+when $\alpha<0.0314$. In particular, for the lower end of the usual two-sided
+$95\%$ Wilson interval, $\alpha=0.025$, $z^2=3.8415>3.6889=\log40$ and the
+all-success value is at most $\alpha^{1/n}$ exactly when $n\ge46$.
+
+\emph{Part~\textup{(d)}: the floor and Agresti--Coull.} See the technical supplement.
+
+\emph{Part~\textup{(d)}: Clopper--Pearson.}
+$\Prb_\theta\big(\LCP(X,n;\alpha)>\theta\big)<\alpha$ for every $\theta$, by
+Step~1 of the proof of Theorem~\ref{thm:exact-binomial}. \hfill$\square$

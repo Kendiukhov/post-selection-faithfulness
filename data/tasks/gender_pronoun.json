@@ -1,0 +1,1251 @@
+{
+ "task": "gender_pronoun",
+ "description": "Gendered pronoun (Mathwin et al., 2023). A frame mentions one single-token first name {NAME} and ends where a subject pronoun referring to that person is the natural continuation. The name is male or female with probability one half; a frame contains no other third-person singular human referent and no gendered word, so it reads equally well with either gender. The corrupted prompt is the same frame with a name of the opposite gender (also a single token). A prompt counts as correct when the logit of the pronoun matching the name exceeds the logit of the other pronoun.",
+ "answer_rule": "correct = {' he'} if the name is in NAME_MALE and {' she'} if it is in NAME_FEMALE; incorrect = the other pronoun.",
+ "slots": {
+  "NAME_MALE": [
+   "Michael",
+   "Christopher",
+   "Matthew",
+   "Joshua",
+   "Daniel",
+   "David",
+   "James",
+   "Robert",
+   "John",
+   "Joseph",
+   "Andrew",
+   "Brandon",
+   "Jason",
+   "Justin",
+   "William",
+   "Jonathan",
+   "Brian",
+   "Nicholas",
+   "Anthony",
+   "Eric",
+   "Adam",
+   "Kevin",
+   "Steven",
+   "Thomas",
+   "Timothy",
+   "Richard",
+   "Jeffrey",
+   "Jeremy",
+   "Benjamin",
+   "Aaron",
+   "Charles",
+   "Jacob",
+   "Stephen",
+   "Patrick",
+   "Nathan",
+   "Paul",
+   "Gregory",
+   "Kenneth",
+   "Alexander",
+   "Samuel",
+   "George",
+   "Henry",
+   "Edward",
+   "Peter",
+   "Harry",
+   "Arthur",
+   "Walter",
+   "Albert",
+   "Simon",
+   "Luke",
+   "Larry",
+   "Roger",
+   "Gary",
+   "Dennis",
+   "Donald",
+   "Ronald",
+   "Raymond",
+   "Philip",
+   "Victor",
+   "Oliver"
+  ],
+  "NAME_FEMALE": [
+   "Jessica",
+   "Jennifer",
+   "Amanda",
+   "Sarah",
+   "Stephanie",
+   "Nicole",
+   "Elizabeth",
+   "Megan",
+   "Melissa",
+   "Christina",
+   "Rachel",
+   "Laura",
+   "Lauren",
+   "Danielle",
+   "Kimberly",
+   "Amy",
+   "Michelle",
+   "Emily",
+   "Rebecca",
+   "Samantha",
+   "Angela",
+   "Katherine",
+   "Mary",
+   "Lisa",
+   "Vanessa",
+   "Christine",
+   "Alicia",
+   "Anna",
+   "Emma",
+   "Alice",
+   "Lucy",
+   "Helen",
+   "Susan",
+   "Karen",
+   "Linda",
+   "Nancy",
+   "Betty",
+   "Ruth",
+   "Julia",
+   "Julie",
+   "Jane",
+   "Kate",
+   "Claire",
+   "Diana",
+   "Maria",
+   "Sophie",
+   "Hannah",
+   "Ellen",
+   "Martha",
+   "Margaret",
+   "Catherine",
+   "Caroline",
+   "Olivia",
+   "Molly",
+   "Sally",
+   "Wendy",
+   "Donna",
+   "Sharon",
+   "Sandra",
+   "Barbara"
+  ]
+ },
+ "roles": {
+  "NAME": [
+   "NAME_MALE",
+   "NAME_FEMALE"
+  ]
+ },
+ "notes": [
+  "NAME_MALE and NAME_FEMALE hold 60 names each: common, unambiguously gendered English first names that are single GPT-2 tokens after a space. Unisex names (for example Jamie, Kelly, Jordan, Leslie) and names that are also common words or place names (for example Rose, Grace, Mark, Virginia) were avoided. No name was removed on the basis of model behaviour: in a pilot with GPT-2 small on a longer candidate list (85 male and 143 female names, 53 pilot frames) every candidate had a pronoun accuracy of at least 98%.",
+  "Frames contain no gendered word and no other third-person singular human referent, so both the clean and the corrupted prompt are natural. The name is never the first token; in the family possessive it is followed by the token \"'s\".",
+  "The answer tokens ' he' and ' she' are lower case with a leading space, so no frame ends at a sentence boundary.",
+  "Size of the prompt population: a template has only 120 distinct clean prompts (one per name), each with 60 possible corrupted twins. LMTask.sample draws with replacement, so larger samples per template repeat clean prompts.",
+  "Selection disclosure: a pilot of 53 frames for this task (228 over the five tasks) was scored with GPT-2 small before the pool was written, to see which frame types are feasible. Pilot frames that are not in this file verbatim were reworded or left out for linguistic or definitional reasons; all of them had passed the pilot. This file contains every template written for the task: none was removed, replaced or reworded because of its pilot or screening score."
+ ],
+ "templates": [
+  {
+   "id": "gender_pronoun_000",
+   "text": "So {NAME} is a really great friend, isn't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_001",
+   "text": "I heard that {NAME} can speak French, can't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_002",
+   "text": "Surely {NAME} has been here before, hasn't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_003",
+   "text": "Your cousin {NAME} will be at the party, won't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_004",
+   "text": "Well, {NAME} did finish the report on time, didn't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_005",
+   "text": "I suppose {NAME} was rather tired last night, wasn't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_006",
+   "text": "Our neighbor {NAME} doesn't eat meat, does",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_007",
+   "text": "Wait, {NAME} would never say that, would",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_008",
+   "text": "I see that {NAME} lives near the station, doesn't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_009",
+   "text": "Of course {NAME} should apologize first, shouldn't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_010",
+   "text": "Apparently {NAME} had already left by then, hadn't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_011",
+   "text": "Tell me, {NAME} isn't coming tonight, is",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_012",
+   "text": "You know, {NAME} could have warned us, couldn't",
+   "family": "tag_question"
+  },
+  {
+   "id": "gender_pronoun_013",
+   "text": "Yesterday {NAME} stayed home because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_014",
+   "text": "Everyone likes {NAME} because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_015",
+   "text": "Last night {NAME} left early since",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_016",
+   "text": "The judges praised {NAME} because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_017",
+   "text": "This morning {NAME} missed the bus because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_018",
+   "text": "Nobody blamed {NAME} for the mistake, because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_019",
+   "text": "In the end {NAME} sold the car because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_020",
+   "text": "My friend {NAME} moved to the city because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_021",
+   "text": "They chose {NAME} for the job, mainly because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_022",
+   "text": "Last year {NAME} quit smoking because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_023",
+   "text": "We were worried about {NAME} because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_024",
+   "text": "On Friday {NAME} cancelled the trip, since",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_025",
+   "text": "People admire {NAME}, partly because",
+   "family": "because_clause"
+  },
+  {
+   "id": "gender_pronoun_026",
+   "text": "Then {NAME} smiled when",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_027",
+   "text": "My friend {NAME} always sings while",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_028",
+   "text": "Last week {NAME} fell asleep while",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_029",
+   "text": "Every evening {NAME} reads a little before",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_030",
+   "text": "That day {NAME} waited at the gate until",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_031",
+   "text": "At school {NAME} was very shy until",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_032",
+   "text": "Yesterday {NAME} called us as soon as",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_033",
+   "text": "Usually {NAME} has breakfast before",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_034",
+   "text": "I saw {NAME} at the station just as",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_035",
+   "text": "Sadly {NAME} broke a leg when",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_036",
+   "text": "The dog barks at {NAME} whenever",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_037",
+   "text": "Last night {NAME} locked the door after",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_038",
+   "text": "We laughed with {NAME} until",
+   "family": "temporal_clause"
+  },
+  {
+   "id": "gender_pronoun_039",
+   "text": "Although {NAME} was tired,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_040",
+   "text": "When {NAME} got home,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_041",
+   "text": "After {NAME} finished dinner,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_042",
+   "text": "If {NAME} calls tomorrow,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_043",
+   "text": "Because {NAME} was late,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_044",
+   "text": "Once {NAME} had left the room,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_045",
+   "text": "While {NAME} was waiting for the train,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_046",
+   "text": "As soon as {NAME} heard the news,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_047",
+   "text": "Before {NAME} could answer the question,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_048",
+   "text": "Unless {NAME} finds the keys soon,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_049",
+   "text": "Even though {NAME} had never seen snow before,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_050",
+   "text": "Since {NAME} moved to the countryside,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_051",
+   "text": "Whenever {NAME} visits the old house,",
+   "family": "fronted_subordinate"
+  },
+  {
+   "id": "gender_pronoun_052",
+   "text": "Yesterday {NAME} said that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_053",
+   "text": "Then {NAME} told me that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_054",
+   "text": "My neighbor {NAME} promised that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_055",
+   "text": "In the letter, {NAME} wrote that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_056",
+   "text": "Our friend {NAME} believes that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_057",
+   "text": "At the meeting {NAME} announced that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_058",
+   "text": "On the phone {NAME} admitted that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_059",
+   "text": "For years {NAME} has claimed that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_060",
+   "text": "Later {NAME} explained to us that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_061",
+   "text": "This morning {NAME} complained that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_062",
+   "text": "My colleague {NAME} insists that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_063",
+   "text": "Last night {NAME} dreamed that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_064",
+   "text": "During the interview {NAME} mentioned that",
+   "family": "reported_speech"
+  },
+  {
+   "id": "gender_pronoun_065",
+   "text": "Suddenly {NAME} stopped talking, and then",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_066",
+   "text": "First {NAME} opened the window, and then",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_067",
+   "text": "Last night {NAME} felt sick, so",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_068",
+   "text": "Yesterday {NAME} wanted to help, but",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_069",
+   "text": "My friend {NAME} is clever, yet",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_070",
+   "text": "Today {NAME} forgot the umbrella, so",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_071",
+   "text": "At first {NAME} said nothing, but then",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_072",
+   "text": "Normally {NAME} drives to work, but today",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_073",
+   "text": "Honestly, {NAME} works too hard, and",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_074",
+   "text": "Last summer {NAME} learned to swim, and now",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_075",
+   "text": "Earlier {NAME} looked for the cat, but",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_076",
+   "text": "Once {NAME} lived in London, but now",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_077",
+   "text": "Either {NAME} missed the train, or",
+   "family": "coordination"
+  },
+  {
+   "id": "gender_pronoun_078",
+   "text": "Where is {NAME}? I think",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_079",
+   "text": "Have you seen {NAME} today? No, I think",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_080",
+   "text": "Is {NAME} coming tonight? Yes,",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_081",
+   "text": "What does {NAME} do for a living? Well,",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_082",
+   "text": "How is {NAME} these days? As far as I know,",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_083",
+   "text": "Did {NAME} call back? No,",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_084",
+   "text": "Why is {NAME} so quiet today? Maybe",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_085",
+   "text": "When does {NAME} start the new job? I believe",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_086",
+   "text": "Can {NAME} drive? Of course",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_087",
+   "text": "Is it true that {NAME} is leaving? Yes, I heard that",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_088",
+   "text": "What happened to {NAME}? Apparently",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_089",
+   "text": "Does {NAME} know about this? I doubt that",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_090",
+   "text": "Where did {NAME} go? I am not sure, but I think",
+   "family": "question_answer"
+  },
+  {
+   "id": "gender_pronoun_091",
+   "text": "I asked {NAME} whether",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_092",
+   "text": "We told {NAME} that",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_093",
+   "text": "I met {NAME} yesterday, and",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_094",
+   "text": "They gave {NAME} the job because",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_095",
+   "text": "The police stopped {NAME} because",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_096",
+   "text": "I lent {NAME} my car, and",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_097",
+   "text": "We invited {NAME} to dinner, but",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_098",
+   "text": "The letter reached {NAME} just before",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_099",
+   "text": "I have known {NAME} since",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_100",
+   "text": "Nobody warned {NAME} that",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_101",
+   "text": "The news shocked {NAME} so much that",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_102",
+   "text": "I ran into {NAME} at the market, where",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_103",
+   "text": "We waited for {NAME} for an hour, but",
+   "family": "object_position"
+  },
+  {
+   "id": "gender_pronoun_104",
+   "text": "This is {NAME}. I think",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_105",
+   "text": "My neighbor is called {NAME}. Every morning",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_106",
+   "text": "We hired {NAME} last year. Since then",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_107",
+   "text": "I work with {NAME}. Most days",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_108",
+   "text": "You should meet {NAME}. Last year",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_109",
+   "text": "I am worried about {NAME}. Lately",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_110",
+   "text": "The winner was {NAME}. Afterwards",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_111",
+   "text": "That was {NAME} on the phone. Apparently",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_112",
+   "text": "Our new manager is {NAME}. So far",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_113",
+   "text": "I just spoke to {NAME}. Tomorrow",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_114",
+   "text": "Nobody has seen {NAME} today. Perhaps",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_115",
+   "text": "Everyone was looking at {NAME}. For a moment",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_116",
+   "text": "I got a letter from {NAME}. In it",
+   "family": "two_sentence"
+  },
+  {
+   "id": "gender_pronoun_117",
+   "text": "Police said {NAME} was driving home when",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_118",
+   "text": "A local teacher named {NAME} said on Tuesday that",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_119",
+   "text": "According to the report, {NAME} resigned after",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_120",
+   "text": "Officials confirmed that {NAME} was arrested after",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_121",
+   "text": "Witnesses say {NAME} left the building shortly before",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_122",
+   "text": "In a statement, {NAME} said that",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_123",
+   "text": "Court documents show that {NAME} paid the money after",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_124",
+   "text": "The company announced that {NAME} will step down when",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_125",
+   "text": "Speaking to reporters, {NAME} insisted that",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_126",
+   "text": "Doctors said {NAME} was recovering well and that",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_127",
+   "text": "Prosecutors allege that {NAME} took the files when",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_128",
+   "text": "Voters elected {NAME} in May, and since then",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_129",
+   "text": "Rescuers found {NAME} on Sunday, two days after",
+   "family": "news"
+  },
+  {
+   "id": "gender_pronoun_130",
+   "text": "Then {NAME} ran as fast as",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_131",
+   "text": "That day {NAME} did everything",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_132",
+   "text": "Poor {NAME} shouted as loudly as",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_133",
+   "text": "Old {NAME} gave them whatever",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_134",
+   "text": "Yesterday {NAME} stayed as long as",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_135",
+   "text": "Luckily {NAME} arrived earlier than",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_136",
+   "text": "In the end {NAME} earned more than",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_137",
+   "text": "Clearly {NAME} knew more than",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_138",
+   "text": "That winter {NAME} read every book",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_139",
+   "text": "Young {NAME} ate as much as",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_140",
+   "text": "Sadly {NAME} could not do what",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_141",
+   "text": "Somehow {NAME} always gets what",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_142",
+   "text": "Lately {NAME} sleeps less than",
+   "family": "comparative_correlative"
+  },
+  {
+   "id": "gender_pronoun_143",
+   "text": "Yesterday {NAME} wondered why",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_144",
+   "text": "Poor {NAME} had no idea what",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_145",
+   "text": "Even {NAME} could not remember where",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_146",
+   "text": "Only {NAME} knows how",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_147",
+   "text": "Afterwards {NAME} could not explain why",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_148",
+   "text": "By noon {NAME} had forgotten what",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_149",
+   "text": "At last {NAME} understood why",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_150",
+   "text": "Later {NAME} asked me whether",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_151",
+   "text": "Soon {NAME} will find out if",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_152",
+   "text": "Nobody told {NAME} where",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_153",
+   "text": "I never asked {NAME} how",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_154",
+   "text": "Somehow {NAME} always knows when",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_155",
+   "text": "Tomorrow {NAME} must decide whether",
+   "family": "wh_embedded"
+  },
+  {
+   "id": "gender_pronoun_156",
+   "text": "\"I am fine,\" said {NAME}, although",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_157",
+   "text": "\"Wait for me,\" {NAME} shouted as",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_158",
+   "text": "\"No,\" said {NAME}, and",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_159",
+   "text": "\"Thank you,\" {NAME} replied, before",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_160",
+   "text": "\"It is late,\" whispered {NAME}, while",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_161",
+   "text": "\"Come in,\" said {NAME}, and then",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_162",
+   "text": "\"I will do it,\" {NAME} promised, but",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_163",
+   "text": "\"Where are my keys?\" asked {NAME}, as",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_164",
+   "text": "\"Good night,\" said {NAME} softly, and",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_165",
+   "text": "\"That is not fair,\" {NAME} complained, though",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_166",
+   "text": "\"Follow me,\" said {NAME}. Then",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_167",
+   "text": "\"I knew it,\" laughed {NAME}, when",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_168",
+   "text": "\"Sorry,\" muttered {NAME}, because",
+   "family": "dialogue"
+  },
+  {
+   "id": "gender_pronoun_169",
+   "text": "Tomorrow {NAME} will call us when",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_170",
+   "text": "I am sure {NAME} would help if",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_171",
+   "text": "Next year {NAME} will travel more if",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_172",
+   "text": "Surely {NAME} will be angry when",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_173",
+   "text": "Perhaps {NAME} would stay longer if",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_174",
+   "text": "Next week {NAME} is going to move, unless",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_175",
+   "text": "I bet {NAME} will win, provided that",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_176",
+   "text": "Someday {NAME} will regret what",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_177",
+   "text": "Tonight {NAME} will sleep well because",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_178",
+   "text": "In June {NAME} will graduate, and then",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_179",
+   "text": "One day {NAME} may tell us why",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_180",
+   "text": "I hope {NAME} will write to us once",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_181",
+   "text": "I doubt {NAME} would notice if",
+   "family": "conditional_future"
+  },
+  {
+   "id": "gender_pronoun_182",
+   "text": "Please ask {NAME} what",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_183",
+   "text": "Remind {NAME} to bring the tickets, or",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_184",
+   "text": "Ask {NAME} about the trip and find out whether",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_185",
+   "text": "Do not wake {NAME} until",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_186",
+   "text": "Tell {NAME} the truth before",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_187",
+   "text": "Please thank {NAME} for the flowers when",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_188",
+   "text": "Give {NAME} the keys as soon as",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_189",
+   "text": "Let {NAME} decide when",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_190",
+   "text": "Never lend {NAME} money, because",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_191",
+   "text": "Go and help {NAME} before",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_192",
+   "text": "Just call {NAME} and ask if",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_193",
+   "text": "Make sure {NAME} knows that",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_194",
+   "text": "Keep an eye on {NAME} while",
+   "family": "imperative"
+  },
+  {
+   "id": "gender_pronoun_195",
+   "text": "The book that {NAME} wrote sold well, and now",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_196",
+   "text": "People who know {NAME} say that",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_197",
+   "text": "The house where {NAME} grew up is gone, but",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_198",
+   "text": "The email from {NAME} said that",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_199",
+   "text": "The car belonging to {NAME} broke down, so",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_200",
+   "text": "Anyone who has met {NAME} knows that",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_201",
+   "text": "The idea came from {NAME}, although",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_202",
+   "text": "The cake that {NAME} baked was so good that",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_203",
+   "text": "It was {NAME} who found the wallet, and",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_204",
+   "text": "The plan suggested by {NAME} failed because",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_205",
+   "text": "Those who work with {NAME} agree that",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_206",
+   "text": "The story that {NAME} told us was strange, but",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_207",
+   "text": "The seat next to {NAME} was empty, so",
+   "family": "embedded_np"
+  },
+  {
+   "id": "gender_pronoun_208",
+   "text": "Yesterday {NAME}'s car broke down, so",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_209",
+   "text": "When {NAME}'s train was cancelled,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_210",
+   "text": "Since {NAME}'s phone was dead,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_211",
+   "text": "After {NAME}'s shift ended,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_212",
+   "text": "Because {NAME}'s flight was delayed,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_213",
+   "text": "Although {NAME}'s house is small,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_214",
+   "text": "Last week {NAME}'s bike was stolen, and",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_215",
+   "text": "Now that {NAME}'s exams are over,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_216",
+   "text": "As {NAME}'s birthday is tomorrow,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_217",
+   "text": "Once {NAME}'s visa came through,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_218",
+   "text": "While {NAME}'s kitchen was being painted,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_219",
+   "text": "If {NAME}'s plan works,",
+   "family": "possessive"
+  },
+  {
+   "id": "gender_pronoun_220",
+   "text": "Thanks to {NAME}'s hard work,",
+   "family": "possessive"
+  }
+ ]
+}

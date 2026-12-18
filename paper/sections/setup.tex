@@ -1,0 +1,101 @@
+\section{Setting and notation}
+\label{sec:setup}
+
+\paragraph{Circuits, interventions and scores.}
+Fix a trained network and a task, given as a distribution $P$ over
+\emph{instances} $Z$. In the experiments on GPT-2 run for this version an
+instance is a prompt together with a corrupted twin, which differs from the
+prompt only in the task-critical tokens, and with two sets of answer tokens,
+correct and incorrect; the \emph{logit difference} $\mathrm{LD}$ is the
+log-sum-exp of the final-position logits over the correct answers minus that
+over the incorrect ones. The network is divided into $N$ \emph{units}
+(attention heads and multilayer-perceptron (MLP) layers; attention heads and MLP neurons; or edges of
+the computational graph), and a \emph{circuit} $c$ is a subset of the units.
+To evaluate $c$ on an instance the units outside $c$ are intervened on, and
+the output of the patched network is compared with that of the intact one. In
+\emph{counterfactual patching} a unit outside the circuit takes the activation
+it has on the corrupted twin \citep{vig2020causalmediation,
+wang2023interpretability, zhang2024bestpractices}; such a unit loses the
+information that distinguishes the prompt from its twin and keeps its
+dependence on every other token. These experiments use counterfactual
+patching. The tiny transformers of Section~\ref{sec:exp-truth} use mean
+ablation, and the exploratory re-analyses of score matrices cached by
+\earlierversion{} keep its interventions and, unless stated otherwise, its
+scores (for GPT-2 small, mean ablation of heads and task accuracy;
+Appendix~\ref{app:corrections}).
+
+The comparison is summarised by a \emph{score} $\varphi(c;Z)\in[0,1]$, and the
+\emph{faithfulness} of the circuit is its mean,
+\[
+\theta(c)\;=\;\Ex_{Z\sim P}\big[\varphi(c;Z)\big],
+\qquad
+\thetahat_n(c)\;=\;\frac1n\sum_{i=1}^{n}\varphi(c;Z_i)
+\]
+being its estimate from $n$ instances. Most of this paper uses \emph{binary}
+scores, for which exact tests exist. The primary one is \emph{decision
+agreement}: $\varphi(c;Z)=1$ when the logit difference of the patched network
+has the same sign as that of the intact network. Three stricter binary scores
+are reported where noted: \emph{logit-difference fidelity} (a two-sided
+tolerance on the logit difference), \emph{top-token agreement} (the same top
+token over the vocabulary) and \emph{distributional fidelity} (a bound on the
+Kullback--Leibler divergence between the two output distributions);
+Section~\ref{sec:exp-setup} gives the thresholds. The floor of decision
+agreement depends on the task: the empty circuit, all of whose units take
+their activations from the corrupted twin, scores \RivEmptyAgree{} on
+indirect-object identification. A \emph{point} is $0.01$ of a score or of a
+probability, and head $L.H$ is head $H$ of layer $L$, both counted from zero.
+The quantity most often reported in the literature, the normalised logit
+difference recovered, is a ratio of means; we report it descriptively.
+Faithfulness depends on the intervention and on the metric
+\citep{miller2024faithfulness}, and how much our conclusions depend on the
+score is itself one of our results.
+
+\paragraph{Sampling.}
+Unless stated otherwise the evaluation instances $Z_1,\dots,Z_n$ are i.i.d.\
+from $P$. In circuit studies, ours included, $P$ is defined by a small set of
+hand-written \emph{templates} with random fills, and i.i.d.\ sampling means
+drawing, for every prompt, a template uniformly at random and then a fill. A
+fixed number of prompts per template is a stratified sample, to which the
+exact prompt-level tests apply only approximately and the sequential sets of
+Section~\ref{sec:identification} not at all (Appendix~\ref{appc:trials}). The
+estimand $\theta(c)$ refers to new prompts from the templates that were
+sampled. A statement about the task concerns templates that were not written;
+for it the template is the unit of replication, and the estimand is
+$\thetanew(c)$ of Section~\ref{sec:templates}, which also gives
+template-level versions of the paired guarantees.
+
+\paragraph{The score matrix and discordance.}
+A \emph{class} $\Cclass$ is a set of $m$ circuits fixed without reference to
+the evaluation instances: the circuits along a discovery path (the circuits
+that a method returns as its size knob varies), the circuits returned by
+several discovery runs, every subset of a set of components. All circuits of a
+class are scored on the \emph{same} $n$ instances, which gives an $n\times m$
+score matrix. The object that organises this paper is what two columns of that
+matrix have in common. For two circuits $a,b$ with binary scores let
+\[
+d(a,b)\;=\;\Prb\big(\varphi(a;Z)\ne\varphi(b;Z)\big),
+\qquad
+\Delta(a,b)\;=\;\theta(a)-\theta(b),
+\]
+the \emph{discordance} and the \emph{gap}. An instance on which the two
+circuits give the same outcome says nothing about which is better: given the
+number of discordant instances, the comparison depends only on how they split
+between the two circuits. The gap is at most the discordance,
+$|\Delta(a,b)|\le d(a,b)$. On the sample we write $D_{ab}$ for the number of
+discordant instances and $W_{ab}$ for the number of those on which $b$
+succeeds and $a$ fails.
+
+\paragraph{What is fixed in advance.}
+Most guarantees in this paper have the form ``with probability at least
+$1-\alpha$ over the evaluation instances''. The exceptions are
+Theorem~\ref{main:optimism} and the rank rule of Section~\ref{sec:sizing},
+which bound an expectation, and Proposition~\ref{main:query}, which counts the
+rivals that a procedure must evaluate. Anything that the evaluation instances
+are used to decide must be accounted for; anything decided on other data need
+not be. We
+therefore distinguish \emph{discovery} data, on which a method finds circuits,
+nominates rivals and chooses sizes, from \emph{evaluation} (or \emph{trial})
+data, on which the resulting finite list of hypotheses is tested. When
+templates are the unit, the split must be made between templates, not between
+prompts of the same templates (Section~\ref{sec:templates}). Throughout,
+$\alpha=0.05$ and $\log$ is the natural logarithm.

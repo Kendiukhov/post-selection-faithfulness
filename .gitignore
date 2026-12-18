@@ -45,3 +45,15 @@ submission/upload/source/*.fls
 submission/upload/source/*.fdb_latexmk
 submission/upload/source/*.spl
 submission/upload/source/manuscript.pdf
+
+# Private revision material (decision letter, plans, notes): stays local, never committed
+revision/
+submission_mlj/*.aux
+submission_mlj/*.log
+submission_mlj/*.out
+submission_mlj/*.fls
+submission_mlj/*.fdb_latexmk
+
+# Private notes to the author and stale drafts: stay local
+submission_mlj/SUBMISSION_CHECKLIST.md
+paper/main_v2_draft.pdf

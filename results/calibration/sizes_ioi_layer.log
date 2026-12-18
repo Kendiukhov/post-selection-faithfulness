@@ -1,0 +1,39 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+ioi/gpt2/layer: 219 screened templates -> 32 discovery (512 prompts), 40 pool (320 prompts)
+  atp: discovery 28s, scoring 133s (106 pairs/s)
+     k=     2  NLD disc -0.001 pool -0.001 | agree disc 0.537 pool 0.522
+     k=     4  NLD disc  0.002 pool  0.002 | agree disc 0.539 pool 0.522
+     k=     6  NLD disc  0.179 pool  0.184 | agree disc 0.635 pool 0.634
+     k=     8  NLD disc  0.183 pool  0.188 | agree disc 0.639 pool 0.641
+     k=    10  NLD disc  0.189 pool  0.195 | agree disc 0.639 pool 0.641
+     k=    12  NLD disc  0.045 pool  0.046 | agree disc 0.561 pool 0.556
+     k=    16  NLD disc -0.181 pool -0.178 | agree disc 0.434 pool 0.431
+     k=    20  NLD disc -0.210 pool -0.199 | agree disc 0.422 pool 0.419
+     k=    24  NLD disc -0.194 pool -0.180 | agree disc 0.432 pool 0.409
+     k=    32  NLD disc -0.092 pool -0.063 | agree disc 0.486 pool 0.500
+     k=    40  NLD disc  0.072 pool  0.121 | agree disc 0.578 pool 0.613
+     k=    48  NLD disc  0.442 pool  0.504 | agree disc 0.814 pool 0.828
+     k=    64  NLD disc  0.681 pool  0.726 | agree disc 0.900 pool 0.906
+     k=    80  NLD disc  0.795 pool  0.856 | agree disc 0.926 pool 0.953
+     k=   100  NLD disc  0.932 pool  0.935 | agree disc 0.980 pool 0.978
+     k=   128  NLD disc  0.942 pool  0.949 | agree disc 0.994 pool 0.988
+     k=   156  NLD disc  1.000 pool  1.000 | agree disc 1.000 pool 1.000
+  ig: discovery 44s, scoring 96s (147 pairs/s)
+     k=     2  NLD disc -0.103 pool -0.103 | agree disc 0.471 pool 0.459
+     k=     4  NLD disc -0.013 pool -0.008 | agree disc 0.533 pool 0.522
+     k=     6  NLD disc -0.013 pool -0.010 | agree disc 0.539 pool 0.519
+     k=     8  NLD disc  0.049 pool  0.051 | agree disc 0.590 pool 0.550
+     k=    10  NLD disc  0.123 pool  0.130 | agree disc 0.623 pool 0.594
+     k=    12  NLD disc  0.032 pool  0.037 | agree disc 0.564 pool 0.544
+     k=    16  NLD disc -0.029 pool -0.027 | agree disc 0.514 pool 0.519
+     k=    20  NLD disc  0.115 pool  0.122 | agree disc 0.615 pool 0.619
+     k=    24  NLD disc  0.234 pool  0.249 | agree disc 0.699 pool 0.688
+     k=    32  NLD disc  0.323 pool  0.353 | agree disc 0.756 pool 0.772
+     k=    40  NLD disc  0.624 pool  0.649 | agree disc 0.871 pool 0.894
+     k=    48  NLD disc  0.711 pool  0.742 | agree disc 0.895 pool 0.912
+     k=    64  NLD disc  0.882 pool  0.915 | agree disc 0.943 pool 0.944
+     k=    80  NLD disc  0.900 pool  0.927 | agree disc 0.963 pool 0.956
+     k=   100  NLD disc  0.970 pool  0.995 | agree disc 0.977 pool 0.969
+     k=   128  NLD disc  1.002 pool  0.999 | agree disc 0.988 pool 0.988
+     k=   156  NLD disc  1.000 pool  1.000 | agree disc 1.000 pool 1.000

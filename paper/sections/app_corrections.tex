@@ -1,0 +1,137 @@
+% Appendix: corrections to the first version of this work.
+%
+% Every number in this file is a macro defined in generated/corrections.tex,
+% which experiments/make_corrections.py writes from stored results.  The main
+% file has to \input macros.tex and generated/corrections.tex before this
+% section.  The table is generated/tab_corrections.tex, written by the same
+% script.
+\providecommand{\gendir}{generated/}
+
+\section{Corrections to the first version}
+\label{app:corrections}
+
+This appendix states what was wrong in \earlierversion{} and what replaces it.
+That version reported that, on GPT-2 small IOI with \CorIoiM{} candidate
+circuits and $n=\CorIoiNmid$ prompts, the usual lower confidence bound at the
+best-scoring circuit covered the truth \CorFirstIoiNaivePct{} of the time
+against a nominal \CorNominalPct{}, and attributed the shortfall to the search.
+As remedies it proposed union bounds, a bootstrap band, sample splitting,
+selective intervals and, for new templates, a wild cluster bootstrap, all
+described as valid after any search. The corrections rest on its code, its
+stored results and a re-analysis of its cached score matrices
+(Table~\ref{tab:corrections}; \CorR{} samples per cell, Monte Carlo standard
+error at most \CorMcSeMax{}).
+
+\paragraph{What was wrong}
+\begin{itemize}
+\item \emph{The headline under-coverage was largely an interaction of the
+search with an interval that fails near one, not a cost of the search alone.}
+The usual bound rests on a normal approximation,
+which fails for a binary score near one: when every sampled prompt scores one,
+the estimated standard error is zero and the bound equals one. For a fixed
+circuit with faithfulness $\theta$ this has probability $\theta^{n}$, which
+caps the coverage at \CorIoiWaldCapNmid{} for the best IOI circuit (it fails on
+\CorIoiBestFailures{} of the \CorIoiPool{} cached prompts) at $n=\CorIoiNmid$;
+the re-analysis estimates \CorIoiWaldFixedNmid{} with no search. At the
+arg-max, an exact binomial bound with no multiplicity correction covers
+\CorIoiExactArgmaxNmid{} and the normal-theory bound \CorIoiWaldArgmaxNmid{}.
+The latter is \CorIoiGapBothNmid{} percentage points short of nominal. How
+the shortfall splits depends on the order in which the two defects are
+removed: with the selection unchanged, \CorIoiGapIntervalNmid{} points
+disappear when the bound is made exact and the remaining
+\CorIoiGapSelectionNmid{} are what the search costs a bound that is sound for a
+fixed circuit; with the normal-theory bound kept, the search alone lowers
+coverage from \CorIoiWaldFixedNmid{} to \CorIoiWaldArgmaxNmid{}. The two
+interact: the arg-max is perfect on the sample whenever some circuit is, and no
+critical value repairs a bound whose estimated standard error is zero. In the class of all equality alignments
+(Table~\ref{tab:corrections}) the arg-max is the population-best alignment in
+every replicate, so selection plays no part, yet the normal-theory bound covers
+\CorTtaWaldArgmaxNsmall{} to \CorTtaWaldArgmaxNlarge{}. In the arithmetic
+class, whose leading alignments are nearly tied, selection alone lowers the
+coverage of the exact bound to between \CorTtcExactArgmaxNsmall{} and
+\CorTtcExactArgmaxNlarge{}.
+
+\item \emph{The conditional and hybrid selective intervals were numerically
+broken.} On realistic inputs the conditional bound returned the lower end of
+its search range, the point estimate minus \CorCondOffset{}: its stored mean
+width is \CorCondOffset{} in all \CorCondConfigs{} simulated configurations,
+including the \CorCondWinnerConfigs{} with a clear winner, where the text
+called it informative. For a winner with zero sample variance both bounds
+returned essentially the point estimate, and on IOI at $n=\CorIoiNmid$ both
+have stored coverage \CorFirstIoiHybridCov{}. No statement of the first version
+about selective intervals stands.
+
+\item \emph{Sample splitting with a $t$ interval under-covers.} A held-out half
+removes the selection effect, not the boundary failure. The first version
+called the construction valid for arbitrary selection; its stored coverage lies
+between \CorFirstSplitCovMin{} and \CorFirstSplitCovMax{} on the full IOI and
+equality classes. With the exact binomial bound on the same half, coverage is
+at least \CorSplitExactMin{} in every cell, within \CorSplitExactMinSe{} Monte
+Carlo standard errors of nominal.
+
+\item \emph{The wild cluster bootstrap under-covers.} Sign-symmetric
+multipliers give each studentised statistic a symmetric bootstrap distribution,
+which cannot reproduce the skewness of a score far from one half. The first
+version's stored simulation (\CorFirstClusterR{} replicates) gives coverage
+between \CorFirstClusterCovMin{} and \CorFirstClusterCovMax{} for
+\CorFirstClusterGMin{} to \CorFirstClusterGNoShortfall{} templates; at
+\CorFirstClusterGNoShortfall{}, from where the text reported no shortfall, it
+is \CorFirstClusterCovAtG{}. The level reported on IOI came from a band over
+all \CorIoiM{} circuits, with selection confined to \CorIoiSmallM{} of them.
+
+\item \emph{The IOI score was task accuracy, not agreement with the model.}
+The text defined the score as agreement of the ablated model with the full
+model; the cached IOI matrix records whether the ablated model ranks the
+indirect object above the subject. The full model does so on
+\CorIoiFullAccPct{} of the pool and the best circuit of the class, a random
+subset of \CorIoiBestSize{} of the \CorIoiHeads{} heads, on
+\CorIoiBestAccPct{}, more than the model it should reproduce. The two scores
+can differ on the \CorIoiFullErrPct{} of prompts that the model gets wrong.
+
+\item \emph{The adaptive-search analyses do not support the statements made.}
+Thresholdout was presented as empirically validated, but in the stored run its
+budget of \CorAdaptBudget{} holdout answers was exhausted in each of the
+\CorAdaptR{} replicates, after which the implementation answers from the search
+set, and there was no overfitting to detect (same-data bias
+\CorAdaptBiasSame{}). The bound ``uniform over the reachable set'' on GPT-2,
+labelled valid, applies a normal quantile of \CorGreedyQ{} to an asymptotic
+standard error from \CorGreedyNSearch{} prompts; it is not a finite-sample
+bound.
+
+\item \emph{Replication counts and the number of models were misreported.} The
+text gave \CorFirstStatedR{} replications; the stored runs used
+\CorFirstIoiR{} on IOI, \CorFirstTinyR{} on the small transformers and
+\CorAdaptR{} in the adaptive study, and one table called its Monte Carlo
+coverages exact. The abstract counted \CorFirstModelsAbstract{} small
+transformers and the introduction \CorFirstModelsIntro{};
+\CorFirstModelsTrained{} were trained and used.
+\end{itemize}
+
+\paragraph{What survives}
+The estimand survives: faithfulness is the mean of a per-prompt score over a
+declared population of prompts. So does the observation that selection optimism
+is small on IOI (\CorIoiOptimismNmid{} at $n=\CorIoiNmid$), which this version
+explains: the \CorIoiLocalSize{} circuits within \CorIoiLocalTol{} of the
+maximum disagree with the best circuit on at most \CorIoiDiscordMaxPct{} of
+prompts. So does the idea of a bound that holds simultaneously over a declared
+class, hence for any selection rule: in exact form it covers at least
+\CorUnionExactMin{} in every cell and certifies on average
+\CorIoiUnionCertNmid{} for the selected IOI circuit at $n=\CorIoiNmid$, against
+\CorIoiEbCertNmid{} for the empirical-Bernstein form.
+
+\paragraph{What replaces the retired methods}
+For binary scores, exact binomial bounds replace normal-theory intervals, also
+on a held-out half, and their simultaneous and prior-weighted forms replace the
+empirical-Bernstein bounds and the bootstrap band (which kept its level in the
+re-analysis, coverage at least \CorBootCovMin{}, but is justified only
+asymptotically). The selective intervals have no direct successor; whether the
+selected circuit can be told from its rivals is answered by exact confidence
+sets for the best circuit of a declared class and by component verdicts.
+Finite-sample bounds on template means, with a ceiling on what the available
+templates can certify, replace the wild cluster bootstrap. Held-out
+certification and a budget inequality for certificates after search replace
+Thresholdout and the reachable-set bound. The effective number of hypotheses
+(stored as \CorFirstIoiMeff{} for the \CorIoiM{} IOI circuits) is dropped.
+Scores on language models now measure agreement with the unpatched model.
+
+\input{\gendir tab_corrections}

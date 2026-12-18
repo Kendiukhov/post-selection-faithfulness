@@ -1,0 +1,43 @@
+% Appendices.  Appendix A gives the statements and proofs that the main text
+% uses; the full versions, with extensions, sharper constants and numerical
+% illustrations, are in the technical supplement (paper/supplement.tex).
+\section{Statements and proofs}
+\label{app:theory}
+
+\subsection{Preliminaries}
+\label{app:prelim}
+\input{sections/app_prelim}
+
+\input{appendix/app_exact}
+\input{appendix/app_budget}
+\input{appendix/app_optimism}
+\input{appendix/app_identification}
+\input{appendix/app_resolution}
+\input{appendix/app_necessity}
+\input{appendix/app_asymmetry}
+\IfFileExists{appendix/app_trials.tex}{\input{appendix/app_trials}}{%
+  \subsection{Circuit trials}\label{appc:trials}%
+  \input{theory/thm_trials_statement}\input{theory/thm_trials_proof}}
+\input{appendix/app_templates}
+\input{appendix/app_template_limits}
+\input{appendix/app_selection}
+\input{appendix/app_frontier}
+
+\input{sections/app_corrections}
+\input{sections/app_related}
+
+\section{Protocol, amendments and deviations}
+\label{app:protocol}
+\input{sections/app_protocol}
+
+\section{Experimental details}
+\label{app:details}
+\input{sections/app_details}
+
+\section{Additional results}
+\label{app:extra}
+\input{sections/app_extra}
+
+\section{Numerical checks of the theory}
+\label{app:checks}
+\input{sections/app_checks}

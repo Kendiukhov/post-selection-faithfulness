@@ -1,0 +1,45 @@
+% Technical supplement: the full statements, proofs, extensions and numerical
+% illustrations of which Appendix A of the paper is a condensed version.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,multirow,array,enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+% references into the main paper (build main_v2.tex first, in the same folder)
+\usepackage{xr-hyper}
+\externaldocument{main_v2}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{microtype}
+\emergencystretch=3em
+\input{macros}
+\title{\bf Which Circuits Can the Data Tell Apart?\\[3pt]\Large Technical supplement}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\noindent This supplement contains the complete statements and proofs of the
+theoretical results of the paper, with the extensions, sharper constants,
+remarks and numerical illustrations that the condensed Appendix~A of the paper
+omits. Statements carry the same labels and numbers as in the paper's
+appendix where both exist. References to sections of the main paper are
+given by name.
+\section{Preliminaries}\label{app:prelim}
+\input{sections/app_prelim}
+\section{Exact bounds for a searched class}\input{theory/thm_exact_statement}\input{theory/thm_exact_proof}
+\section{A budget for certificates after search; the boundary}\input{theory/thm_budget_statement}\input{theory/thm_budget_proof}
+\section{Selection optimism}\input{theory/thm_optimism_statement}\input{theory/thm_optimism_proof}
+\section{The confidence set for the best circuit}\input{theory/thm_identification_statement}\input{theory/thm_identification_proof}
+\section{Components, splitting and the resolution of the set}\input{theory/thm_resolution_statement}\input{theory/thm_resolution_proof}
+\section{Necessity relative to a class of alternatives}\input{theory/thm_necessity_statement}\input{theory/thm_necessity_proof}
+\section{Necessity and replaceability: an asymmetry}\input{theory/thm_asymmetry_statement}\input{theory/thm_asymmetry_proof}
+\section{Circuit trials}\input{theory/thm_trials_statement}\input{theory/thm_trials_proof}
+\section{Templates}\input{theory/thm_templates_statement}\input{theory/thm_templates_proof}
+\section{Templates: limits}\input{theory/thm_template_limits_statement}\input{theory/thm_template_limits_proof}
+\section{Choosing a size}\input{theory/thm_selection_statement}\input{theory/thm_selection_proof}
+\section{The frontier along a path}\input{theory/thm_frontier_statement}\input{theory/thm_frontier_proof}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

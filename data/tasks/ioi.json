@@ -1,0 +1,1320 @@
+{
+ "task": "ioi",
+ "description": "Indirect object identification (Wang et al., 2023). Two single-token first names are introduced, one of them (the subject, S) is repeated as the subject of a later clause, and the prompt ends immediately before the indirect object, so the model must continue with the name that was not repeated (the indirect object, IO). Placeholders {A} and {B} are the first and the second name of the introduction and {S} is the repeated subject; for every prompt IO and S are two distinct names and the order is chosen at random (ABBA: A = IO, B = S; BABA: A = S, B = IO). The corrupted prompt uses the same template and the same {PLACE}, {OBJECT} and {ITEM} fillers but fills {A}, {B} and {S} with three further distinct names, none of them equal to IO or S (the 'ABC' prompts), so that no name is repeated. A prompt counts as correct when the logit of the IO token exceeds the logit of the S token at the last position.",
+ "answer_rule": "correct = {' ' + IO}, the name that is not repeated; incorrect = {' ' + S}, the repeated subject. Both are single GPT-2 tokens with a leading space.",
+ "slots": {
+  "NAME": [
+   "Michael",
+   "Christopher",
+   "Jessica",
+   "Matthew",
+   "Ashley",
+   "Jennifer",
+   "Joshua",
+   "Amanda",
+   "Daniel",
+   "David",
+   "James",
+   "Robert",
+   "John",
+   "Joseph",
+   "Andrew",
+   "Ryan",
+   "Brandon",
+   "Jason",
+   "Justin",
+   "Sarah",
+   "William",
+   "Jonathan",
+   "Stephanie",
+   "Brian",
+   "Nicole",
+   "Nicholas",
+   "Anthony",
+   "Heather",
+   "Eric",
+   "Elizabeth",
+   "Adam",
+   "Megan",
+   "Melissa",
+   "Kevin",
+   "Steven",
+   "Thomas",
+   "Timothy",
+   "Christina",
+   "Kyle",
+   "Rachel",
+   "Laura",
+   "Lauren",
+   "Amber",
+   "Brittany",
+   "Danielle",
+   "Richard",
+   "Kimberly",
+   "Jeffrey",
+   "Amy",
+   "Crystal",
+   "Michelle",
+   "Tiffany",
+   "Jeremy",
+   "Benjamin",
+   "Mark",
+   "Emily",
+   "Aaron",
+   "Charles",
+   "Rebecca",
+   "Jacob",
+   "Stephen",
+   "Patrick",
+   "Sean",
+   "Erin",
+   "Jamie",
+   "Kelly",
+   "Samantha",
+   "Nathan",
+   "Sara",
+   "Dustin",
+   "Paul",
+   "Angela",
+   "Tyler",
+   "Scott",
+   "Katherine",
+   "Andrea",
+   "Gregory",
+   "Erica",
+   "Mary",
+   "Travis",
+   "Lisa",
+   "Kenneth",
+   "Bryan",
+   "Lindsey",
+   "Kristen",
+   "Jose",
+   "Alexander",
+   "Jesse",
+   "Katie",
+   "Lindsay",
+   "Shannon",
+   "Vanessa",
+   "Courtney",
+   "Christine",
+   "Alicia",
+   "Cody",
+   "Allison",
+   "Bradley",
+   "Samuel"
+  ],
+  "PLACE": [
+   "store",
+   "garden",
+   "restaurant",
+   "school",
+   "hospital",
+   "office",
+   "house",
+   "station",
+   "market",
+   "library",
+   "museum",
+   "park",
+   "gym",
+   "cafe",
+   "theater"
+  ],
+  "OBJECT": [
+   "ring",
+   "kiss",
+   "bone",
+   "basketball",
+   "computer",
+   "necklace",
+   "drink",
+   "snack",
+   "book",
+   "flower",
+   "guitar",
+   "camera",
+   "letter",
+   "ticket",
+   "sandwich",
+   "phone"
+  ],
+  "ITEM": [
+   "ring",
+   "basketball",
+   "computer",
+   "necklace",
+   "drink",
+   "snack",
+   "book",
+   "flower",
+   "guitar",
+   "camera",
+   "letter",
+   "ticket",
+   "sandwich",
+   "phone",
+   "key",
+   "map",
+   "bottle",
+   "pen",
+   "hat",
+   "coin",
+   "gift",
+   "box",
+   "bag",
+   "ball",
+   "cup",
+   "lamp",
+   "candle",
+   "blanket",
+   "coat",
+   "magazine",
+   "newspaper",
+   "notebook",
+   "pencil"
+  ]
+ },
+ "roles": {
+  "A": [
+   "NAME"
+  ],
+  "B": [
+   "NAME"
+  ],
+  "S": [
+   "NAME"
+  ]
+ },
+ "notes": [
+  "Templates ioi_000 to ioi_014 are the 15 frames of psf.ioi (the generator of Wang et al., 2023) with unchanged wording; all other templates were written for this project. psf.ioi used every frame once per name order; here the order (ABBA or BABA) is drawn per prompt and recorded in TemplateBatch.fillers.",
+  "NAME is the name list of psf.ioi without 'Zachary', which is two GPT-2 tokens (99 names remain). PLACE and OBJECT are the lists of psf.ioi, unchanged, and are used by ioi_000 to ioi_014; the new templates use ITEM (33 concrete, portable objects) instead of OBJECT, which contains 'kiss' and 'bone'.",
+  "Unlike psf.ioi, the three names of the corrupted prompt are drawn from the names other than IO and S, so a corrupted prompt never contains the correct answer.",
+  "Most templates end in 'to'. In the family double_object the indirect object directly follows a ditransitive verb, and the family benefactive_for and three further templates end in 'for'.",
+  "No template contains a gendered pronoun or a third named person; every name is preceded by a space and no name is the first token.",
+  "Size of the prompt population: a template has 19,404 distinct name configurations (99 x 98 ordered pairs of names x 2 orders), multiplied by 15 places and by 33 items (16 objects in ioi_000 to ioi_014) where these slots occur. LMTask.sample draws with replacement.",
+  "Selection disclosure: a pilot of 30 frames for this task (228 over the five tasks) was scored with GPT-2 small before the pool was written, to see which frame types are feasible. Pilot frames that are not in this file verbatim were reworded or left out for linguistic or definitional reasons; all of them had passed the pilot. This file contains every template written for the task: none was removed, replaced or reworded because of its pilot or screening score."
+ ],
+ "templates": [
+  {
+   "id": "ioi_000",
+   "text": "Then, {A} and {B} went to the {PLACE}. {S} gave a {OBJECT} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_001",
+   "text": "Then, {A} and {B} had a lot of fun at the {PLACE}. {S} gave a {OBJECT} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_002",
+   "text": "Then, {A} and {B} were working at the {PLACE}. {S} decided to give a {OBJECT} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_003",
+   "text": "Then, {A} and {B} were thinking about going to the {PLACE}. {S} wanted to give a {OBJECT} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_004",
+   "text": "Then, {A} and {B} had a long argument, and afterwards {S} said to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_005",
+   "text": "After {A} and {B} went to the {PLACE}, {S} gave a {OBJECT} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_006",
+   "text": "When {A} and {B} got a {OBJECT} at the {PLACE}, {S} decided to give it to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_007",
+   "text": "When {A} and {B} got a {OBJECT} at the {PLACE}, {S} decided to give the {OBJECT} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_008",
+   "text": "While {A} and {B} were working at the {PLACE}, {S} gave a {OBJECT} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_009",
+   "text": "While {A} and {B} were commuting to the {PLACE}, {S} gave a {OBJECT} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_010",
+   "text": "After the lunch, {A} and {B} went to the {PLACE}. {S} gave a {OBJECT} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_011",
+   "text": "Afterwards, {A} and {B} went to the {PLACE}. {S} gave a {OBJECT} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_012",
+   "text": "Then, {A} and {B} had a long argument. Afterwards {S} said to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_013",
+   "text": "The {PLACE} {A} and {B} went to had a {OBJECT}. {S} gave it to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_014",
+   "text": "Friends {A} and {B} found a {OBJECT} at the {PLACE}. {S} gave it to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_015",
+   "text": "Yesterday {A} and {B} drove to the {PLACE}. {S} handed a {ITEM} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_016",
+   "text": "Last week {A} and {B} visited the {PLACE}. {S} offered a {ITEM} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_017",
+   "text": "On Monday, {A} and {B} stayed late at the {PLACE}. {S} brought a {ITEM} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_018",
+   "text": "In the evening {A} and {B} walked back from the {PLACE}. {S} passed a {ITEM} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_019",
+   "text": "Both {A} and {B} enjoyed the trip to the {PLACE}. {S} sent a {ITEM} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_020",
+   "text": "That morning {A} and {B} waited outside the {PLACE}. {S} showed a {ITEM} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_021",
+   "text": "Soon {A} and {B} reached the {PLACE}. {S} sold a {ITEM} to",
+   "family": "two_sent_to"
+  },
+  {
+   "id": "ioi_022",
+   "text": "Before {A} and {B} left the {PLACE}, {S} handed a {ITEM} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_023",
+   "text": "As soon as {A} and {B} arrived at the {PLACE}, {S} offered a {ITEM} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_024",
+   "text": "Once {A} and {B} had finished at the {PLACE}, {S} passed a {ITEM} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_025",
+   "text": "Whenever {A} and {B} visited the {PLACE}, {S} would bring a {ITEM} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_026",
+   "text": "Until {A} and {B} moved away from the {PLACE}, {S} often sent a {ITEM} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_027",
+   "text": "As {A} and {B} were leaving the {PLACE}, {S} gave the {ITEM} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_028",
+   "text": "Since {A} and {B} were both at the {PLACE}, {S} decided to show the {ITEM} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_029",
+   "text": "If {A} and {B} ever went to the {PLACE}, {S} would hand a {ITEM} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_030",
+   "text": "Although {A} and {B} were in a hurry to reach the {PLACE}, {S} stopped to give a {ITEM} to",
+   "family": "subord_to"
+  },
+  {
+   "id": "ioi_031",
+   "text": "During the meeting, {A} and {B} disagreed about the budget. Finally {S} apologized to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_032",
+   "text": "At the {PLACE}, {A} and {B} talked for hours. Later {S} admitted the truth to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_033",
+   "text": "After the game, {A} and {B} sat on the bench, and {S} explained the rules to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_034",
+   "text": "That night {A} and {B} could not sleep, so {S} read a story to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_035",
+   "text": "When {A} and {B} finally met at the {PLACE}, {S} whispered a secret to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_036",
+   "text": "Because {A} and {B} had not spoken for years, {S} wrote a long letter to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_037",
+   "text": "Then {A} and {B} heard the news, and {S} turned and spoke quietly to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_038",
+   "text": "Once {A} and {B} were alone in the {PLACE}, {S} confessed everything to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_039",
+   "text": "While {A} and {B} were waiting at the {PLACE}, {S} sang a song to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_040",
+   "text": "After dinner {A} and {B} cleared the table, and {S} told a joke to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_041",
+   "text": "When the show ended, {A} and {B} stood up, and {S} said goodbye to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_042",
+   "text": "Later that day {A} and {B} met again, and {S} described the plan to",
+   "family": "speech_to"
+  },
+  {
+   "id": "ioi_043",
+   "text": "The {PLACE} where {A} and {B} first met was nearly empty. {S} gave a {ITEM} to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_044",
+   "text": "The {ITEM} that {A} and {B} found at the {PLACE} was old. {S} handed it to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_045",
+   "text": "The party that {A} and {B} organized was a success. {S} offered a drink to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_046",
+   "text": "The house that {A} and {B} rented had a small garden. {S} gave the key to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_047",
+   "text": "The cake that {A} and {B} baked was ready. {S} gave the first slice to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_048",
+   "text": "The room where {A} and {B} were sitting was cold. {S} passed a blanket to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_049",
+   "text": "The {PLACE} that {A} and {B} liked best was crowded. {S} handed a {ITEM} to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_050",
+   "text": "The trip that {A} and {B} took to the {PLACE} ended well. {S} gave a {ITEM} to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_051",
+   "text": "The money that {A} and {B} had saved was gone. {S} wrote a note to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_052",
+   "text": "The table where {A} and {B} sat was near the window. {S} passed the salt to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_053",
+   "text": "The letter that {A} and {B} were expecting finally came. {S} read it to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_054",
+   "text": "The prize that {A} and {B} won was a {ITEM}. {S} gave it to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_055",
+   "text": "The photo {A} and {B} took at the {PLACE} came out well. {S} mailed a copy to",
+   "family": "rel_clause"
+  },
+  {
+   "id": "ioi_056",
+   "text": "That afternoon {A} and {B} were at the {PLACE}. {S} gave",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_057",
+   "text": "After {A} and {B} sat down at the {PLACE}, {S} told",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_058",
+   "text": "When {A} and {B} met at the {PLACE}, {S} asked",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_059",
+   "text": "While {A} and {B} were at the {PLACE}, {S} showed",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_060",
+   "text": "Later, {A} and {B} met at the {PLACE}, and {S} handed",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_061",
+   "text": "On the way home, {A} and {B} stopped at the {PLACE}, where {S} offered",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_062",
+   "text": "As {A} and {B} walked home from the {PLACE}, {S} promised",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_063",
+   "text": "Before {A} and {B} left for the {PLACE}, {S} lent",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_064",
+   "text": "The next day {A} and {B} returned to the {PLACE}, and {S} sent",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_065",
+   "text": "At lunch, {A} and {B} shared a table, and {S} passed",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_066",
+   "text": "After the lesson, {A} and {B} stayed behind so that {S} could teach",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_067",
+   "text": "Once {A} and {B} were inside the {PLACE}, {S} bought",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_068",
+   "text": "Then {A} and {B} sat by the fire while {S} read",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_069",
+   "text": "After {A} and {B} finished the race, {S} wished",
+   "family": "double_object"
+  },
+  {
+   "id": "ioi_070",
+   "text": "Then, {A} and {B} went to the {PLACE}. {S} bought a {ITEM} for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_071",
+   "text": "After {A} and {B} arrived at the {PLACE}, {S} saved a seat for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_072",
+   "text": "Yesterday {A} and {B} were at the {PLACE}, and {S} ordered a drink for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_073",
+   "text": "When {A} and {B} came home late, {S} made a sandwich for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_074",
+   "text": "While {A} and {B} were shopping at the {PLACE}, {S} chose a {ITEM} for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_075",
+   "text": "Since {A} and {B} were both hungry, {S} cooked dinner for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_076",
+   "text": "On the way to the {PLACE}, {A} and {B} stopped at a shop, where {S} picked out a {ITEM} for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_077",
+   "text": "As {A} and {B} entered the {PLACE}, {S} held the door open for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_078",
+   "text": "Last winter {A} and {B} shared a flat, and {S} knitted a scarf for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_079",
+   "text": "Before {A} and {B} went to bed, {S} poured a glass of water for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_080",
+   "text": "At the {PLACE}, {A} and {B} found two chairs, and {S} pulled one out for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_081",
+   "text": "Once {A} and {B} had unpacked, {S} wrapped a {ITEM} as a present for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_082",
+   "text": "During the holidays {A} and {B} stayed at home, and {S} baked a cake for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_083",
+   "text": "When {A} and {B} moved in together, {S} painted a picture for",
+   "family": "benefactive_for"
+  },
+  {
+   "id": "ioi_084",
+   "text": "Yesterday {A} was at the {PLACE} when {B} walked in. {S} handed a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_085",
+   "text": "At the {PLACE}, {A} waited for an hour before {B} arrived. {S} then passed the {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_086",
+   "text": "The {PLACE} was empty except for {A} and, a little later, {B}. {S} offered a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_087",
+   "text": "First {A} arrived at the {PLACE}, and then {B} came. {S} gave a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_088",
+   "text": "While {A} was reading in the {PLACE}, {B} sat down nearby. {S} handed a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_089",
+   "text": "Last night {A} phoned {B} from the {PLACE}. Afterwards {S} sent a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_090",
+   "text": "In the {PLACE}, {A} noticed {B} standing by the door. {S} offered a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_091",
+   "text": "Outside the {PLACE}, {A} ran into {B} by chance. {S} showed a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_092",
+   "text": "When {A} opened the door of the {PLACE}, {B} was already inside. {S} gave a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_093",
+   "text": "That evening {A} cooked while {B} set the table. Then {S} passed a plate to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_094",
+   "text": "Not only {A} but also {B} came to the {PLACE}. {S} brought a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_095",
+   "text": "Because {A} was late, {B} waited at the {PLACE}. Eventually {S} handed a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_096",
+   "text": "After {A} left the {PLACE}, {B} stayed behind. The next day {S} mailed a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_097",
+   "text": "On Friday {A} met {B} for coffee at the {PLACE}. {S} gave a {ITEM} to",
+   "family": "separate_intro"
+  },
+  {
+   "id": "ioi_098",
+   "text": "The {PLACE} was quiet when {A} and {B} sat down. \"Here,\" {S} said to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_099",
+   "text": "\"We are late,\" said {A} as {B} opened the door. {S} passed the {ITEM} to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_100",
+   "text": "\"Look at this,\" said {A}, and {B} looked. Then {S} handed the {ITEM} to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_101",
+   "text": "\"Good morning,\" said {A} to {B} at the {PLACE}. Later {S} gave a {ITEM} to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_102",
+   "text": "\"What a day,\" sighed {A} when {B} came home. After dinner {S} read a story to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_103",
+   "text": "\"Wait here,\" {A} told {B} outside the {PLACE}. A minute later {S} handed a {ITEM} to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_104",
+   "text": "\"Is this yours?\" {A} asked {B} at the {PLACE}. With a smile, {S} gave the {ITEM} to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_105",
+   "text": "Then {A} and {B} heard a voice say \"time to go.\" {S} handed the {ITEM} to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_106",
+   "text": "\"Nice to see you,\" said {A}. \"You too,\" said {B}. Then {S} gave a {ITEM} to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_107",
+   "text": "As {A} and {B} left the {PLACE}, {S} turned and said \"take care\" to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_108",
+   "text": "When {A} and {B} sat down, {S} said, \"this is for you,\" and gave a {ITEM} to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_109",
+   "text": "Both {A} and {B} laughed. \"Your turn,\" {S} said, passing the {ITEM} to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_110",
+   "text": "After {A} and {B} said \"good night\" to each other, {S} blew a kiss to",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_111",
+   "text": "\"Let us go to the {PLACE},\" said {A}, and {B} agreed. There {S} bought a {ITEM} for",
+   "family": "dialogue"
+  },
+  {
+   "id": "ioi_112",
+   "text": "According to police, {A} and {B} were at the {PLACE} when {S} handed a {ITEM} to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_113",
+   "text": "Witnesses said {A} and {B} left the {PLACE} together after {S} gave a {ITEM} to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_114",
+   "text": "Reports suggest that {A} and {B} met at the {PLACE}, where {S} sold a {ITEM} to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_115",
+   "text": "Officials confirmed that {A} and {B} attended the ceremony, during which {S} presented a medal to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_116",
+   "text": "Sources say {A} and {B} held talks at the {PLACE} on Tuesday before {S} delivered a letter to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_117",
+   "text": "Court records show that {A} and {B} shared an office and that {S} transferred the money to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_118",
+   "text": "In a statement, {A} and {B} confirmed the deal, under which {S} will sell the company to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_119",
+   "text": "Investigators believe {A} and {B} met at the {PLACE} shortly before {S} passed the documents to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_120",
+   "text": "The newspaper reported that {A} and {B} had quarrelled and that {S} later apologized to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_121",
+   "text": "Prosecutors allege that {A} and {B} planned the scheme and that {S} paid a large sum to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_122",
+   "text": "A spokesman said {A} and {B} were both present when {S} handed the award to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_123",
+   "text": "Police say {A} and {B} were seen near the {PLACE} minutes before {S} gave the keys to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_124",
+   "text": "The report states that {A} and {B} signed the contract and that {S} then sent a copy to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_125",
+   "text": "Last night {A} and {B} appeared in court, where {S} admitted lying to",
+   "family": "news"
+  },
+  {
+   "id": "ioi_126",
+   "text": "I saw {A} and {B} at the {PLACE} yesterday. {S} was giving a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_127",
+   "text": "My friends {A} and {B} came over last night. {S} had brought a {ITEM} for",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_128",
+   "text": "We watched {A} and {B} walk into the {PLACE}. A minute later {S} handed a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_129",
+   "text": "I remember that {A} and {B} were sitting in the {PLACE} when {S} passed a note to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_130",
+   "text": "My neighbors {A} and {B} are very kind. Last week I saw {S} give a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_131",
+   "text": "I was at the {PLACE} with {A} and {B} when {S} suddenly handed a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_132",
+   "text": "We invited {A} and {B} to dinner. Before dessert, {S} gave a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_133",
+   "text": "I introduced {A} to {B} at the {PLACE}. To my surprise, {S} offered a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_134",
+   "text": "I told {A} and {B} to wait at the {PLACE}. When I came back, {S} was handing a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_135",
+   "text": "Our teachers, {A} and {B}, share an office. This morning I saw {S} lend a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_136",
+   "text": "I have known {A} and {B} for years. I was not surprised when {S} gave a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_137",
+   "text": "We met {A} and {B} outside the {PLACE}. I think {S} wanted to give a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_138",
+   "text": "I heard that {A} and {B} went to the {PLACE} and that {S} gave a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_139",
+   "text": "When I worked with {A} and {B} at the {PLACE}, {S} would often bring a {ITEM} to",
+   "family": "first_person"
+  },
+  {
+   "id": "ioi_140",
+   "text": "Now {A} and {B} are at the {PLACE}. {S} is handing a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_141",
+   "text": "Every week {A} and {B} go to the {PLACE}, and every week {S} gives a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_142",
+   "text": "Tomorrow {A} and {B} will meet at the {PLACE}, where {S} will give a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_143",
+   "text": "Today {A} and {B} are working at the {PLACE}. {S} wants to give a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_144",
+   "text": "Right now {A} and {B} are sitting in the {PLACE}, and {S} is passing a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_145",
+   "text": "Next week {A} and {B} are going to the {PLACE}. {S} is going to give a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_146",
+   "text": "These days {A} and {B} live near the {PLACE}. {S} sometimes lends a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_147",
+   "text": "Whenever {A} and {B} meet at the {PLACE}, {S} hands a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_148",
+   "text": "On Sundays {A} and {B} walk to the {PLACE}. On the way, {S} always tells a story to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_149",
+   "text": "Soon {A} and {B} will leave the {PLACE}. Before that, {S} plans to send a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_150",
+   "text": "Usually {A} and {B} have lunch at the {PLACE}. Afterwards {S} reads the news to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_151",
+   "text": "Later today {A} and {B} will visit the {PLACE}, and {S} will show the {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_152",
+   "text": "At this moment {A} and {B} are waiting at the {PLACE}. {S} has just given a {ITEM} to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_153",
+   "text": "Each morning {A} and {B} open the {PLACE} together. Then {S} hands the keys to",
+   "family": "present_future"
+  },
+  {
+   "id": "ioi_154",
+   "text": "Guests: {A} and {B}. Place: the {PLACE}. Note: {S} gave the {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_155",
+   "text": "Scene one: {A} and {B} enter the {PLACE}. {S} hands a {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_156",
+   "text": "Meeting notes. Present: {A} and {B}. Action: {S} will send the report to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_157",
+   "text": "Photo caption: {A} and {B} outside the {PLACE}. Here {S} is handing a {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_158",
+   "text": "Diary, Monday. Saw {A} and {B} at the {PLACE}. Watched {S} give a {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_159",
+   "text": "Summary: {A} and {B} went to the {PLACE}. Result: {S} gave a {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_160",
+   "text": "Chapter two, in which {A} and {B} visit the {PLACE} and {S} gives a {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_161",
+   "text": "Step 1: {A} and {B} face each other. Step 2: {S} throws the ball to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_162",
+   "text": "Players: {A} and {B}. Rule: on each turn, {S} must pass a card to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_163",
+   "text": "Log entry: {A} and {B} arrived at the {PLACE} at noon. Later {S} handed a {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_164",
+   "text": "Minutes: {A} and {B} discussed the budget. It was agreed that {S} would report to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_165",
+   "text": "Cast: {A} and {B}. Setting: the {PLACE}. As the curtain rises, {S} is giving a {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_166",
+   "text": "Headline: {A} and {B} reunite at the {PLACE}. Photo: {S} presents a {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_167",
+   "text": "Exercise 3. {A} and {B} are at the {PLACE}. Complete the sentence: {S} gave a {ITEM} to",
+   "family": "structured"
+  },
+  {
+   "id": "ioi_168",
+   "text": "It was at the {PLACE} that {A} and {B} met, and it was {S} who gave a {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_169",
+   "text": "What happened was that {A} and {B} went to the {PLACE} and {S} gave a {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_170",
+   "text": "There were only two people in the {PLACE}, {A} and {B}, and it was {S} who spoke first to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_171",
+   "text": "All that {A} and {B} did at the {PLACE} was talk, until {S} handed a {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_172",
+   "text": "It was {A} and {B} who opened the {PLACE} that day, and it was {S} who gave the keys to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_173",
+   "text": "The only thing {A} and {B} remember about the {PLACE} is that {S} gave a {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_174",
+   "text": "What surprised everyone was that {A} and {B} came together and that {S} gave a {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_175",
+   "text": "It is true that {A} and {B} were at the {PLACE}, and it is true that {S} gave a {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_176",
+   "text": "The fact is that {A} and {B} were alone in the {PLACE} when {S} passed a {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_177",
+   "text": "What {A} and {B} did next was simple: {S} handed the {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_178",
+   "text": "Of the two, {A} and {B}, it was {S} who offered the {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_179",
+   "text": "The reason {A} and {B} went to the {PLACE} was that {S} wanted to give a {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_180",
+   "text": "Not until {A} and {B} reached the {PLACE} did {S} hand the {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_181",
+   "text": "Only after {A} and {B} had sat down did {S} give the {ITEM} to",
+   "family": "cleft_inversion"
+  },
+  {
+   "id": "ioi_182",
+   "text": "After {A} and {B} had spent the whole rainy afternoon in the {PLACE} without saying a word, {S} finally gave a {ITEM} to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_183",
+   "text": "Then {A} and {B} walked through the old town, past the church and across the bridge, until {S} handed a {ITEM} to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_184",
+   "text": "When {A} and {B} came back from a long, cold and very tiring trip to the mountains, {S} gave a {ITEM} to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_185",
+   "text": "Last year {A} and {B} travelled around the world by train, by boat and on foot, and at the end {S} wrote a letter to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_186",
+   "text": "Then {A} and {B} sat for a long time in the corner of the crowded, noisy {PLACE} before {S} passed a {ITEM} to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_187",
+   "text": "Once {A} and {B} had cleaned the kitchen, washed the dishes and taken out the rubbish, {S} offered a drink to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_188",
+   "text": "That summer {A} and {B} shared a small house by the sea, far from the nearest town, and {S} often read to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_189",
+   "text": "By the time {A} and {B} reached the {PLACE}, it was dark, the doors were locked, and {S} had given the key to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_190",
+   "text": "For many years {A} and {B} ran a little shop near the {PLACE}; when it finally closed, {S} sold everything to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_191",
+   "text": "When {A} and {B} finally got home after the concert, tired, hungry and soaked by the rain, {S} made tea for",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_192",
+   "text": "The storm kept {A} and {B} inside the {PLACE} for three days, and on the fourth day {S} gave the last {ITEM} to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_193",
+   "text": "Just as {A} and {B} were about to leave the {PLACE} and catch the last train home, {S} handed a {ITEM} to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_194",
+   "text": "After {A} and {B} had argued about money, about work and about the house, {S} wrote a long apology to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_195",
+   "text": "While {A} and {B} waited in the long queue outside the {PLACE} on a cold winter morning, {S} passed a hot drink to",
+   "family": "long_distance"
+  },
+  {
+   "id": "ioi_196",
+   "text": "Because {A} and {B} were late, {S} apologized to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_197",
+   "text": "Since {A} and {B} had only one umbrella, {S} gave it to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_198",
+   "text": "Then {A} and {B} had an argument, so {S} wrote a letter to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_199",
+   "text": "It was getting late, so {A} and {B} had to leave the {PLACE}, and {S} gave the {ITEM} to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_200",
+   "text": "Because {A} and {B} could not both go to the {PLACE}, {S} gave the ticket to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_201",
+   "text": "There was only one {ITEM} left, and {A} and {B} both wanted it, so {S} offered it to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_202",
+   "text": "It was cold, and {A} and {B} had one coat between them, so {S} lent it to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_203",
+   "text": "Because the {PLACE} was noisy, {A} and {B} could not talk, so {S} passed a note to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_204",
+   "text": "Then {A} and {B} got lost, which is why {S} handed the map to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_205",
+   "text": "Given that {A} and {B} were leaving the next day, {S} gave a {ITEM} to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_206",
+   "text": "Now that {A} and {B} were friends again, {S} sent a {ITEM} to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_207",
+   "text": "Thanks to the delay, {A} and {B} missed dinner, so {S} gave a snack to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_208",
+   "text": "Because {A} and {B} had worked so hard at the {PLACE}, {S} wanted to give a {ITEM} to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_209",
+   "text": "Both {A} and {B} were thirsty, and therefore {S} passed the bottle to",
+   "family": "causal"
+  },
+  {
+   "id": "ioi_210",
+   "text": "Do you remember when {A} and {B} went to the {PLACE}? {S} gave a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_211",
+   "text": "Imagine {A} and {B} in the {PLACE}. Now picture {S} handing a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_212",
+   "text": "Guess what happened when {A} and {B} met at the {PLACE}: {S} gave a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_213",
+   "text": "Did you hear about {A} and {B}? At the {PLACE}, {S} gave a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_214",
+   "text": "Look at {A} and {B} over there by the {PLACE}. See how {S} is handing a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_215",
+   "text": "Have you met {A} and {B}? Last week at the {PLACE}, {S} gave a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_216",
+   "text": "Remember that {A} and {B} are coming to the {PLACE}, and make sure {S} gives the {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_217",
+   "text": "Why were {A} and {B} at the {PLACE}? Because {S} wanted to give a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_218",
+   "text": "Suppose {A} and {B} are in the {PLACE}. What happens next? {S} gives a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_219",
+   "text": "Tell me about {A} and {B}. Is it true that {S} once gave a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_220",
+   "text": "What did {A} and {B} do at the {PLACE}? Well, {S} gave a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_221",
+   "text": "Consider {A} and {B}, who are standing in the {PLACE}. Suppose {S} hands a {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_222",
+   "text": "Please watch {A} and {B} closely. In a moment {S} will pass the {ITEM} to",
+   "family": "imperative_question"
+  },
+  {
+   "id": "ioi_223",
+   "text": "Ask {A} and {B} about the {PLACE}. They will tell you that {S} gave a {ITEM} to",
+   "family": "imperative_question"
+  }
+ ]
+}

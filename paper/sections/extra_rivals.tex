@@ -1,0 +1,22 @@
+Table~\ref{tab:nearbest} gives, for each task and circuit size, the class of
+rival circuits built from repeated discovery runs (the twenty attribution
+circuits of each method, the circuits from the whole attribution cache, ten
+random circuits of the larger size, and for IOI at $38$ units the published
+circuit and its decoys), the number of circuits within $0.02$ of the best on
+the evaluation pool, the size of the confidence set for the best circuit at
+$n=100$ and $n=1{,}000$ prompts (means over resamples of the pool), on the
+whole pool and with templates as the unit, and the set that contains every
+circuit within $0.02$ of the best jointly, with the number of units common to
+all its members (core) and used by at least one (hull). Where the truth is a
+large set of nearly equivalent circuits (greater-than, subject--verb agreement)
+the confidence set is correspondingly large; it does not invent a winner.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_nearbest}}
+\caption{Near-best sets in the rival classes of GPT-2 small. $m$: circuits of
+the class; best: decision agreement of the best one on the pool; near: number
+within $0.02$ of the best. Confidence-set sizes at $n=100$ and $1{,}000$ are
+means over $50$ evaluation samples.}
+\label{tab:nearbest}
+\end{table}

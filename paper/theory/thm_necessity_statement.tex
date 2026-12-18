@@ -1,0 +1,282 @@
+% ===========================================================================
+% Theorem F: necessity relative to a class of alternatives
+% (intersection-union test on exact paired p-values).
+% STATEMENTS for the main text.
+%
+% Proofs are in paper/theory/thm_necessity_proof.tex.
+%
+% Source: notes/theory_v2.md, Theorem F, in the version corrected by the
+% referee. Changes with respect to the notes: the statement is self-contained
+% (binary scores, the paired p-value and its conventions, A non-empty, what is
+% fixed in advance); the sentence "no multiplicity correction is needed
+% however large A is" is replaced by the pair validity / sample size, by the
+% level that is actually attained and by the rule for several components; the
+% sentences about "the best available substitute" are replaced by statements
+% that are true; a lower bound for the necessity margin and the consequence
+% of choosing the reference circuit on the same sample are added.
+%
+% Notation that differs from the notes: the binomial upper tail is
+% \bar B(x;N,q), so that B(w,D) of the notes is \bar B(w;D,1/2), w_u(D) is
+% x_u(D,1/2) and s(D,u) is s(D,1/2,u) (the same functions as in
+% thm_selection_statement.tex); the two logarithms of the sample-size bound
+% are \ell_u and \ell_\beta (the notes use l and L, and L is needed for the
+% margin bound); the lower confidence bounds for d_a and rho_a are
+% \underline d_a and \underline\rho_a (the notes use Ld_a and Lr_a).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   def:necessity-test        Definition   (the test and its notation)
+%   thm:necessity             Theorem      (F.1 validity and F.3 sample size)
+%   prop:necessity-level      Proposition  (F.2: the level actually attained)
+%   prop:necessity-components Proposition  (F.4: several components)
+%   prop:necessity-margin     Proposition  (F.5: bound on the necessity margin)
+%   prop:necessity-reference  Proposition  (F.6: choice of the reference circuit)
+%   rem:necessity-reading     Remark       (non-rejection, substitutes, scores in [0,1])
+% Labels used from elsewhere:
+%   def:selection-setting, lem:selection-pvalues (thm_selection_statement.tex);
+%   def:exact-bounds (thm_exact_statement.tex).
+% Citation keys: mcnemar1947note, berger1982multiparameter, clopper1934use
+%   (in the agreed list); holm1979simple (NOT in the agreed list; a
+%   bibliography entry must be added).
+% Not cited: the referee's text also credits the name "intersection-union" to
+%   Gleser (1973) and points to Casella and Berger (2002, Thm. 8.3.23); the
+%   referee quoted both from memory, without checking them, and neither has a
+%   key in the agreed list, so only Berger (1982) is cited.
+% ===========================================================================
+
+\begin{definition}[The necessity test]
+\label{def:necessity-test}
+Let the scores be binary. The reference circuit $c$, the finite non-empty set
+$A$ of alternative circuits, the level and the number $n$ of interventions are
+determined by $\mathcal{F}_{\mathrm{disc}}$
+(Definition~\ref{def:selection-setting}), and conditionally on
+$\mathcal{F}_{\mathrm{disc}}$ the instances $Z_1,\dots,Z_n$ are i.i.d.\ from
+$P$; in particular, $c$ itself must have been found on other data. The
+example to keep in mind is the set $A$ of all circuits obtained from $c$ by
+deleting a component $j$ and adding at most $r$ other components. For
+$a\in A$ let
+\begin{align*}
+W_a&=\#\{i:\ \varphi(c;Z_i)=1,\ \varphi(a;Z_i)=0\}&&\text{(wins of $c$),}\\
+V_a&=\#\{i:\ \varphi(c;Z_i)=0,\ \varphi(a;Z_i)=1\}&&\text{(wins of $a$),}
+\end{align*}
+let $D_a=W_a+V_a$ be the number of discordant instances, and let
+\[
+p(a,c)\;=\;\bar B\big(W_a;D_a,\tfrac12\big),
+\qquad
+p_A\;=\;\max_{a\in A}p(a,c),
+\]
+where, as in Definition~\ref{def:selection-setting},
+$\bar B(x;N,q)=\Prb(\Bin(N,q)\ge x)$; in particular $p(a,c)=1$ when $D_a=0$.
+Thus $p(a,c)$ is the p-value of the exact conditional form of McNemar's test
+\citep{mcnemar1947note}, that is, of the sign test on the discordant
+instances, for the hypothesis $H_a:\theta(a)\ge\theta(c)$. The
+\emph{necessity test} at level $u$ rejects the union null ``some alternative
+in $A$ is at least as faithful as $c$'' when $p_A\le u$. We write
+\begin{gather*}
+\Delta_a=\theta(c)-\theta(a),
+\qquad
+d_a=\Prb\big(\varphi(a;Z)\ne\varphi(c;Z)\big),\\
+\nu=\min_{a\in A}\Delta_a=\theta(c)-\max_{a\in A}\theta(a)
+\end{gather*}
+for the gap, the discordance and the \emph{necessity margin}, and, for
+$u\in[0,1)$ and $d\in[0,1]$,
+\[
+S_n(d,u)\;=\;\sum_{D=0}^{n}\Prb\big(\Bin(n,d)=D\big)\,s\big(D,\tfrac12,u\big),
+\]
+where, as in Definition~\ref{def:selection-setting}, $x_u(D,\tfrac12)$ is the
+smallest $x\in\{1,\dots,D+1\}$ with $\bar B(x;D,\tfrac12)\le u$, that is, the
+smallest number of wins that rejects at level $u$ among $D$ discordant
+instances, and $s(D,\tfrac12,u)=\bar B\big(x_u(D,\tfrac12);D,\tfrac12\big)$
+is the exact conditional size of the sign test. Note that
+$s(0,\tfrac12,u)=0$.
+\end{definition}
+
+\begin{theorem}[Necessity relative to a class of alternatives]
+\label{thm:necessity}
+In the setting of Definition~\ref{def:necessity-test}:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Validity.} If some $a_0\in A$ has
+$\theta(a_0)\ge\theta(c)$, then for every $u\in[0,1]$
+\[
+\Prb(p_A\le u)\;\le\;\Prb\big(p(a_0,c)\le u\big)\;\le\;u .
+\]
+No assumption is made on the size of $A$ or on the dependence between the
+alternatives.
+\item[\textup{(b)}] \emph{Power; what a large class costs.} Suppose that
+$\Delta_a>0$ for every $a\in A$. Let $u,\beta\in(0,1)$,
+$\ell_u=\log(1/u)$ and $\ell_\beta=\log(2|A|/\beta)$. If
+\[
+n\;\ge\;\max_{a\in A}\bigg[\frac{2d_a}{\Delta_a^2}\Big(\sqrt{\ell_u}+\sqrt{\ell_\beta}\Big)^2
++\frac{2}{\Delta_a}\Big(\sqrt{\ell_u\ell_\beta}+\frac{2\ell_\beta}{3}\Big)\bigg],
+\]
+then $\Prb(p_A\le u)\ge1-\beta$.
+\end{enumerate}
+\end{theorem}
+
+Rejecting at level $\alpha$ says that every alternative in $A$ is strictly
+less faithful than $c$, with error probability at most $\alpha$: no admissible
+substitution fully preserves faithfulness, so that, in the example of
+Definition~\ref{def:necessity-test}, component $j$ is necessary even when
+other components may take over. It does not say by how much;
+Proposition~\ref{prop:necessity-margin} does. Part~(a) is an application of
+known results: the maximum of the p-values of the component hypotheses is the
+intersection--union test \citep{berger1982multiparameter}, and each $p(a,c)$
+is the exact conditional p-value of McNemar's test. What is needed in order to
+use it for circuits is in part~(b) and in the four propositions that follow.
+By parts (a) and (b), the size of $A$ enters the level not at all and the
+sample size only through $\log|A|$: the class is paid for in power, not in
+level. For example, with $d_a=0.1$ and $\Delta_a=0.04$ for every alternative,
+$u=0.05$ and $\beta=0.1$, the condition of part~(b) reads $n\ge1748$ for
+$|A|=1$, $n\ge3010$ for $|A|=100$ and $n\ge3577$ for $|A|=1000$.
+
+\begin{proposition}[The level that is actually attained]
+\label{prop:necessity-level}
+In the setting of Definition~\ref{def:necessity-test}, let $u\in(0,1)$.
+\begin{enumerate}
+\item[\textup{(a)}] For every $D\ge1$,
+$u-\sqrt{2/(\pi D)}<s(D,\tfrac12,u)\le u$. Hence $S_n(d,u)\le u$, and
+$S_n(d,u)\to u$ as $nd\to\infty$.
+\item[\textup{(b)}] If $\theta(a_0)=\theta(c)$ for some $a_0\in A$ (an exact
+tie), then $\Prb\big(p(a_0,c)\le u\big)=S_n(d_{a_0},u)$ and
+\[
+S_n(d_{a_0},u)-\sum_{a\in A,\,a\ne a_0}\Prb\big(p(a,c)>u\big)
+\;\le\;\Prb(p_A\le u)\;\le\;S_n(d_{a_0},u)\;\le\;u .
+\]
+\end{enumerate}
+\end{proposition}
+
+So with one exact tie, and all other alternatives so much worse that the sum
+in (b) is negligible, the level of the test is $S_n(d_{a_0},u)$, which is
+below $u$ only through the discreteness of the sign test: at $u=0.05$ and
+$d=0.1$ it is $0.0324$ for $n=200$,
+$0.0403$ for $n=1000$ and $0.0457$ for $n=5000$, and it is $0$ for $n\le4$
+whatever $d$. With two or more ties or near-ties the test is conservative, as
+intersection--union tests are in general: for two alternatives that are both
+exactly tied with $c$ and whose scores are conditionally independent given the
+scores of $c$, with $\theta(c)=0.9$, $n=1000$ and $d=0.1$, the level is
+$0.0048$.
+
+\begin{proposition}[Several components]
+\label{prop:necessity-components}
+Let $A_1,\dots,A_s$ be the classes of alternatives attached to $s$ components
+of $c$, each as in Definition~\ref{def:necessity-test}, and let
+$p_j=p_{A_j}$. Call component $j$ \emph{necessary relative to $A_j$} if
+$\theta(a)<\theta(c)$ for every $a\in A_j$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Minimality as a whole.} $\max_{j\le s}p_j$ is a
+valid p-value for the hypothesis ``at least one of the $s$ components is not
+necessary relative to its class'': under this hypothesis,
+$\Prb(\max_{j\le s}p_j\le u)\le u$ for every $u\in[0,1]$. No correction for
+$s$ is needed.
+\item[\textup{(b)}] \emph{Component-wise claims.} Declaring necessary the
+components with $p_j\le\alpha/s$, or those rejected by the step-down procedure
+of \citet{holm1979simple} applied to $p_1,\dots,p_s$ at level $\alpha$, gives
+\[
+\Prb\big(\text{some component that is not necessary is declared necessary}\big)\;\le\;\alpha .
+\]
+Declaring necessary every component with $p_j\le\alpha$ does not control this
+probability.
+\end{enumerate}
+\end{proposition}
+
+The distinction matters in practice. The claim ``every component of $c$ is
+necessary'' is a single intersection--union test over all components and all
+alternatives, and it needs no correction at all. A list of individually
+necessary components does need one: with one exact tie in each class, the ties
+being conditionally independent given the scores of $c$ ($\theta(c)=0.9$,
+$n=1000$, $d=0.1$, $\alpha=0.05$), the uncorrected rule declares at least one
+component necessary with probability $0.076$ for $s=2$, $0.16$ for $s=5$,
+$0.40$ for $s=20$ and $0.78$ for $s=144$, although none of them is (exact
+computation); with $\alpha/s$ in place of $\alpha$ the probability is at most
+$0.04$ in each of these cases.
+
+\begin{proposition}[How much is lost: a lower bound on the necessity margin]
+\label{prop:necessity-margin}
+In the setting of Definition~\ref{def:necessity-test}, let $\alpha\in(0,1)$.
+\begin{enumerate}
+\item[\textup{(a)}] If, for each $a\in A$, a statistic $L_a$ satisfies
+$\Prb(\Delta_a<L_a)\le\alpha$, then $L=\min_{a\in A}L_a$ satisfies
+$\Prb(\nu<L)\le\alpha$, with no correction for $|A|$.
+\item[\textup{(b)}] An explicit choice that adapts to the discordance is the
+following. Let $\LCP(x,N;\delta)$ be the Clopper--Pearson lower bound
+\citep{clopper1934use} of Definition~\ref{def:exact-bounds}: $0$ if $x=0$, and
+otherwise the $\delta$ quantile of the Beta$(x,N-x+1)$ distribution, that is,
+the unique $q\in(0,1)$ with $\bar B(x;N,q)=\delta$. Let
+\[
+\underline d_a=\LCP(D_a,n;\alpha/2),
+\qquad
+\underline\rho_a=\LCP(W_a,D_a;\alpha/2),
+\]
+with $\underline\rho_a=0$ if $D_a=0$, and let
+\[
+L_a=\begin{cases}
+\underline d_a\,(2\underline\rho_a-1)&\text{if }\underline\rho_a>1/2,\\
+2\underline\rho_a-1&\text{otherwise.}
+\end{cases}
+\]
+Then $\Prb(\Delta_a<L_a)\le\alpha$ for every $a\in A$, and with this choice
+$L>0$ exactly when $p_A<\alpha/2$.
+\end{enumerate}
+\end{proposition}
+
+The test of Theorem~\ref{thm:necessity} has no margin: with a large sample it
+rejects for arbitrarily small losses, so that ``necessary'' may mean a loss of
+$0.001$. The bound $L$ turns the verdict into a quantity: with probability at
+least $1-\alpha$, removing the component costs at least $L$ in faithfulness,
+whatever replaces it within $A$. In (b), $\underline d_a$ is a lower
+confidence bound for the discordance $d_a$ and $\underline\rho_a$ one for the
+probability that $c$ wins a discordant instance.
+
+\begin{proposition}[The reference circuit must not be chosen on the same sample]
+\label{prop:necessity-reference}
+Let the scores be binary and let the instances $Z_1,\dots,Z_n$ be i.i.d.\
+from $P$, as in Definition~\ref{def:necessity-test}.
+\begin{enumerate}
+\item[\textup{(a)}] Let $a$ and $b$ be two circuits fixed in advance, with
+$\theta(a)=\theta(b)$ and discordance
+$d=\Prb\big(\varphi(a;Z)\ne\varphi(b;Z)\big)>0$. Let $c$ be the one with the
+larger sample mean (either one in case of a tie) and let $A$ consist of the
+other one. Then, for every $u\in(0,1/2)$,
+\[
+\Prb(p_A\le u)\;=\;2\,S_n(d,u),
+\]
+twice the level of the valid test; it tends to $2u$ as $nd\to\infty$.
+\item[\textup{(b)}] If the pair $(c,A)$ is chosen by the data among $M$ pairs
+$(c_1,A_1)$, \dots, $(c_M,A_M)$ that are determined by
+$\mathcal{F}_{\mathrm{disc}}$, then, for every $u\in[0,1]$, the probability
+that the union null of the chosen pair is true and its p-value is at most
+$u/M$ does not exceed $u$.
+\end{enumerate}
+\end{proposition}
+
+In practice $c$ is the circuit that has just been discovered, so (a) is the
+case to guard against: selecting the better-looking of two equally faithful
+circuits turns the one-sided test into a two-sided one and doubles its level.
+The remedy is either to find $c$ on other data or, when the pair $(c,A)$ is
+chosen among $M$ pairs written down in advance, to run the test at level
+$\alpha/M$.
+
+\begin{remark}[Reading the outcome of the test]
+\label{rem:necessity-reading}
+Three points on what the outcome of the test does and does not say.
+\begin{enumerate}
+\item[\textup{(i)}] Not rejecting is not evidence that a substitute exists.
+The alternative that attains the maximum in $p_A$ is the one against which
+the evidence is weakest, not necessarily the most faithful one: since
+$p(a,c)\ge2^{-D_a}$, an alternative that disagrees with $c$ on fewer than
+$\log_2(1/\alpha)$ instances (fewer than $5$ at $\alpha=0.05$) can never be
+rejected, even if it loses every one of them.
+\item[\textup{(ii)}] The set $\{a\in A:\ p(a,c)>\alpha/|A|\}$ contains every
+alternative that is at least as faithful as $c$ with probability at least
+$1-\alpha$. This statement, unlike Theorem~\ref{thm:necessity}(a), does need
+the Bonferroni factor.
+\item[\textup{(iii)}] For scores in $[0,1]$ that are not binary,
+Theorem~\ref{thm:necessity}(a),
+Proposition~\ref{prop:necessity-components} and
+Proposition~\ref{prop:necessity-reference}(b) hold with any p-values that are
+valid for the hypotheses $H_a$, for example $\exp\{-n\,\kl(\bar Y_a\,\|\,\tfrac12)\}$
+if $\bar Y_a>1/2$ and $1$ otherwise, where $\bar Y_a$ is the average of the
+variables $\big(\varphi(c;Z_i)-\varphi(a;Z_i)+1\big)/2$
+(Lemma~\ref{lem:selection-pvalues}(ii)).
+\end{enumerate}
+\end{remark}

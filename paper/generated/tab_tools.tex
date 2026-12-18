@@ -1,0 +1,115 @@
+% Statistical devices used in the paper, their sources, and what is changed.
+% Attributions follow the statements in paper/sections/*.tex and
+% paper/theory/*_statement.tex.
+\begin{table}[p]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}
+                >{\raggedright\arraybackslash}p{0.27\linewidth}
+                >{\raggedright\arraybackslash}p{0.18\linewidth}
+                >{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\toprule
+Device & Source & Taken unchanged & What this paper adds, or how it is applied\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Bounds for a reported circuit (Section~\ref{sec:bounds})}}\\
+Binomial lower bound
+ & \citet{clopper1934use}
+ & the bound
+ & applied unchanged\\
+Occam bound
+ & \citet{blumer1987occam,langford2005tutorial}
+ & union bound with a prior
+ & applied unchanged, with a size-stratified prior; cost $\log m/n$ near faithfulness one\\
+Needle law
+ & \citet[Thm.~4.4]{langford2005tutorial}
+ & the law and argument
+ & extended to any selection rule and certificate; break-even for holding out\\
+Normal-theory intervals near one
+ & \citet{brown2001interval}
+ & the failure
+ & applied unchanged; separates interval failure from selection (Section~\ref{sec:exp-selection})\\
+Bernstein, maximal inequalities
+ & \citet{boucheron2013concentration}
+ & the inequalities
+ & localised to near-best circuits by the variance of differences (Section~\ref{sec:optimism}); explanatory\\
+\multicolumn{4}{@{}l}{\emph{Sets of circuits (Section~\ref{sec:identification})}}\\
+Exact McNemar test
+ & \citet{mcnemar1947note}
+ & the test
+ & applied unchanged to circuits scored on the same prompts\\
+Subset selection; comparisons with the best
+ & \citet{gupta1965multiple,hsu1981simultaneous,hsu1984constrained,finner2002partitioning}
+ & the rule; $m-1$ comparisons
+ & applied unchanged with McNemar tests; $\alpha/(m(m-1))$ to cover all best circuits\\
+Model confidence set
+ & \citet{hansen2011model}
+ & the procedure
+ & applied unchanged, as a comparator\\
+Split-sample set
+ & \citet{cox1975note,kim2024dimension,kim2025locally,meinshausen2009pvalues}
+ & rival from one part, one test on the other; aggregation
+ & exact sign test for the $t$ test; rival found by rerunning discovery; class not enumerated\\
+Betting set
+ & \citet{ville1939etude,waudbysmith2024estimating,arnold2024sequential}
+ & Ville's inequality; sequential sets
+ & bets against the current leader only\\
+Racing
+ & \citet{maron1993hoeffding,saad2023covariance}
+ & elimination of beaten candidates
+ & run on the betting set, so that validity is kept\\
+Sample size; lower bound
+ & \citet{connor1987sample,bahadur1960stochastic,raghavachari1970theorem,kaufmann2016complexity,saad2023covariance}
+ & dependence on $d/\Delta^2$; exact slopes; change of measure
+ & finite-sample constants for the design in which every circuit is scored on every prompt, with $\log m$; not a new rate\\
+\multicolumn{4}{@{}l}{\emph{Components (Section~\ref{sec:components})}}\\
+Intersection--union test; Holm
+ & \citet{berger1982multiparameter,holm1979simple}
+ & the two procedures
+ & core and cut sets, corrected over components (Section~\ref{sec:core})\\
+Min test; non-inferiority; three-sided tests
+ & \citet{laska1989testing,schuirmann1987comparison,goeman2010three}
+ & the three tests
+ & three-way verdicts, familywise, naming the rival (Section~\ref{sec:verdicts})\\
+Query bound for OR
+ & \citet{nisan1991crew}
+ & the bound
+ & transcribed to the rivals of a component (Section~\ref{sec:asymmetry})\\
+Inclusion frequency
+ & \citet{meinshausen2010stability}
+ & the measure
+ & applied unchanged; compared with necessity (Section~\ref{sec:exp-trials})\\
+\multicolumn{4}{@{}l}{\emph{Templates (Section~\ref{sec:templates})}}\\
+Bounds on means; product test
+ & \citet{hoeffding1963probability,kaplan1987method,wang2003nonparametric,waudbysmith2024estimating}
+ & the inequality and the tests
+ & applied with templates, not prompts, as the units\\
+Rule of three
+ & \citet{clopper1934use,hanley1983nothing}
+ & the bound $\alpha^{1/G}$
+ & ceiling for new templates; version under bounded intra-template correlation\\
+Mixture lemma
+ & \citet{bahadur1956nonexistence}
+ & the construction
+ & a bound on the power to order two circuits on new templates\\
+Two-stage allocation
+ & \citet{cochran1977sampling,kish1965survey}
+ & optimum prompts per template
+ & shown not to be optimal for the distribution-free certificate\\
+\multicolumn{4}{@{}l}{\emph{Size (Section~\ref{sec:sizing})}}\\
+Fixed-sequence testing
+ & \citet{maurer1995multiple,angelopoulos2025learn,laufergoldshtein2023efficiently}
+ & the procedure and its validity
+ & applied unchanged to a path from other data; the usual rule is this test at a level that can exceed $\tfrac12$\\
+Conformal risk control; uniform band
+ & \citet{angelopoulos2024conformal,bates2021distribution,dvoretzky1956asymptotic,massart1990tight}
+ & average guarantee; monotonisation; band
+ & specialised to monotonised scores along a path\\
+\bottomrule
+\end{tabular}
+\caption{Statistical devices used in this paper, their sources, what is used
+as published, and what is added or how the device is applied to circuits
+(``applied unchanged'': nothing is added). $d$ and $\Delta$: discordance and
+gap of two circuits (Section~\ref{sec:setup}).}
+\label{tab:tools}
+\end{table}

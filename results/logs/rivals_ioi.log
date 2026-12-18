@@ -1,0 +1,19 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+ioi: attribution cache (2048, 156) in 181s
+  117 circuits requested, 117 distinct; ACDC 1630s, masks 607s
+  scored 117 circuits x 1496 prompts in 528s (331 pairs/s)
+    acdc_tau0.003      3 distinct circuits, sizes [58, 59, 61], agreement 0.955-0.956
+    acdc_tau0.01       3 distinct circuits, sizes [47, 48], agreement 0.892-0.894
+    acdc_tau0.03       3 distinct circuits, sizes [34, 35], agreement 0.710-0.769
+    atp               40 distinct circuits, sizes [48, 64], agreement 0.477-0.940
+    atp_full           3 distinct circuits, sizes [38, 48, 64], agreement 0.520-0.888
+    atp_heads26        1 distinct circuits, sizes [38], agreement 0.549-0.549
+    decoy              5 distinct circuits, sizes [38], agreement 0.408-0.509
+    full_model         1 distinct circuits, sizes [156], agreement 1.000-1.000
+    ig                40 distinct circuits, sizes [48, 64], agreement 0.868-0.954
+    ig_full            3 distinct circuits, sizes [38, 48, 64], agreement 0.866-0.947
+    ig_heads26         1 distinct circuits, sizes [38], agreement 0.879-0.879
+    mask               3 distinct circuits, sizes [57, 58, 59], agreement 0.943-0.956
+    published          1 distinct circuits, sizes [38], agreement 0.852-0.852
+    random            10 distinct circuits, sizes [64], agreement 0.271-0.520

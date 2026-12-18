@@ -1,0 +1,85 @@
+Every result of Sections~\ref{sec:methods} to~\ref{sec:sizing} was checked
+numerically by a design chosen to make it fail if it were wrong
+(\texttt{experiments/theory\_checks.py}; $2{,}000$ replications unless stated, and
+\ChecksSetsR{} for the confidence sets and \ChecksAnytimeR{} for the sequential
+procedures).
+Before that, each statement and proof was re-derived, and every constant
+recomputed, in a separate checking pass by a language model; the corrections
+that came out of that check are incorporated in the statements of Appendix~\ref{app:theory}.
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{The boundary} (Remark~\ref{rem:budget-boundary}). Exact coverage
+of the Wald, $t$, Wilson and Clopper--Pearson lower bounds for a circuit fixed
+in advance, by enumeration over the binomial law, for $\theta$ from $0.9$ to
+$0.999$ and $n$ from $50$ to $20{,}000$: the Wald and $t$ bounds never cover
+more than $1-\theta^n$, and only the Clopper--Pearson bound covers at least
+$0.95$ everywhere.
+\item \emph{The budget} (Proposition~\ref{main:budget}). With $m$ independent
+circuits at faithfulness just below $\alpha^{1/n}$, the exact bound applied to
+the best-scoring circuit without correction errs in a fraction
+\ChecksBudgetUncorrected{} of simulated samples for $m=20$ and $n=60$ (closed
+form \ChecksBudgetUncorrectedExact{}); with the prior $1/m$ it errs in
+\ChecksBudgetOccam{} (closed form \ChecksBudgetOccamExact{}).
+\item \emph{The sample size that excludes a rival}
+(Theorems~\ref{main:power} and~\ref{main:lower}). Over $100$ combinations of
+class size, discordance and share of disagreements, the exact number of
+prompts at which a rival is excluded with probability one half lies between
+\ChecksResolutionMin{} and \ChecksResolutionMax{} times the first-order value
+$\log((m-1)/\alpha)/I(\Delta,d)$, and the explicit sufficient sample size of
+Theorem~\ref{main:power} lies between \ChecksBoundMin{} and \ChecksBoundMax{}
+times the exact number needed for power $0.9$: valid, and conservative by a
+factor of about two.
+\item \emph{Exact ties and component statements}
+(Proposition~\ref{main:core}). Classes in which $N$ equally faithful circuits
+each lack one component, so that no component is in every best circuit:
+reading the core of the confidence set at the threshold for one best circuit
+certifies a false component in $\TiesFalseMin$--$\TiesFalseMax\%$ of samples
+($N=4$ to $32$); at the core threshold the rate is at most $\TiesCoreMax\%$
+(Figure~\ref{fig:checks}a).
+\item \emph{Three ways of building the confidence set}
+(Section~\ref{sec:identification}). In four regimes (a clear winner, near
+ties, nested circuits, a complete null), the Bonferroni set, the split-sample
+set, the leader-bet set and the bootstrap model confidence set all exclude a
+fixed best circuit with probability at most $0.05$. Their sizes differ with
+the regime: with a clear winner among $200$ circuits the Bonferroni set has
+\ChecksUnionClear{} members on average and the leader-bet set
+\ChecksLeaderClear{}; with nested circuits the order is reversed
+(\ChecksUnionNested{} against \ChecksLeaderNested{}).
+\item \emph{Anytime validity}. With the analyst looking after every batch of
+$16$ prompts and stopping at the worst moment, a fixed best circuit is
+excluded by the leader-bet set, or eliminated in a race, with probability at
+most \ChecksAnytimeMaxErr{} in every design.
+\item \emph{Verdicts} (Proposition~\ref{main:verdicts}). With every rival of
+every component exactly at the tolerance, where both verdicts are false, the
+family-wise error is at most \ChecksVerdictMaxErr{} for up to $20$
+components with up to $6$ rivals each; the library function agrees with a
+direct implementation on $60$ of $60$ random data sets.
+\item \emph{Templates} (Section~\ref{sec:templates}). With template success
+rates drawn from Beta laws of mean $0.9$ or $0.97$ and intra-template
+correlation from $0$ to $1$: the exact prompt-level bound errs, as a bound
+for new templates, with probability up to \ChecksPromptLevelMaxErr{}; the
+template-level bounds (Chernoff--Hoeffding and product forms) err with
+probability at most \ChecksTemplateMaxErr{}, within Monte Carlo error of the
+nominal $0.05$ in the two least favourable cells. The probability that any
+of the bounds exceeds $\thetanew-\varepsilon$ never exceeded the limit of
+Theorem~\ref{thm:template-ceiling}.
+\item \emph{Choosing a size} (Theorem~\ref{main:usual}). On a path whose
+candidates sit just below the target, the usual rule reports a circuit below
+the target with probability \SizeUsualFlat{}\% at $n=400$, the rank rule
+with probability \SizeRankFlat{}\% (its expected faithfulness, \SizeRankMean{},
+meets the target as it should), and the fixed-sequence rule with probability
+\SizeCertFlat{}\% (Figure~\ref{fig:checks}b).
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_checks}
+\caption{Two numerical checks. \textbf{a}: probability of certifying a
+component that some best circuit lacks, when $N$ circuits are exactly tied
+and each lacks one component, for the threshold that protects one best
+circuit and for the core threshold of Proposition~\ref{main:core}
+(\TiesR{} replications). \textbf{b}: probability that the reported circuit
+is below the target $0.9$ on a path whose candidates sit just below it, for
+the usual rule, the rank rule and the fixed-sequence rule.}
+\label{fig:checks}
+\end{figure}

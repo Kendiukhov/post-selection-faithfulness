@@ -1,0 +1,404 @@
+\subsection{The frontier along a path}
+\label{app:frontier}
+% Condensed from theory/thm_frontier_statement.tex and thm_frontier_proof.tex
+% by deletion only; the full text is the technical supplement.
+
+\begin{definition}[A path of circuits and its monotonised scores]
+\label{def:frontier-setting}
+Let $c_1,\dots,c_K$ be circuits in an order that is fixed independently of the
+certification sample $Z_1,\dots,Z_n$, which is i.i.d.\ from $P$; typically the
+circuits form a nested path produced by a discovery method on other prompts,
+smallest first, but nestedness is not used. Let the scores be binary. For an
+instance $z$ let
+\[
+K^{+}(z)\;=\;1+\max\big\{k\in\{1,\dots,K\}:\ \varphi(c_k;z)=0\big\},
+\qquad\text{with }\max\emptyset=0,
+\]
+the index that follows the last circuit of the path that fails on $z$. Thus
+$K^{+}(z)\in\{1,\dots,K+1\}$; $K^{+}(z)=K+1$ if and only if $c_K$ fails on
+$z$; and $K^{+}(z)\le k$ if and only if $c_k$ and every later circuit succeed
+on $z$. The \emph{monotonised score} of $c_k$ on $z$ is
+$\ind\{K^{+}(z)\le k\}$. For $k\in\{1,\dots,K+1\}$ put
+\[
+H(k)\;=\;\Prb\big(K^{+}(Z)\le k\big),
+\qquad
+\hat H_n(k)\;=\;\frac1n\,\#\big\{i\le n:\ K^{+}(Z_i)\le k\big\},
+\]
+and let $K^{+}_{(1)}\le\dots\le K^{+}_{(n)}$ be the values
+$K^{+}(Z_1),\dots,K^{+}(Z_n)$ in increasing order. The path is completed by a
+fallback $c_{K+1}$ with $\varphi(c_{K+1};z)=1$ for every $z$, so that
+$\theta(c_{K+1})=1$: the full model, when the score measures agreement with the
+full model. As in Definition~\ref{def:selection-setting}, for every integer $x$,
+$q\in[0,1]$ and $u\in[0,1)$,
+\begin{gather*}
+\bar B(x;n,q)\;=\;\Prb\big(\Bin(n,q)\ge x\big),\\
+x_u(n,q)\;=\;\min\big\{x\in\{1,\dots,n+1\}:\ \bar B(x;n,q)\le u\big\}.
+\end{gather*}
+\end{definition}
+
+Section~\ref{sec:sizing} and Appendix~\ref{appc:selection} order the path
+from the largest circuit to the smallest; here the order is reversed. Their
+$c_k$ is $c_{K+1-k}$ here; the last index down to which every candidate
+succeeds on $z$ is $K+1-K^{+}(z)$ in their order (it is $0$, which
+corresponds to the fallback $c_{K+1}$, when their first candidate fails); and
+the candidate whose index is the $r$-th largest of these numbers over the
+sample is $c_{K^{+}_{(r)}}$ here.
+
+The notation is that of
+Definition~\ref{def:frontier-setting}. In addition we write $V_i=K^{+}(Z_i)$,
+so that $V_{(r)}=K^{+}_{(r)}$, and, for $1\le k\le K+1$,
+\[
+N_k\;=\;n\hat H_n(k)\;=\;\#\{i\le n:\ V_i\le k\},
+\qquad\text{with}\quad N_0=0,\quad H(0)=0 .
+\]
+
+\paragraph{Preliminaries}
+\emph{(F1)} The variables $V_1,\dots,V_n$ are i.i.d.\ with distribution
+function $H$. For every $k\in\{0,1,\dots,K+1\}$ the count $N_k$ has the
+$\Bin(n,H(k))$ distribution; it is non-decreasing in $k$, and $N_{K+1}=n$.
+
+\emph{(F2)} For $1\le r\le n$ and $0\le k\le K+1$, $V_{(r)}\le k$ if and only
+if at least $r$ of the $V_i$ are at most $k$, that is, if and only if
+$N_k\ge r$. Hence $\min\{k\in\{1,\dots,K+1\}:N_k\ge r\}=V_{(r)}$.
+
+\emph{(F3)} For every integer $x$, the map $q\mapsto\bar B(x;n,q)$ is
+non-decreasing on $[0,1]$: if $U_1,\dots,U_n$ are i.i.d.\ uniform on $[0,1]$,
+then $\#\{i:U_i\le q\}$ has the $\Bin(n,q)$ distribution and is non-decreasing
+in $q$. For $1\le x\le n$ the map is continuous and strictly increasing, from
+$0$ at $q=0$ to $1$ at $q=1$, because its derivative
+$n\binom{n-1}{x-1}q^{x-1}(1-q)^{n-x}$ is positive on $(0,1)$. For fixed $q$,
+$x\mapsto\bar B(x;n,q)$ is non-increasing, and by
+Lemma~\ref{lem:selection-pvalues}(i), for $u\in[0,1)$ and
+$x\in\{0,1,\dots,n\}$,
+\[
+\bar B(x;n,\tau)\le u\quad\Longleftrightarrow\quad x\ge x_u(n,\tau).
+\]
+
+\begin{lemma}[A band for the whole path: the inequality of \citet{dvoretzky1956asymptotic} with the constant of \citet{massart1990tight}]
+\label{lem:frontier-dkw}
+In the setting of Definition~\ref{def:frontier-setting}:
+\begin{enumerate}
+\item[\textup{(i)}] For all $k\in\{1,\dots,K\}$ and all $z$,
+\[
+\ind\{K^{+}(z)\le k\}\;=\;\min_{k\le k'\le K}\varphi(c_{k'};z)\;\le\;\varphi(c_k;z),
+\]
+and the inequality is an equality for every $k$ if and only if
+$k\mapsto\varphi(c_k;z)$ is non-decreasing. Hence $H$ is a distribution
+function on $\{1,\dots,K+1\}$, $H(K)=\theta(c_K)$, and
+\[
+1-\sum_{k'=k}^{K}\big(1-\theta(c_{k'})\big)\;\le\;H(k)\;\le\;\theta(c_k)
+\qquad(k=1,\dots,K).
+\]
+\item[\textup{(ii)}] For every $\alpha\in(0,1/2]$, with
+$\varepsilon_n=\sqrt{\log(1/\alpha)/(2n)}$,
+\[
+\Prb\Big(\forall k\in\{1,\dots,K\}:\ \ \theta(c_k)\;\ge\;H(k)\;\ge\;\hat H_n(k)-\varepsilon_n\Big)\;\ge\;1-\alpha ,
+\]
+whatever the length $K$ of the path.
+\end{enumerate}
+\end{lemma}
+
+Part~(ii) applies a classical inequality to the sample of the values
+$K^{+}(Z_i)$, and the monotonisation of part~(i) is the loss monotonisation
+of \citet[Corollary~1]{angelopoulos2024conformal} and the nested-set device
+of \citet{bates2021distribution}.
+
+\paragraph{Proof of Lemma~\ref{lem:frontier-dkw}}
+\emph{Part \textup{(i)}.} Let $1\le k\le K$. By the definition of $K^{+}$,
+$K^{+}(z)\le k$ means that no index $k'\in\{k,\dots,K\}$ has
+$\varphi(c_{k'};z)=0$, that is, $\min_{k\le k'\le K}\varphi(c_{k'};z)=1$. The
+minimum is at most its term $k'=k$. If $k\mapsto\varphi(c_k;z)$ is
+non-decreasing, the minimum equals that term, for every $k$. Conversely, if
+equality holds for every $k$ and $\varphi(c_k;z)=1$, then
+$\varphi(c_{k'};z)=1$ for every $k'\ge k$, so the map is non-decreasing.
+Taking expectations gives $H(k)\le\theta(c_k)$, and $H(K)=\theta(c_K)$ because
+for $k=K$ the minimum has one term. The function $H$ is non-decreasing with
+$H(K+1)=1$; it is the distribution function of $K^{+}(Z)$. Finally
+$\{K^{+}(Z)>k\}=\bigcup_{k'=k}^{K}\{\varphi(c_{k'};Z)=0\}$, and the union
+bound gives $1-H(k)\le\sum_{k'=k}^{K}\big(1-\theta(c_{k'})\big)$.
+
+\emph{Part \textup{(ii)}.} Let $U_1,\dots,U_n$ be i.i.d.\ uniform on $[0,1]$
+with empirical distribution function $G_n$. Theorem~1 of
+\citet{massart1990tight} states that, for every $n\ge1$ and every $\lambda>0$
+with $e^{-2\lambda^{2}}\le1/2$,
+\[
+\Prb\Big(\sqrt n\,\sup_{t\in[0,1]}\big(G_n(t)-t\big)>\lambda\Big)\;\le\;e^{-2\lambda^{2}} .
+\]
+(The statistic $\sup_t(t-G_n(t))$ has the same law, by the symmetry
+$u\mapsto1-u$, so it does not matter for which of the two one-sided statistics
+the theorem is stated.) The inequality is usually stated for a continuous
+distribution function, and $H$ is not continuous; the following reduction
+covers every distribution function $F$ on the real line. Let
+$F^{-1}(u)=\inf\{x:F(x)\ge u\}$ for $u\in(0,1)$. Since $F$ is
+right-continuous, $F^{-1}(u)\le x$ if and only if $u\le F(x)$. Hence the
+variables $X_i=F^{-1}(U_i)$ are i.i.d.\ with distribution function $F$, and
+their empirical distribution function $F_n$ satisfies $F_n(x)=G_n(F(x))$ for
+every $x$, so that
+\[
+\sup_{x}\big(F_n(x)-F(x)\big)\;=\;\sup_{x}\big(G_n(F(x))-F(x)\big)\;\le\;\sup_{t\in[0,1]}\big(G_n(t)-t\big).
+\]
+The left-hand side has the same law for every i.i.d.\ sample with distribution
+function $F$. Apply this with $F=H$, the distribution function of the $V_i$,
+and with $\lambda=\sqrt{\log(1/\alpha)/2}$, for which
+$e^{-2\lambda^{2}}=\alpha\le1/2$ and $\lambda/\sqrt n=\varepsilon_n$: with
+probability at least $1-\alpha$, $\hat H_n(k)-H(k)\le\varepsilon_n$ for every
+$k$. Together with $\theta(c_k)\ge H(k)$ from part~(i), this is the claim.
+\hfill$\square$
+
+\begin{remark}[Fixed-sequence testing on monotonised scores is the tolerance limit of \citet{wilks1941determination}]
+\label{rem:frontier-wilks}
+In the setting of Definition~\ref{def:frontier-setting}, let the target
+$\tau\in(0,1)$ and the level $\alpha\in(0,1)$ be fixed in advance, and let
+$x^{*}=x_\alpha(n,\tau)$; thus $x^{*}\le n$ if and only if $\tau^{n}\le\alpha$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{The rule.} Apply the fixed-sequence rule of
+Definition~\ref{def:selection-setting}, which is fixed-sequence testing
+\citep{maurer1995multiple}, to the candidates in the order
+$c_K,c_{K-1},\dots,c_1$, with the monotonised scores in place of the scores
+and with the binomial p-values $\bar B\big(n\hat H_n(k);n,\tau\big)$. It
+reports $c_{\hat k}$ with
+\[
+\hat k\;=\;\min\big\{k:\ n\hat H_n(k)\ge x^{*}\big\}\;=\;K^{+}_{(x^{*})},
+\]
+the $x^{*}$-th smallest of $K^{+}(Z_1),\dots,K^{+}(Z_n)$, and it reports
+nothing if $x^{*}>n$ or $K^{+}_{(x^{*})}=K+1$.
+\item[\textup{(b)}] \emph{Its guarantee is the classical one.} Let
+$x^{*}\le n$ and $k_\tau=\max\{k\in\{0,1,\dots,K\}:H(k)\le\tau\}$, with
+$H(0)=0$. Then
+\[
+\Prb\Big(H\big(K^{+}_{(x^{*})}\big)\le\tau\Big)
+\;=\;\bar B\big(x^{*};n,H(k_\tau)\big)
+\;\le\;\bar B\big(x^{*};n,\tau\big)\;\le\;\alpha .
+\]
+So the probability that a circuit is reported for which $H(\hat k)\le\tau$ is
+at most $\alpha$: except with that probability, the reported circuit and all
+larger circuits of the path succeed together on more than a fraction $\tau$ of
+instances, and in particular $\theta(c_{\hat k})>\tau$. This is the
+distribution-free one-sided tolerance limit of \citet{wilks1941determination},
+equivalently the order-statistic upper confidence bound for the
+$\tau$-quantile of $K^{+}$ \citep{thompson1936confidence}, in the form that is
+valid for distributions with atoms \citep{scheffe1945nonparametric}.
+\end{enumerate}
+\end{remark}
+
+\paragraph{Proof of the claims in Remark~\ref{rem:frontier-wilks}}
+\emph{Part \textup{(a)}.} The monotonised score of $c_k$ is binary, its mean
+is $H(k)$ and its sample count is $N_k$. In the order $c_K,c_{K-1},\dots,c_1$
+the fixed-sequence rule of Definition~\ref{def:selection-setting} tests the
+hypotheses $H(K)\le\tau$, $H(K-1)\le\tau,\dots$ in turn, for as long as the
+p-values $\bar B(N_k;n,\tau)$ do not exceed $\alpha$, and reports the circuit
+of the last hypothesis rejected. By (F3),
+$\bar B(N_k;n,\tau)\le\alpha$ if and only if $N_k\ge x^{*}$. As $N_k$ is
+non-decreasing in $k$ by (F1), the set $\{k\le K:N_k\ge x^{*}\}$ is empty or
+of the form $\{\hat k,\dots,K\}$. In the first case nothing is reported. In
+the second the rule rejects exactly the hypotheses with indices
+$K,K-1,\dots,\hat k$ and reports $c_{\hat k}$, with
+$\hat k=\min\{k:N_k\ge x^{*}\}$. If $x^{*}\le n$, (F2) gives
+$\min\{k\in\{1,\dots,K+1\}:N_k\ge x^{*}\}=V_{(x^{*})}$, so the set is
+non-empty if and only if $V_{(x^{*})}\le K$, and then $\hat k=V_{(x^{*})}$. If
+$x^{*}=n+1$ the set is empty, because $N_k\le n$. Finally $x^{*}\le n$ if and
+only if $\bar B(n;n,\tau)=\tau^{n}\le\alpha$, by (F3).
+
+\emph{Part \textup{(b)}.} Let $x^{*}\le n$. Since $H$ is non-decreasing and
+$H(K+1)=1>\tau$, $H(k)\le\tau$ if and only if $k\le k_\tau$, for
+$k\in\{0,\dots,K+1\}$. By (F2), $H(V_{(x^{*})})\le\tau$ if and only if
+$V_{(x^{*})}\le k_\tau$, that is, if and only if $N_{k_\tau}\ge x^{*}$, and
+$N_{k_\tau}$ has the $\Bin(n,H(k_\tau))$ distribution by (F1). Hence the
+probability is $\bar B(x^{*};n,H(k_\tau))$, which is at most
+$\bar B(x^{*};n,\tau)$ by (F3), because $H(k_\tau)\le\tau$, and
+$\bar B(x^{*};n,\tau)\le\alpha$ by the definition of $x^{*}$. This is
+Proposition~\ref{prop:selection-validity} for the monotonised scores. A
+circuit is reported with $H(\hat k)\le\tau$ only on this event, and
+$\theta(c_{\hat k})\ge H(\hat k)$ by Lemma~\ref{lem:frontier-dkw}(i).
+
+\begin{lemma}[Expected faithfulness of a rank rule: the conformal risk control of \citet{angelopoulos2024conformal}, specialised]
+\label{lem:frontier-rank}
+In the setting of Definition~\ref{def:frontier-setting}, for an integer
+$r\ge1$ the \emph{rank rule} with rank $r$ selects $c_{\hat k_r}$, where
+\[
+\hat k_r\;=\;
+\begin{cases}
+\min\big\{k\in\{1,\dots,K+1\}:\ n\hat H_n(k)\ge r\big\}\;=\;K^{+}_{(r)}
+&\text{if } r\le n,\\[2pt]
+K+1&\text{if } r>n .
+\end{cases}
+\]
+For a target $\tau\in(0,1)$, three rules are rank rules on the monotonised
+scores:
+\begin{enumerate}
+\item[\textup{(1)}] the usual rule, ``the smallest circuit whose measured
+faithfulness reaches $\tau$'', applied to $\hat H_n$: $r_0=\lceil n\tau\rceil$;
+\item[\textup{(2)}] conformal risk control with the loss
+$\ind\{K^{+}(z)>k\}$ and the risk level $1-\tau$, which selects the smallest
+$k$ with $\frac{n}{n+1}\big(1-\hat H_n(k)\big)+\frac{1}{n+1}\le1-\tau$, that
+is, with $\hat H_n(k)\ge\tau+\tau/n$, and the fallback if there is none:
+$r_c=\lceil(n+1)\tau\rceil$;
+\item[\textup{(3)}] the fixed-sequence rule of
+Remark~\ref{rem:frontier-wilks}: $r=x_\alpha(n,\tau)$.
+\end{enumerate}
+Let $Z_{n+1}$ be a further instance drawn from $P$, independent of the
+sample. For every $r\ge1$ and every law of the scores,
+\begin{align*}
+\Ex\big[\theta(c_{\hat k_r})\big]
+&\;=\;\Prb\big(\varphi(c_{\hat k_r};Z_{n+1})=1\big)\\
+&\;\ge\;\Prb\big(K^{+}(Z_{n+1})\le\hat k_r\big)
+\;=\;\Ex\big[H(\hat k_r)\big]
+\;\ge\;\frac{\min\{r,\,n+1\}}{n+1}.
+\end{align*}
+The first inequality is an equality on a monotone path. The second is an
+equality in the limit of a fine path, on which ties among the $K^{+}(Z_i)$
+have vanishing probability. Consequently the conformal rule has
+$\Ex[\theta(c_{\hat k_{r_c}})]\ge\tau$, and less than $\tau+1/(n+1)$ on a fine
+monotone path, whereas the usual rule guarantees only
+$\Ex[\theta(c_{\hat k_{r_0}})]\ge\tau-\tau/(n+1)$ and can fall below $\tau$:
+on a fine monotone path its expected faithfulness is $90/101=0.891$ for
+$n=100$ and $\tau=0.9$.
+\end{lemma}
+
+The lemma is Theorem~1 of \citet{angelopoulos2024conformal}, applied through
+their Corollary~1 to the monotonised loss with bound $1$; for a zero--one loss
+it is the quantile lemma of split conformal prediction
+\citep{vovk2005algorithmic}.
+The guarantee
+needs the fallback $c_{K+1}$ and the monotonised scores, and it is a statement
+about an average over certification samples: it does not say that the circuit
+selected from the sample in hand reaches the target.
+
+\paragraph{Proof of Lemma~\ref{lem:frontier-rank}}
+\emph{The three ranks.} (1) Since $N_k$ is an integer,
+$\hat H_n(k)\ge\tau$ if and only if $N_k\ge\lceil n\tau\rceil=r_0$, and
+$r_0\le n$ because $\tau<1$; by (F2) the smallest such $k$ is
+$V_{(r_0)}=\hat k_{r_0}$. (2) The inequality
+$\frac{n}{n+1}(1-\hat H_n(k))+\frac1{n+1}\le1-\tau$ reads
+$n-N_k+1\le(n+1)(1-\tau)$, that is, $N_k\ge(n+1)\tau$, which is
+$\hat H_n(k)\ge\tau+\tau/n$ and also $N_k\ge r_c$. If $r_c\le n$ the smallest
+such $k$ is $V_{(r_c)}$. If $r_c=n+1$ no $k$ qualifies, and conformal risk
+control returns the largest value of its parameter, here the fallback
+$K+1=\hat k_{r_c}$. (3) This is Remark~\ref{rem:frontier-wilks}(a), with
+``nothing is reported'' read as the fallback.
+
+\emph{The first equality and the first inequality.} The index $\hat k_r$
+depends on $Z_1,\dots,Z_n$ only, and $Z_{n+1}$ is independent of these
+instances. Hence
+\[
+\Ex\big[\theta(c_{\hat k_r})\big]=\Prb\big(\varphi(c_{\hat k_r};Z_{n+1})=1\big),
+\qquad
+\Ex\big[H(\hat k_r)\big]=\Prb\big(K^{+}(Z_{n+1})\le\hat k_r\big).
+\]
+By Lemma~\ref{lem:frontier-dkw}(i) and the convention for $c_{K+1}$,
+$\varphi(c_k;z)\ge\ind\{K^{+}(z)\le k\}$ for $1\le k\le K+1$, with equality
+for every $k$ when $k\mapsto\varphi(c_k;z)$ is non-decreasing.
+
+\emph{The second inequality.} If $r\ge n+1$, then $\hat k_r=K+1$ and
+$\Prb(K^{+}(Z_{n+1})\le K+1)=1$. Let $r\le n$ and $V_{n+1}=K^{+}(Z_{n+1})$;
+the variables $V_1,\dots,V_{n+1}$ are i.i.d., hence exchangeable. The event
+$\{V_{n+1}>V_{(r)}\}$ occurs if and only if at least $r$ of $V_1,\dots,V_n$
+are strictly smaller than $V_{n+1}$. For $i\in\{1,\dots,n+1\}$ let $E_i$ be
+the event that at least $r$ of the variables $V_l$, $l\ne i$, are strictly
+smaller than $V_i$. By exchangeability the events $E_i$ have the same
+probability, so that
+\[
+\Prb\big(V_{n+1}>V_{(r)}\big)\;=\;\Prb(E_{n+1})\;=\;\frac{1}{n+1}\,\Ex\Big[\#\{i\le n+1:\ E_i\text{ occurs}\}\Big].
+\]
+Arrange the $n+1$ values in increasing order, breaking ties arbitrarily. The
+value in position $p$ has at most $p-1$ values strictly below it, so $E_i$
+can occur only for the values in positions $r+1,\dots,n+1$: at most $n+1-r$
+of the events occur. Hence $\Prb(V_{n+1}>V_{(r)})\le(n+1-r)/(n+1)$, which is
+the claim. If no two of the $n+1$ values are equal, exactly $n+1-r$ of the
+events occur, so that
+\[
+\Prb\big(V_{n+1}\le V_{(r)}\big)\;\le\;\frac{r}{n+1}+\binom{n+1}{2}\max_{1\le k\le K+1}\Prb\big(K^{+}(Z)=k\big):
+\]
+the bound is approached on a fine path.
+
+\emph{The consequences.} Since $(n+1)\tau\le r_c<(n+1)\tau+1$ and
+$r_c\le n+1$, we have $\tau\le\min\{r_c,n+1\}/(n+1)<\tau+1/(n+1)$. Since
+$r_0\ge n\tau$, $r_0/(n+1)\ge\tau-\tau/(n+1)$; for $n=100$ and $\tau=0.9$,
+$r_0=90$ and $90/101=0.891$. \hfill$\square$
+
+\begin{remark}[What a rank rule does not guarantee: the probability and the size of a shortfall, from the textbook law of an order statistic]
+\label{rem:frontier-shortfall}
+In the setting of Lemma~\ref{lem:frontier-rank}:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Probability of a shortfall.} Let $1\le r\le n$ and
+let $p_{-}$ be the largest value of $H$ below $\tau$, that is,
+$p_{-}=\max\big(\{0\}\cup\{H(k):1\le k\le K,\ H(k)<\tau\}\big)$. For every law
+of the scores,
+\[
+\Prb\big(\theta(c_{\hat k_r})<\tau\big)
+\;\le\;\Prb\big(H(\hat k_r)<\tau\big)
+\;=\;\bar B\big(r;n,p_{-}\big)
+\;<\;\bar B\big(r;n,\tau\big).
+\]
+The first step is an equality on a monotone path. The supremum of the
+left-hand side over the laws is $\bar B(r;n,\tau)$; it is approached when a
+circuit on a monotone path has faithfulness just below $\tau$, and
+$\Prb\big(\theta(c_{\hat k_r})\le\tau\big)=\bar B(r;n,\tau)$ when a circuit on
+a monotone path has faithfulness exactly $\tau$. For the conformal rule,
+\[
+\Big|\,\bar B\big(r_c;n,\tau\big)-\frac12\,\Big|\;\le\;\frac{1}{\sqrt{n\,\tau(1-\tau)}} ,
+\]
+so the worst-case probability that the selected circuit falls short of the
+target tends to one half: it is $0.451$ for $n=100$ and $\tau=0.9$, $0.485$
+for $n=1000$ and $\tau=0.9$, $0.480$ for $n=1000$ and $\tau=0.95$, and
+$0.4995$ for $n=10^{6}$ and $\tau=0.9$. For the usual rule the first three
+values are $0.583$, $0.527$ and $0.538$ (this is the probability $a_n(\tau)$
+of Theorem~\ref{thm:selection-usual}); for the fixed-sequence rule at
+$\alpha=0.05$ they are $0.024$, $0.049$ and $0.043$, at most $\alpha$ by
+construction.
+\item[\textup{(b)}] \emph{Size of the shortfall.} For $r\ge n\tau$ and
+$t\in(0,\tau)$,
+\[
+\Prb\big(\theta(c_{\hat k_r})<\tau-t\big)
+\;\le\;\exp\big\{-n\,\kl(\tau\,\|\,\tau-t)\big\}
+\;\le\;\exp\big(-2nt^{2}\big).
+\]
+So on monotonised scores the usual rule and the conformal rule are within
+$\sqrt{\log(1/\alpha)/(2n)}$ of the target with probability at least
+$1-\alpha$.
+\item[\textup{(c)}] \emph{Raw scores.} None of the above, and not
+Lemma~\ref{lem:frontier-rank}, holds for the same rules applied to the raw
+sample means $\thetahat_n(c_k)$ on a non-monotone path
+\citep[Proposition~1]{angelopoulos2024conformal}. With $K$ circuits of
+faithfulness $\tau-0.02$ and mutually independent scores below the fallback,
+$n=400$ and $\tau=0.9$, the usual rule on the raw scores selects one of them
+with probability $0.73$ for $K=10$ ($0.62$ with the conformal threshold) and
+$1.00$ for $K=100$, where its expected faithfulness is $0.88<\tau$. The
+conformal rule on the monotonised scores has expected faithfulness $0.989$
+and a shortfall probability of $0.093$, whatever $K$. On raw scores the
+probability of a shortfall therefore approaches one, not one half.
+\end{enumerate}
+\end{remark}
+
+Parts (a) and (b) are the textbook distribution of an order statistic: for a
+continuous distribution function $F$, $F(X_{(r)})$ has the
+Beta$(r,n-r+1)$ distribution, so that
+$\Prb(F(X_{(r)})<\tau)=\bar B(r;n,\tau)$. The difference between a guarantee
+in expectation and a guarantee that holds with high probability over the
+certification sample is the difference between marginal and
+training-conditional validity in conformal prediction
+\citep{vovk2012conditional,bates2021distribution}.
+
+\paragraph{Proof of the claims in Remark~\ref{rem:frontier-shortfall}}
+\emph{Part \textup{(a)}: the identity.} Let $1\le r\le n$ and
+$k_{-}=\max\{k\in\{0,\dots,K\}:H(k)<\tau\}$, so that $p_{-}=H(k_{-})$ and, $H$
+being non-decreasing, $H(k)<\tau$ if and only if $k\le k_{-}$. By (F2),
+$H(\hat k_r)<\tau$ if and only if $V_{(r)}\le k_{-}$, that is, if and only if
+$N_{k_{-}}\ge r$, and $N_{k_{-}}$ has the $\Bin(n,p_{-})$ distribution by
+(F1). So $\Prb(H(\hat k_r)<\tau)=\bar B(r;n,p_{-})$, and this is smaller than
+$\bar B(r;n,\tau)$ by (F3), because $p_{-}<\tau$. Since
+$\theta(c_k)\ge H(k)$, the event $\{\theta(c_{\hat k_r})<\tau\}$ is contained
+in $\{H(\hat k_r)<\tau\}$, and on a monotone path, where $\theta(c_k)=H(k)$,
+the two events coincide. The same argument with
+$k_\tau=\max\{k:H(k)\le\tau\}$ gives
+$\Prb(H(\hat k_r)\le\tau)=\bar B(r;n,H(k_\tau))$, which equals
+$\bar B(r;n,\tau)$ when a circuit on a monotone path has faithfulness exactly
+$\tau$. For the supremum, let $K=1$ and let $c_1$ have faithfulness
+$\tau-\eta$ with $0<\eta<\tau$; a path of one circuit is monotone,
+$p_{-}=\tau-\eta$, and $\bar B(r;n,\tau-\eta)\to\bar B(r;n,\tau)$ as
+$\eta\downarrow0$, by (F3).
+
+The proofs of the remaining claims of Remark~\ref{rem:frontier-shortfall},
+a comparison of the band of Lemma~\ref{lem:frontier-dkw} with the
+Clopper--Pearson band, and a discussion of the unit of replication when
+discovery algorithms are compared are in the technical supplement.

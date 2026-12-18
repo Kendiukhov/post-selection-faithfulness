@@ -1,0 +1,39 @@
+\paragraph{Models.}
+All six models are attention-only decoder transformers with two layers of five
+heads, layer norm and model width $80$ (about $60{,}000$ parameters), trained
+with AdamW. Three solve an induction task (a block of eight distinct symbols
+from an alphabet of $40$, repeated; the target is the next symbol in the
+second copy); three solve a flag task in which a first token selects one of two
+sub-tasks (induction, or a fixed permutation of the next symbol, or the
+previous symbol). Redundancy was encouraged by head dropout during training
+(every head independently with probability $0.3$, or one random head with
+probability $0.5$); head outputs are replaced by their mean over a separate
+reference sample, frozen once. Every model is perfect on held-out data, and
+every head subset was re-scored on a random sub-sample by the scoring code of
+\earlierversion{}, with no differing entry.
+
+\paragraph{What the enumeration shows.}
+In the model with indispensable heads, two heads lose $0.47$ and $0.05$ of
+faithfulness when forbidden and the best circuit is unique at budgets two to
+seven; at $k=3$ no circuit of the class is faithful (best $0.08$), so its
+confidence sets there are about circuits that are all poor. In the model with
+necessary pairs no single head matters but three pairs do. In the two-sub-task
+model six heads are indispensable, two only for the first sub-task and two only
+for the second. In the redundant models $919$ and $1{,}002$ of the $1{,}024$
+subsets are perfect, any one of the five first-layer heads does the task, and
+only the removal of nine heads costs more than $0.02$. In the model trained
+for a single mechanism the smallest circuit within $0.02$ of the best has three
+heads, none of them indispensable: there are $44$ minimal cut sets, of sizes
+three to seven. Adding a head lowers faithfulness in up to $4\%$ of the
+(circuit, head) pairs of these models.
+
+\paragraph{Analysis.}
+For each model and budget $k\in\{3,5,10\}$ the class is every subset of at
+most $k$ heads. Evaluation samples of $n$ inputs are drawn from the pool with
+replacement; the sets and verdicts of Sections~\ref{sec:identification}
+and~\ref{sec:components} are computed on each sample and compared with the
+enumerated truth. For the verdicts a reported circuit is chosen on a separate
+discovery sample of $n$ inputs (the best circuit of the class on that sample),
+and each of its heads is tried against three rival classes. Near-best sets and
+cut sets are computed only for classes of at most $700$ circuits, and the
+class of all $1{,}023$ circuits uses fewer replicates.

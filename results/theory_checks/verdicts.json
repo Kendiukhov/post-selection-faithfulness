@@ -1,0 +1,54 @@
+{
+ "alpha": 0.05,
+ "delta": 0.02,
+ "R": 2000,
+ "rows": [
+  {
+   "K": 1,
+   "rivals_per_component": 1,
+   "n": 2000,
+   "discordance": 0.04,
+   "familywise_error": 0.001,
+   "false_necessary_per_component": 0.0,
+   "false_replaceable_per_component": 0.001
+  },
+  {
+   "K": 5,
+   "rivals_per_component": 1,
+   "n": 2000,
+   "discordance": 0.04,
+   "familywise_error": 0.0005,
+   "false_necessary_per_component": 0.0,
+   "false_replaceable_per_component": 0.0001
+  },
+  {
+   "K": 5,
+   "rivals_per_component": 6,
+   "n": 2000,
+   "discordance": 0.04,
+   "familywise_error": 0.0005,
+   "false_necessary_per_component": 0.0,
+   "false_replaceable_per_component": 0.0001
+  },
+  {
+   "K": 20,
+   "rivals_per_component": 3,
+   "n": 5000,
+   "discordance": 0.03,
+   "familywise_error": 0.0,
+   "false_necessary_per_component": 0.0,
+   "false_replaceable_per_component": 0.0
+  },
+  {
+   "K": 5,
+   "rivals_per_component": 6,
+   "n": 500,
+   "discordance": 0.06,
+   "familywise_error": 0.0005,
+   "false_necessary_per_component": 0.0,
+   "false_replaceable_per_component": 0.0001
+  }
+ ],
+ "library_agrees": 60,
+ "library_trials": 60
+}

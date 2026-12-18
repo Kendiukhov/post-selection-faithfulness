@@ -1,0 +1,607 @@
+% ===========================================================================
+% Sections L and M of notes/theory_v3.md.
+%   L: the frontier along a path as a distribution function.
+%   M: the unit of replication when discovery algorithms are compared.
+% PROOFS for the appendix (statements: paper/theory/thm_frontier_statement.tex).
+%
+% Contents
+%   1. Preliminaries (F1)-(F4).
+%   2. Lemma lem:frontier-dkw (L.1): proof.
+%   3. Remark rem:frontier-dkw-use: when the band is useful (five points, a
+%      table), with the proofs of its claims.
+%   4. Remark rem:frontier-wilks (L.2): proofs of (a)-(c).
+%   5. Lemma lem:frontier-rank (L.3(a)): proof.
+%   6. Remark rem:frontier-shortfall (L.3(b)-(d)): proofs.
+%   7. Remark rem:replication-unit (M): proofs of (a)-(c), the simulation
+%      of (d), the reading of (e).
+%
+% Source: notes/theory_v3.md, Sections L and M, in the version corrected by
+% the referee. Every number that has a closed form was recomputed exactly
+% when this file was typeset (binomial tails, Beta quantiles, the
+% Birnbaum-Tingey quantile through scipy.stats.ksone). Four values of the
+% referee's text that came from simulation are replaced by the exact ones:
+% 0.73 for "74%" (raw means minus the radius, K = 200), and 0.73, 0.989 and
+% 0.093 for 0.72, 0.988 and 0.097 (raw scores, n = 400). The simulated values
+% that remain (flipped paths, conservativeness of the band, the t test with a
+% perturbation, pseudo-replication) are the referee's; they were confirmed
+% with fresh seeds to within simulation error.
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   app:frontier, app:replication           (subsections)
+%   rem:frontier-dkw-use                    (remark)
+%   eq:frontier-be                          (equation)
+% Labels used from elsewhere:
+%   def:frontier-setting, lem:frontier-dkw, rem:frontier-wilks,
+%   lem:frontier-rank, rem:frontier-shortfall, rem:replication-unit
+%                                            (thm_frontier_statement.tex)
+%   def:selection-setting, lem:selection-pvalues, prop:selection-validity,
+%   thm:selection-usual                      (thm_selection_statement.tex)
+%   thm:exact-binomial                       (thm_exact_statement.tex)
+%   rem:tlimits-ordering                     (thm_template_limits_statement.tex)
+%   lem:exact-kl, lem:exact-chernoff, eq:exact-kllower
+%                                            (thm_exact_proof.tex)
+% Citation keys: massart1990tight, angelopoulos2024conformal,
+%   hoeffding1963probability  (in the agreed list or in references.bib);
+%   shevtsova2011absolute  (used by thm_selection_proof.tex);
+%   birnbaum1951one, wilks1941determination, scheffe1945nonparametric
+%   (wilks1941determination is in the agreed list; the other two are new).
+% ===========================================================================
+
+\subsection{The frontier along a path: proofs}
+\label{app:frontier}
+
+This part of the appendix proves Lemma~\ref{lem:frontier-dkw}, the claims of
+Remark~\ref{rem:frontier-wilks}, Lemma~\ref{lem:frontier-rank} and the claims
+of Remark~\ref{rem:frontier-shortfall}. The notation is that of
+Definition~\ref{def:frontier-setting}. In addition we write $V_i=K^{+}(Z_i)$,
+so that $V_{(r)}=K^{+}_{(r)}$, and, for $1\le k\le K+1$,
+\[
+N_k\;=\;n\hat H_n(k)\;=\;\#\{i\le n:\ V_i\le k\},
+\qquad\text{with}\quad N_0=0,\quad H(0)=0 .
+\]
+
+\paragraph{Preliminaries}
+\emph{(F1)} The variables $V_1,\dots,V_n$ are i.i.d.\ with distribution
+function $H$. For every $k\in\{0,1,\dots,K+1\}$ the count $N_k$ has the
+$\Bin(n,H(k))$ distribution; it is non-decreasing in $k$, and $N_{K+1}=n$.
+
+\emph{(F2)} For $1\le r\le n$ and $0\le k\le K+1$, $V_{(r)}\le k$ if and only
+if at least $r$ of the $V_i$ are at most $k$, that is, if and only if
+$N_k\ge r$. Hence $\min\{k\in\{1,\dots,K+1\}:N_k\ge r\}=V_{(r)}$.
+
+\emph{(F3)} For every integer $x$, the map $q\mapsto\bar B(x;n,q)$ is
+non-decreasing on $[0,1]$: if $U_1,\dots,U_n$ are i.i.d.\ uniform on $[0,1]$,
+then $\#\{i:U_i\le q\}$ has the $\Bin(n,q)$ distribution and is non-decreasing
+in $q$. For $1\le x\le n$ the map is continuous and strictly increasing, from
+$0$ at $q=0$ to $1$ at $q=1$, because its derivative
+$n\binom{n-1}{x-1}q^{x-1}(1-q)^{n-x}$ is positive on $(0,1)$. For fixed $q$,
+$x\mapsto\bar B(x;n,q)$ is non-increasing, and by
+Lemma~\ref{lem:selection-pvalues}(i), for $u\in[0,1)$ and
+$x\in\{0,1,\dots,n\}$,
+\[
+\bar B(x;n,\tau)\le u\quad\Longleftrightarrow\quad x\ge x_u(n,\tau).
+\]
+
+\emph{(F4)} For $0<p<q\le1$,
+$\Prb\big(\Bin(n,p)\ge nq\big)\le\exp\{-n\,\kl(q\,\|\,p)\}$
+\citep[Theorem~1]{hoeffding1963probability}; see
+Lemma~\ref{lem:exact-chernoff}. The map $p\mapsto\kl(q\,\|\,p)$ is decreasing
+on $(0,q]$ (Lemma~\ref{lem:exact-kl}), and $\kl(q\,\|\,p)\ge2(q-p)^2$ by
+\eqref{eq:exact-kllower}.
+
+\paragraph{Proof of Lemma~\ref{lem:frontier-dkw}}
+\emph{Part \textup{(i)}.} Let $1\le k\le K$. By the definition of $K^{+}$,
+$K^{+}(z)\le k$ means that no index $k'\in\{k,\dots,K\}$ has
+$\varphi(c_{k'};z)=0$, that is, $\min_{k\le k'\le K}\varphi(c_{k'};z)=1$. The
+minimum is at most its term $k'=k$. If $k\mapsto\varphi(c_k;z)$ is
+non-decreasing, the minimum equals that term, for every $k$. Conversely, if
+equality holds for every $k$ and $\varphi(c_k;z)=1$, then
+$\varphi(c_{k'};z)=1$ for every $k'\ge k$, so the map is non-decreasing.
+Taking expectations gives $H(k)\le\theta(c_k)$, and $H(K)=\theta(c_K)$ because
+for $k=K$ the minimum has one term. The function $H$ is non-decreasing with
+$H(K+1)=1$; it is the distribution function of $K^{+}(Z)$. Finally
+$\{K^{+}(Z)>k\}=\bigcup_{k'=k}^{K}\{\varphi(c_{k'};Z)=0\}$, and the union
+bound gives $1-H(k)\le\sum_{k'=k}^{K}\big(1-\theta(c_{k'})\big)$.
+
+\emph{Part \textup{(ii)}.} Let $U_1,\dots,U_n$ be i.i.d.\ uniform on $[0,1]$
+with empirical distribution function $G_n$. Theorem~1 of
+\citet{massart1990tight} states that, for every $n\ge1$ and every $\lambda>0$
+with $e^{-2\lambda^{2}}\le1/2$,
+\[
+\Prb\Big(\sqrt n\,\sup_{t\in[0,1]}\big(G_n(t)-t\big)>\lambda\Big)\;\le\;e^{-2\lambda^{2}} .
+\]
+(The statistic $\sup_t(t-G_n(t))$ has the same law, by the symmetry
+$u\mapsto1-u$, so it does not matter for which of the two one-sided statistics
+the theorem is stated.) The inequality is usually stated for a continuous
+distribution function, and $H$ is not continuous; the following reduction
+covers every distribution function $F$ on the real line. Let
+$F^{-1}(u)=\inf\{x:F(x)\ge u\}$ for $u\in(0,1)$. Since $F$ is
+right-continuous, $F^{-1}(u)\le x$ if and only if $u\le F(x)$. Hence the
+variables $X_i=F^{-1}(U_i)$ are i.i.d.\ with distribution function $F$, and
+their empirical distribution function $F_n$ satisfies $F_n(x)=G_n(F(x))$ for
+every $x$, so that
+\[
+\sup_{x}\big(F_n(x)-F(x)\big)\;=\;\sup_{x}\big(G_n(F(x))-F(x)\big)\;\le\;\sup_{t\in[0,1]}\big(G_n(t)-t\big).
+\]
+The left-hand side has the same law for every i.i.d.\ sample with distribution
+function $F$. Apply this with $F=H$, the distribution function of the $V_i$,
+and with $\lambda=\sqrt{\log(1/\alpha)/2}$, for which
+$e^{-2\lambda^{2}}=\alpha\le1/2$ and $\lambda/\sqrt n=\varepsilon_n$: with
+probability at least $1-\alpha$, $\hat H_n(k)-H(k)\le\varepsilon_n$ for every
+$k$. Together with $\theta(c_k)\ge H(k)$ from part~(i), this is the claim.
+\hfill$\square$
+
+\begin{remark}[When the band of Lemma~\ref{lem:frontier-dkw} is useful]
+\label{rem:frontier-dkw-use}
+Throughout this remark $\alpha=0.05$.
+\begin{enumerate}
+\item[\textup{(1)}] \emph{The band is for the monotonised frequency.} It
+bounds $\theta(c_k)$ from below by $\hat H_n(k)-\varepsilon_n$, where
+$\hat H_n(k)$ is the share of sampled instances on which $c_k$ and every
+larger circuit of the path succeed, and
+$\hat H_n(k)\le\thetahat_n(c_k)$. Subtracting $\varepsilon_n$ from
+$\thetahat_n(c_k)$ instead is not valid on a non-monotone path: for $K=200$
+circuits with mutually independent scores, $\theta(c_k)=0.5$ and $n=200$, the
+inequality $\theta(c_k)\ge\thetahat_n(c_k)-\varepsilon_n$ fails for at least
+one $k$ with probability
+$1-\big(1-\bar B(118;200,\tfrac12)\big)^{200}=0.73$.
+\item[\textup{(2)}] \emph{The radius does not grow with $K$, but $H$ shrinks.}
+If the circuits $c_{k+1},\dots,c_K$ fail on pairwise disjoint sets of
+instances, each of probability $0.01$, on which $c_k$ succeeds, then
+$H(k)=\theta(c_k)-0.01\,(K-k)$, the lower bound of
+Lemma~\ref{lem:frontier-dkw}(i). In a simulation with $K=40$ and $n=200$, in
+which every score of a monotone path with $K^{+}$ uniform on
+$\{1,\dots,41\}$ was flipped independently with probability $0.02$, the band
+was valid (no violation in $4{,}000$ samples) but lay on average $0.195$
+below $\theta(c_k)$, against $0.089$ for the Bonferroni Clopper--Pearson band
+of Theorem~\ref{thm:exact-binomial} on the raw scores; with a flipping
+probability of $0.10$ the two averages were $0.378$ and $0.096$. In the
+second case the invalid band of point~(1) was violated in $9.2\%$ of samples.
+\item[\textup{(3)}] \emph{The radius is the same at every $k$, so the band is
+weakest where circuits are good.} It never certifies more than
+$1-\varepsilon_n$, which is $0.878$ for $n=100$, $0.923$ for $n=250$, $0.961$
+for $n=1000$ and $0.973$ for $n=2000$. Certifying a value $\tau$ for some
+circuit needs $n\ge\log(1/\alpha)/\big(2(1-\tau)^{2}\big)$: $600$ instances
+for $\tau=0.95$ and $14{,}979$ for $\tau=0.99$. The Bonferroni
+Clopper--Pearson band over $K$ circuits certifies $(\alpha/K)^{1/n}$ for a
+circuit that is perfect on the sample, so it needs
+$n\ge\log(K/\alpha)/\log(1/\tau)$: $59$ and $299$ instances for $K=1$, $194$
+and $986$ for $K=1000$. The table gives the value certified for a circuit
+whose sample frequency is $\hat H$, by the band of the lemma and by the
+Clopper--Pearson bound at level $\alpha/K$; $K=43$ is the number of size
+budgets on the frontier of the IOI experiment.
+The last column is the smallest $K$ for which the band of the lemma is the
+tighter of the two.
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrcccccc}
+\hline
+ & & band of & \multicolumn{4}{c}{Clopper--Pearson at level $\alpha/K$} & smallest\\
+$n$ & $\hat H$ & the lemma & $K=10$ & $K=43$ & $K=10^{3}$ & $K=10^{6}$ & such $K$\\
+\hline
+$100$ & $1.00$ & $0.8776$ & $0.9484$ & $0.9347$ & $0.9057$ & $0.8453$ & $2.3\times10^{4}$\\
+$100$ & $0.90$ & $0.7776$ & $0.7980$ & $0.7774$ & $0.7380$ & $0.6661$ & $43$\\
+$100$ & $0.50$ & $0.3776$ & $0.3689$ & $0.3469$ & $0.3085$ & $0.2479$ & $6$\\
+$1000$ & $1.00$ & $0.9613$ & $0.9947$ & $0.9933$ & $0.9901$ & $0.9833$ & $6.9\times10^{15}$\\
+$1000$ & $0.99$ & $0.9513$ & $0.9787$ & $0.9763$ & $0.9715$ & $0.9620$ & $6.0\times10^{9}$\\
+$1000$ & $0.95$ & $0.9113$ & $0.9295$ & $0.9254$ & $0.9178$ & $0.9038$ & $2.1\times10^{4}$\\
+$1000$ & $0.90$ & $0.8613$ & $0.8731$ & $0.8680$ & $0.8584$ & $0.8413$ & $364$\\
+$1000$ & $0.50$ & $0.4613$ & $0.4589$ & $0.4515$ & $0.4382$ & $0.4159$ & $7$\\
+\hline
+\end{tabular}
+\end{center}
+The band of the lemma wins in the middle of the curve on long paths and loses
+by a wide margin near $1$. The comparison is made at equal sample frequency,
+as on a monotone path; on a non-monotone path the Clopper--Pearson bound is
+computed from $\thetahat_n(c_k)\ge\hat H_n(k)$ and gains further. For a band
+that is free of $K$ near $1$, apply the Clopper--Pearson bound at level
+$\alpha/J$ to $H$ at $J$ indices $k_1<\dots<k_J$ chosen in advance, and use
+$\theta(c_k)\ge H(k)\ge H(k_j)$ for $k\ge k_j$: the price is $\log J$ in place
+of $\log K$. For a single target $\tau$ fixed in advance, the rank
+$x_\alpha(n,\tau)$ of Remark~\ref{rem:frontier-wilks} is never larger than the
+rank $\lceil n(\tau+\varepsilon_n)\rceil$ at which the band certifies $\tau$.
+\item[\textup{(4)}] \emph{The radius is nearly exact, and the band is
+conservative on short paths.} The radius $\varepsilon_n$ exceeds the exact
+$(1-\alpha)$ quantile of $\sup_t(G_n(t)-t)$ \citep{birnbaum1951one} by
+$1.4\%$ for $n=100$ ($0.1224$ against $0.1207$) and by $0.4\%$ for $n=1000$
+($0.0387$ against $0.0385$). The exact quantile may be used instead, and it
+is valid for every $\alpha\in(0,1)$. On a monotone path with few circuits the
+band is conservative, because $K^{+}$ has atoms: in simulations with $K^{+}$
+uniform on $\{1,\dots,K+1\}$ and $n=200$ it was violated in $4.3\%$ of
+samples for $K=200$, in $2.0\%$ for $K=10$ and in $0.9\%$ for $K=3$, and in
+none of $20{,}000$ samples on a path of $50$ circuits with $H$ between $0.90$
+and $0.995$.
+\item[\textup{(5)}] \emph{A continuous knob.} Let the circuits $c_\lambda$ be
+indexed by a real parameter $\lambda$, for instance a threshold on an
+attribution score, and let
+$\Lambda(z)=\inf\{\lambda:\ \varphi(c_{\lambda'};z)=1\text{ for all }\lambda'\ge\lambda\}$,
+with values in $[-\infty,+\infty]$ and assumed measurable. Then
+$\ind\{\Lambda(z)<\lambda\}\le\varphi(c_\lambda;z)$, and for every
+$\alpha\in(0,1/2]$, with probability at least $1-\alpha$,
+simultaneously for all $\lambda$,
+\[
+\theta(c_\lambda)\;\ge\;\Prb\big(\Lambda(Z)<\lambda\big)\;\ge\;\frac1n\,\#\{i\le n:\ \Lambda(Z_i)<\lambda\}-\varepsilon_n .
+\]
+\end{enumerate}
+\end{remark}
+
+\paragraph{Proof of the claims in Remark~\ref{rem:frontier-dkw-use}}
+\emph{Point \textup{(1)}.} Here $\varepsilon_n=\sqrt{\log20/400}=0.0865$, and
+the inequality fails for circuit $k$ if and only if
+$n\thetahat_n(c_k)>200\,(0.5+\varepsilon_n)=117.3$, that is, if and only if
+the count of $c_k$ is at least $118$. The counts are independent
+$\Bin(200,\tfrac12)$ variables and $\bar B(118;200,\tfrac12)=0.00657$.
+
+\emph{Point \textup{(2)}.} Under the stated assumption the event that $c_k$
+succeeds and some later circuit fails has probability $0.01\,(K-k)$, and
+$H(k)$ is the probability that $c_k$ and all later circuits succeed. The
+averages quoted are taken over the $40$ circuits and over the samples, with
+the band truncated at $0$; the Clopper--Pearson band was violated in $2.0\%$
+and in $3.2\%$ of samples in the two cases.
+
+\emph{Point \textup{(3)}.} The largest value of the band is
+$1-\varepsilon_n$, attained at $\hat H_n(k)=1$, and $1-\varepsilon_n\ge\tau$
+if and only if $n\ge\log(1/\alpha)/(2(1-\tau)^2)$. By
+Theorem~\ref{thm:exact-binomial}(v) the Clopper--Pearson bound at level
+$\alpha/K$ equals $(\alpha/K)^{1/n}$ for a circuit that is perfect on the
+sample, and $(\alpha/K)^{1/n}\ge\tau$ if and only if
+$n\ge\log(K/\alpha)/\log(1/\tau)$. For the last column of the table, let
+$x=n\hat H\ge1$ be the count and $d=\hat H-\varepsilon_n>0$ the value of the
+band. The Clopper--Pearson bound $L$ at level $\alpha/K$ solves
+$\bar B(x;n,L)=\alpha/K$, so by (F3) $L\le d$ if and only if
+$\alpha/K\le\bar B(x;n,d)$, that is, if and only if
+$K\ge\alpha/\bar B(x;n,d)$; the eight values of $\alpha/\bar B(x;n,d)$ are
+$2.34\times10^{4}$, $42.2$, $5.96$, $6.94\times10^{15}$, $5.98\times10^{9}$,
+$2.10\times10^{4}$, $363.3$ and $6.45$. For the band on a grid, the union bound over the
+$J$ indices gives $H(k_j)\ge\LCP(N_{k_j},n;\alpha/J)$ for all $j$ with
+probability at least $1-\alpha$, and $H$ is non-decreasing. For the single
+target, Hoeffding's inequality
+\citep[Theorem~2]{hoeffding1963probability} gives
+$\bar B(x;n,\tau)\le\exp\{-2n(x/n-\tau)^2\}\le\alpha$ for every integer
+$x\ge n(\tau+\varepsilon_n)$; hence
+$x_\alpha(n,\tau)\le\lceil n(\tau+\varepsilon_n)\rceil$ when the right-hand
+side is at most $n+1$, and $x_\alpha(n,\tau)\le n+1$ in any case.
+
+\emph{Point \textup{(4)}.} The reduction to the uniform case in the proof of
+Lemma~\ref{lem:frontier-dkw} applies to any bound on the upper tail of
+$\sup_t(G_n(t)-t)$, in particular to its exact distribution; the exact
+quantiles are $0.12067$ and $0.03853$, and $\varepsilon_n$ is $0.12239$ and
+$0.03870$.
+
+\emph{Point \textup{(5)}.} If $\Lambda(z)<\lambda$, there is
+$\lambda_0<\lambda$ such that $\varphi(c_{\lambda'};z)=1$ for all
+$\lambda'\ge\lambda_0$, in particular for $\lambda'=\lambda$; this is the
+first claim, and taking expectations gives
+$\theta(c_\lambda)\ge\Prb(\Lambda(Z)<\lambda)$. Let $g$ be an increasing
+bijection from $[-\infty,+\infty]$ onto $[0,1]$, and let $F$ and $F_n$ be the
+distribution function and the empirical distribution function of the
+real-valued variables $g(\Lambda(Z_i))$. By the proof of
+Lemma~\ref{lem:frontier-dkw}(ii), with probability at least $1-\alpha$,
+$F_n(x)-F(x)\le\varepsilon_n$ for every $x$, and then also
+$F_n(x-)-F(x-)\le\varepsilon_n$ for the left limits. For $x=g(\lambda)$ these
+left limits are $n^{-1}\#\{i:\Lambda(Z_i)<\lambda\}$ and
+$\Prb(\Lambda(Z)<\lambda)$. \hfill$\square$
+
+\paragraph{Proof of the claims in Remark~\ref{rem:frontier-wilks}}
+\emph{Part \textup{(a)}.} The monotonised score of $c_k$ is binary, its mean
+is $H(k)$ and its sample count is $N_k$. In the order $c_K,c_{K-1},\dots,c_1$
+the fixed-sequence rule of Definition~\ref{def:selection-setting} tests the
+hypotheses $H(K)\le\tau$, $H(K-1)\le\tau,\dots$ in turn, for as long as the
+p-values $\bar B(N_k;n,\tau)$ do not exceed $\alpha$, and reports the circuit
+of the last hypothesis rejected. By (F3),
+$\bar B(N_k;n,\tau)\le\alpha$ if and only if $N_k\ge x^{*}$. As $N_k$ is
+non-decreasing in $k$ by (F1), the set $\{k\le K:N_k\ge x^{*}\}$ is empty or
+of the form $\{\hat k,\dots,K\}$. In the first case nothing is reported. In
+the second the rule rejects exactly the hypotheses with indices
+$K,K-1,\dots,\hat k$ and reports $c_{\hat k}$, with
+$\hat k=\min\{k:N_k\ge x^{*}\}$. If $x^{*}\le n$, (F2) gives
+$\min\{k\in\{1,\dots,K+1\}:N_k\ge x^{*}\}=V_{(x^{*})}$, so the set is
+non-empty if and only if $V_{(x^{*})}\le K$, and then $\hat k=V_{(x^{*})}$. If
+$x^{*}=n+1$ the set is empty, because $N_k\le n$. Finally $x^{*}\le n$ if and
+only if $\bar B(n;n,\tau)=\tau^{n}\le\alpha$, by (F3).
+
+\emph{Part \textup{(b)}.} Let $x^{*}\le n$. Since $H$ is non-decreasing and
+$H(K+1)=1>\tau$, $H(k)\le\tau$ if and only if $k\le k_\tau$, for
+$k\in\{0,\dots,K+1\}$. By (F2), $H(V_{(x^{*})})\le\tau$ if and only if
+$V_{(x^{*})}\le k_\tau$, that is, if and only if $N_{k_\tau}\ge x^{*}$, and
+$N_{k_\tau}$ has the $\Bin(n,H(k_\tau))$ distribution by (F1). Hence the
+probability is $\bar B(x^{*};n,H(k_\tau))$, which is at most
+$\bar B(x^{*};n,\tau)$ by (F3), because $H(k_\tau)\le\tau$, and
+$\bar B(x^{*};n,\tau)\le\alpha$ by the definition of $x^{*}$. This is
+Proposition~\ref{prop:selection-validity} for the monotonised scores. A
+circuit is reported with $H(\hat k)\le\tau$ only on this event, and
+$\theta(c_{\hat k})\ge H(\hat k)$ by Lemma~\ref{lem:frontier-dkw}(i).
+
+For the identification, let $X_1,\dots,X_n$ be an i.i.d.\ sample with
+distribution function $F$. A one-sided tolerance limit with content $\tau$
+and confidence $1-\alpha$ is a statistic $T$ such that, with probability at
+least $1-\alpha$, at least a fraction $\tau$ of the population lies at or
+below $T$: $\Prb(F(T)<\tau)\le\alpha$. If $F$ is continuous, $F(X_{(x)})$ has
+the Beta$(x,n-x+1)$ distribution, so that
+$\Prb(F(X_{(x)})<\tau)=\bar B(x;n,\tau)$; the order statistics that qualify
+are those with $x\ge x_\alpha(n,\tau)$, and the largest observation qualifies
+if and only if $\tau^{n}\le\alpha$, that is, $n\ge\log\alpha/\log\tau$. This is
+the computation of \citet{wilks1941determination}. For a distribution
+function with atoms the same order statistic remains valid
+\citep{scheffe1945nonparametric}, which is what the display of part~(b) shows
+directly for $F=H$, with $\le$ in place of $<$. At $\alpha=0.05$, $\log\alpha/\log\tau$ is $58.4$ for
+$\tau=0.95$ and $298.1$ for $\tau=0.99$.
+
+\emph{Part \textup{(c)}.} By Lemma~\ref{lem:frontier-dkw}(i) the raw count
+$n\thetahat_n(c_k)$ is at least $N_k$, so the raw p-value
+$\bar B(n\thetahat_n(c_k);n,\tau)$ is at most the monotonised one. If the
+monotonised rule reports $c_{\hat k}$, the monotonised p-values of
+$c_K,\dots,c_{\hat k}$ are at most $\alpha$, hence so are the raw ones, and
+the raw rule rejects at least the hypotheses of $c_K,\dots,c_{\hat k}$: it
+reports $c_{k'}$ with $k'\le\hat k$. If the scores are monotone along the path
+on every sampled instance, the two families of counts coincide, and so do the
+rules. The two rules certify different things: the raw rule certifies that
+$\theta(c_k)>\tau$ for every circuit whose hypothesis it rejects, and the
+monotonised rule certifies that $H(\hat k)>\tau$ for the circuit it reports.
+\hfill$\square$
+
+\paragraph{Proof of Lemma~\ref{lem:frontier-rank}}
+\emph{The three ranks.} (1) Since $N_k$ is an integer,
+$\hat H_n(k)\ge\tau$ if and only if $N_k\ge\lceil n\tau\rceil=r_0$, and
+$r_0\le n$ because $\tau<1$; by (F2) the smallest such $k$ is
+$V_{(r_0)}=\hat k_{r_0}$. (2) The inequality
+$\frac{n}{n+1}(1-\hat H_n(k))+\frac1{n+1}\le1-\tau$ reads
+$n-N_k+1\le(n+1)(1-\tau)$, that is, $N_k\ge(n+1)\tau$, which is
+$\hat H_n(k)\ge\tau+\tau/n$ and also $N_k\ge r_c$. If $r_c\le n$ the smallest
+such $k$ is $V_{(r_c)}$. If $r_c=n+1$ no $k$ qualifies, and conformal risk
+control returns the largest value of its parameter, here the fallback
+$K+1=\hat k_{r_c}$. (3) This is Remark~\ref{rem:frontier-wilks}(a), with
+``nothing is reported'' read as the fallback.
+
+\emph{The first equality and the first inequality.} The index $\hat k_r$
+depends on $Z_1,\dots,Z_n$ only, and $Z_{n+1}$ is independent of these
+instances. Hence
+\[
+\Ex\big[\theta(c_{\hat k_r})\big]=\Prb\big(\varphi(c_{\hat k_r};Z_{n+1})=1\big),
+\qquad
+\Ex\big[H(\hat k_r)\big]=\Prb\big(K^{+}(Z_{n+1})\le\hat k_r\big).
+\]
+By Lemma~\ref{lem:frontier-dkw}(i) and the convention for $c_{K+1}$,
+$\varphi(c_k;z)\ge\ind\{K^{+}(z)\le k\}$ for $1\le k\le K+1$, with equality
+for every $k$ when $k\mapsto\varphi(c_k;z)$ is non-decreasing.
+
+\emph{The second inequality.} If $r\ge n+1$, then $\hat k_r=K+1$ and
+$\Prb(K^{+}(Z_{n+1})\le K+1)=1$. Let $r\le n$ and $V_{n+1}=K^{+}(Z_{n+1})$;
+the variables $V_1,\dots,V_{n+1}$ are i.i.d., hence exchangeable. The event
+$\{V_{n+1}>V_{(r)}\}$ occurs if and only if at least $r$ of $V_1,\dots,V_n$
+are strictly smaller than $V_{n+1}$. For $i\in\{1,\dots,n+1\}$ let $E_i$ be
+the event that at least $r$ of the variables $V_l$, $l\ne i$, are strictly
+smaller than $V_i$. By exchangeability the events $E_i$ have the same
+probability, so that
+\[
+\Prb\big(V_{n+1}>V_{(r)}\big)\;=\;\Prb(E_{n+1})\;=\;\frac{1}{n+1}\,\Ex\Big[\#\{i\le n+1:\ E_i\text{ occurs}\}\Big].
+\]
+Arrange the $n+1$ values in increasing order, breaking ties arbitrarily. The
+value in position $p$ has at most $p-1$ values strictly below it, so $E_i$
+can occur only for the values in positions $r+1,\dots,n+1$: at most $n+1-r$
+of the events occur. Hence $\Prb(V_{n+1}>V_{(r)})\le(n+1-r)/(n+1)$, which is
+the claim. If no two of the $n+1$ values are equal, exactly $n+1-r$ of the
+events occur, so that
+\[
+\Prb\big(V_{n+1}\le V_{(r)}\big)\;\le\;\frac{r}{n+1}+\binom{n+1}{2}\max_{1\le k\le K+1}\Prb\big(K^{+}(Z)=k\big):
+\]
+the bound is approached on a fine path.
+
+\emph{The consequences.} Since $(n+1)\tau\le r_c<(n+1)\tau+1$ and
+$r_c\le n+1$, we have $\tau\le\min\{r_c,n+1\}/(n+1)<\tau+1/(n+1)$. Since
+$r_0\ge n\tau$, $r_0/(n+1)\ge\tau-\tau/(n+1)$; for $n=100$ and $\tau=0.9$,
+$r_0=90$ and $90/101=0.891$. A threshold of $\tau+(1-\tau)/n$ on
+$\hat H_n$ is the rank $\lceil n\tau+1-\tau\rceil$, which is $14$ for $n=15$
+and $\tau=0.9$, with $14/16=0.875<\tau$, and $238$ for $n=250$ and
+$\tau=0.95$, with $238/251=0.9482<\tau$. \hfill$\square$
+
+\paragraph{Proof of the claims in Remark~\ref{rem:frontier-shortfall}}
+\emph{Part \textup{(a)}: the identity.} Let $1\le r\le n$ and
+$k_{-}=\max\{k\in\{0,\dots,K\}:H(k)<\tau\}$, so that $p_{-}=H(k_{-})$ and, $H$
+being non-decreasing, $H(k)<\tau$ if and only if $k\le k_{-}$. By (F2),
+$H(\hat k_r)<\tau$ if and only if $V_{(r)}\le k_{-}$, that is, if and only if
+$N_{k_{-}}\ge r$, and $N_{k_{-}}$ has the $\Bin(n,p_{-})$ distribution by
+(F1). So $\Prb(H(\hat k_r)<\tau)=\bar B(r;n,p_{-})$, and this is smaller than
+$\bar B(r;n,\tau)$ by (F3), because $p_{-}<\tau$. Since
+$\theta(c_k)\ge H(k)$, the event $\{\theta(c_{\hat k_r})<\tau\}$ is contained
+in $\{H(\hat k_r)<\tau\}$, and on a monotone path, where $\theta(c_k)=H(k)$,
+the two events coincide. The same argument with
+$k_\tau=\max\{k:H(k)\le\tau\}$ gives
+$\Prb(H(\hat k_r)\le\tau)=\bar B(r;n,H(k_\tau))$, which equals
+$\bar B(r;n,\tau)$ when a circuit on a monotone path has faithfulness exactly
+$\tau$. For the supremum, let $K=1$ and let $c_1$ have faithfulness
+$\tau-\eta$ with $0<\eta<\tau$; a path of one circuit is monotone,
+$p_{-}=\tau-\eta$, and $\bar B(r;n,\tau-\eta)\to\bar B(r;n,\tau)$ as
+$\eta\downarrow0$, by (F3).
+
+\emph{Part \textup{(a)}: the conformal rule.} Let $X\sim\Bin(n,\theta)$ with
+$0<\theta<1$, let $\sigma_n=\sqrt{n\theta(1-\theta)}$, and let $F_n$ be the
+distribution function of $(X-n\theta)/\sigma_n$. The Berry--Esseen inequality
+with the constant of \citet{shevtsova2011absolute}, as in the proof of
+Theorem~\ref{thm:selection-usual}(c), gives
+$\sup_x|F_n(x)-\Phi(x)|\le0.4748\,(\theta^2+(1-\theta)^2)/\sigma_n$. For an
+integer $r$, $\bar B(r;n,\theta)=\Prb(X>r-1)=1-F_n(x)$ with
+$x=(r-1-n\theta)/\sigma_n$, so that
+\begin{equation}
+\label{eq:frontier-be}
+\Big|\,\bar B(r;n,\theta)-\Phi\Big(\frac{n\theta-r+1}{\sigma_n}\Big)\Big|
+\;\le\;\frac{0.4748\,\big(\theta^2+(1-\theta)^2\big)}{\sigma_n}.
+\end{equation}
+Take $\theta=\tau$ and $r=r_c$. Since $(n+1)\tau\le r_c<(n+1)\tau+1$, we have
+$\tau-1\le r_c-1-n\tau<\tau$, so that
+$|n\tau-r_c+1|\le\max\{\tau,1-\tau\}\le1$. As
+$|\Phi(y)-\tfrac12|\le|y|/\sqrt{2\pi}\le0.3990\,|y|$ and
+$\tau^2+(1-\tau)^2\le1$, \eqref{eq:frontier-be} gives
+\[
+\Big|\,\bar B(r_c;n,\tau)-\frac12\,\Big|\;\le\;\frac{0.3990+0.4748}{\sqrt{n\tau(1-\tau)}}\;<\;\frac{1}{\sqrt{n\tau(1-\tau)}} .
+\]
+The same computation applies to the usual rule, for which
+$-1\le r_0-1-n\tau<0$. The numerical values are $\bar B(91;100,0.9)=0.4513$,
+$\bar B(901;1000,0.9)=0.4846$, $\bar B(951;1000,0.95)=0.4797$ and
+$\bar B(900001;10^{6},0.9)=0.4995$ for the conformal rule;
+$\bar B(90;100,0.9)=0.5832$, $\bar B(900;1000,0.9)=0.5266$ and
+$\bar B(950;1000,0.95)=0.5375$ for the usual rule; and, with
+$x_{0.05}(n,\tau)=96$, $916$ and $962$, the values $0.0237$, $0.0485$ and
+$0.0433$ for the fixed-sequence rule.
+
+\emph{Part \textup{(a)}: the last two claims.} Let a circuit $c_{k'}$ on a
+monotone path have faithfulness $\theta_n=\tau-a/\sqrt n$, with $n$ so large
+that $\theta_n>0$. The conformal rule selects $c_{k'}$ or a smaller circuit
+if and only if $V_{(r_c)}\le k'$, that is, $N_{k'}\ge r_c$, an event of
+probability $\bar B(r_c;n,\theta_n)$. In \eqref{eq:frontier-be} with
+$\theta=\theta_n$ and $r=r_c$ the right-hand side tends to $0$, and
+\[
+\frac{n\theta_n-r_c+1}{\sqrt{n\theta_n(1-\theta_n)}}
+\;=\;\frac{-a\sqrt n+(n\tau-r_c+1)}{\sqrt{n\theta_n(1-\theta_n)}}
+\;\longrightarrow\;-\frac{a}{\sqrt{\tau(1-\tau)}} ,
+\]
+because $|n\tau-r_c+1|\le1$ and $\theta_n\to\tau$; the claim follows from the
+continuity of $\Phi$. For the last claim let $r\ge n\tau$. If $p_{-}=0$ the
+probability $\bar B(r;n,0)$ of a shortfall is $0$. Otherwise, by (F4),
+$\bar B(r;n,p_{-})\le\Prb(\Bin(n,p_{-})\ge n\tau)\le\exp\{-n\,\kl(\tau\,\|\,p_{-})\}$.
+
+\emph{Part \textup{(b)}.} Let $r\ge n\tau$ and $t\in(0,\tau)$. If $r>n$ the
+fallback is selected and the event is empty. If $r\le n$, part~(a) with
+$\tau-t$ in place of $\tau$ gives
+$\Prb(\theta(c_{\hat k_r})<\tau-t)\le\bar B(r;n,p)$, where $p<\tau-t$ is the
+largest value of $H$ below $\tau-t$, or $0$. If $p=0$ this is $0$. Otherwise,
+by (F4),
+\begin{align*}
+\bar B(r;n,p)\;\le\;\Prb\big(\Bin(n,p)\ge n\tau\big)
+&\;\le\;\exp\{-n\,\kl(\tau\,\|\,p)\}\\
+&\;\le\;\exp\{-n\,\kl(\tau\,\|\,\tau-t)\}\;\le\;\exp(-2nt^2).
+\end{align*}
+With $t=\sqrt{\log(1/\alpha)/(2n)}$ the last bound is $\alpha$; if this $t$ is
+at least $\tau$ the event $\{\theta(c_{\hat k_r})<\tau-t\}$ is empty. On a
+fine monotone path, in the limit in which ties have probability zero,
+$\theta(c_{\hat k_r})=H(V_{(r)})$ has the Beta$(r,n-r+1)$ distribution, as in
+the proof of Remark~\ref{rem:frontier-wilks}. For $n=100$, $\tau=0.9$ and
+$r=r_c=91$ this is the Beta$(91,10)$ distribution, for which the
+probabilities of the intervals $[0,0.88)$ and $[0,0.85)$ are
+$\bar B(91;100,0.88)=0.2257$ and $\bar B(91;100,0.85)=0.0551$, and
+$\Ex(\tau-\theta)^{+}=\int_0^{\tau}\Prb(\theta<y)\,dy=0.0113$.
+
+\emph{Part \textup{(c)}.} Let $\eta=0.02$. The usual rule on the raw scores
+selects the smallest $k$ with $\thetahat_n(c_k)\ge\tau$. In the example the
+counts of the $K$ circuits are independent $\Bin(n,\tau-\eta)$ variables, and
+one of these circuits is selected, in place of the fallback, if and only if at
+least one count is at least $n\tau$, an event of probability
+$1-\big(1-\bar B(\lceil n\tau\rceil;n,\tau-\eta)\big)^{K}$, which tends to $1$
+as $K\to\infty$. The expected faithfulness of the selected circuit is $1$
+minus $(1-\tau+\eta)$ times this probability, and tends to $\tau-\eta<\tau$.
+For $n=400$ and $\tau=0.9$, $\bar B(360;400,0.88)=0.1227$, which gives
+$0.730$ for $K=10$ and $1.000$ for $K=100$, with expected faithfulness
+$0.912$ and $0.880$. With the conformal threshold the count has to reach
+$r_c=361$, and $\bar B(361;400,0.88)=0.0928$ gives $0.622$ for $K=10$ and
+$0.9999$ for $K=100$. On the monotonised scores $N_k$ is non-decreasing in
+$k$, so the conformal rule selects one of the $K$ circuits if and only if
+$N_K\ge r_c$, and $N_K$ is the count of $c_K$. The probability of a shortfall
+is therefore $\bar B(361;400,0.88)=0.0928$ for every $K$, and the expected
+faithfulness is $1-0.12\times0.0928=0.989$. \hfill$\square$
+
+\subsection{The unit of replication: proofs}
+\label{app:replication}
+
+\paragraph{Proof of the claims in Remark~\ref{rem:replication-unit}}
+\emph{Part \textup{(a)}.} Let $\pi_{+}=\Prb(D_\ell>0)$ and
+$\pi_{-}=\Prb(D_\ell<0)$. If the two algorithms are exchangeable, the law of
+$D_\ell$ is symmetric about $0$ and $\pi_{+}=\pi_{-}$. If
+$\pi_{+}+\pi_{-}=0$, every replicate is tied and the p-value is
+$\bar B(0;0,\tfrac12)=1$. Otherwise, conditionally on the number $s'$ of
+untied replicates, $W$ has the $\Bin(s',\pi)$ distribution with
+$\pi=\pi_{+}/(\pi_{+}+\pi_{-})$, and $\pi\le1/2$ under the null hypothesis.
+By Lemma~\ref{lem:selection-pvalues}(i),
+$\Prb\big(\bar B(W;s',\tfrac12)\le u\mid s'\big)\le u$ for every $u\in[0,1]$,
+and the same holds unconditionally. The p-value is smallest when $W=s'$,
+where it equals $2^{-s'}$. For a sign-flip permutation test with statistic
+$T(D_1,\dots,D_s)$, the p-value is the proportion of the $2^{s}$ vectors of
+signs $(e_1,\dots,e_s)$ for which
+$T(e_1|D_1|,\dots,e_s|D_s|)\ge T(D_1,\dots,D_s)$. The $2^{s-s'}$ vectors that
+agree with the observed signs on the untied replicates reproduce the observed
+value, so the p-value is at least $2^{s-s'}/2^{s}=2^{-s'}$; the Wilcoxon
+signed-rank test is the case in which $T$ is the sum of the ranks of the
+$|D_\ell|$ over the replicates with $D_\ell>0$. Consequently a one-sided
+p-value of at most $0.05$ requires $2^{-s'}\le0.05$, that is, $s'\ge5$; a
+two-sided p-value, which is at least $2\cdot2^{-s'}$, or a one-sided level of
+$0.025$, requires $s'\ge6$; and a level $\alpha/C$ requires
+$s'\ge\log_2(C/\alpha)$.
+
+\emph{Part \textup{(b)}.} A test is a function
+$\psi(D_1,\dots,D_s)\in[0,1]$, the probability of rejecting. Let $P_1$ be a
+law of $D_\ell$ with $P_1(D_\ell>0)=q\ge1/2$, and let $P_0$ be the mixture
+that draws $D_\ell$ from $P_1$ with probability $w=1/(2q)$ and sets
+$D_\ell=-1$ otherwise. Then $P_0(D_\ell>0)=wq=1/2$, so $P_0$ satisfies the
+null hypothesis. Under $P_0$, with probability $w^{s}$ all $s$ replicates are
+drawn from $P_1$, and since $\psi\ge0$,
+\[
+\alpha\;\ge\;\Ex_{P_0}\psi\;\ge\;w^{s}\,\Ex_{P_1}\psi\;=\;(2q)^{-s}\,\Ex_{P_1}\psi .
+\]
+So the power $\Ex_{P_1}\psi$ is at most $\alpha(2q)^{s}\le\alpha2^{s}$. The
+randomised sign test that rejects with probability
+$\min\{1,\alpha2^{s}\}$ when all $s$ differences are positive, and never
+otherwise, has level $\alpha$, because it rejects with probability at most
+$\alpha2^{s}\Prb(D_\ell>0)^{s}\le\alpha$ under the null hypothesis; when
+$\alpha2^{s}\le1$ its power is $\alpha(2q)^{s}$, so the ceiling is attained.
+For $\alpha=0.05$ and $s=3$ the ceiling is $0.40$. The bound $\alpha2^{s}$
+also holds for a test that is only required to have level $\alpha$ under laws
+that are symmetric about $0$, as under exchangeable algorithms: take for
+$P_0$ the equal mixture of $P_1$ and of its reflection, the law of $-D_\ell$
+under $P_1$, which is symmetric and gives
+$\alpha\ge2^{-s}\,\Ex_{P_1}\psi$. For the null hypothesis
+$\Ex D_\ell\le0$ with $D_\ell\in[-1,1]$, let $P_1$ have $\Ex D_\ell=g>0$ and
+let $P_0$ draw from $P_1$ with probability $1/(1+g)$ and set $D_\ell=-1$
+otherwise, as in Remark~\ref{rem:tlimits-ordering} with replicates in place
+of templates. Then $\Ex_{P_0}D_\ell=(g-g)/(1+g)=0$, and the same argument gives
+$\Ex_{P_1}\psi\le\alpha(1+g)^{s}$. For $\alpha=0.05$ and $g=0.1$ this is
+$0.0666$ for $s=3$ and $0.0805$ for $s=5$, and it reaches $0.8$ only when
+$1.1^{s}\ge16$, that is, for $s\ge30$.
+
+\emph{Part \textup{(c)}.} The one-sided $t$ test rejects when
+$\sqrt s\,\bar D/S>t_{0.95,s-1}$, where $\bar D$ and $S$ are the mean and the
+standard deviation of the sample; when all differences are equal and positive,
+$S=0$ and the statistic is $+\infty$. Let $D_\ell=\pm a$ with probability
+$1/2$ each, $a>0$, and $s=3$. With three positive differences the test
+rejects; with two it does not, because $\bar D=a/3$, $S=2a/\sqrt3$ and the
+statistic is $1/2<t_{0.95,2}=2.92$; otherwise $\bar D<0$. The size is
+$\Prb(\text{all positive})=2^{-3}$. Let now $D_\ell=a$ with probability $0.9$
+and $D_\ell=-9a$ with probability $0.1$, so that $\Ex D_\ell=0$, and
+$2\le s\le9$. A sample that contains the negative value has
+$\bar D\le(s-10)a/s<0$ and is not rejected, and the sample of $s$ positive
+values is. The size is $0.9^{s}$: $0.729$ for $s=3$ and $0.590$ for $s=5$.
+These values do not depend on the convention for $S=0$: when a normal
+perturbation with standard deviation $0.05a$ is added to every difference, so
+that $S>0$ almost surely, the sizes in $400{,}000$ simulated samples were
+$0.1254$, $0.7293$ and $0.5898$.
+
+\emph{Part \textup{(d)}.} In the simulation, the faithfulness of the circuit
+that an algorithm returns in a replicate is drawn from the Beta$(89.1,9.9)$
+distribution, which has mean $0.90$ and standard deviation $0.03$,
+independently for the two algorithms and across replicates, so that neither
+algorithm is better. Each returned circuit is scored on $n_{\mathrm e}$
+evaluation prompts, with scores that are either conditionally independent
+given the two faithfulness values or as concordant as these values allow.
+The prompt-level test is the exact paired test on the $s\,n_{\mathrm e}$
+pooled prompts; the replicate-level test is the sign test of part~(a) on the
+signs of the measured differences. In $20{,}000$ simulated studies per
+configuration, with $s\in\{1,3,5,10\}$, the prompt-level test rejected at the
+one-sided level $0.05$ with frequency $0.17$--$0.19$ for $n_{\mathrm e}=250$,
+$0.30$--$0.32$ for $n_{\mathrm e}=1000$ and $0.40$ for $n_{\mathrm e}=4000$
+with independent scores, and $0.32$--$0.34$, $0.41$--$0.46$ and
+$0.46$--$0.49$ with concordant scores, for every $s$ alike (standard errors
+about $0.003$). The sign test rejected in no study for $s=1$ and $s=3$, as
+part~(a) requires for every $s\le4$, with frequency $0.021$--$0.031$ for
+$s=5$ and $0.010$--$0.017$ for $s=10$. The prompt-level test is not at fault:
+it detects, correctly, that the two circuits of a replicate differ. It answers
+question~(1).
+
+\emph{Part \textup{(e)}.} If every replicate is evaluated on the same
+evaluation sample, the differences $D_\ell$ are, conditionally on that
+sample, functions of independent discovery sets and seeds, hence i.i.d., and
+part~(a) applies to the conditional law of $D_\ell$: the hypothesis tested
+concerns the faithfulness measured on that sample. Sub-samples of one pool
+that overlap share instances, so the differences computed from them are
+dependent and part~(a) does not apply. If the discovery set is the same in
+every replicate and only the seed varies, the $D_\ell$ are i.i.d.\
+conditionally on the discovery set, and the conclusion is conditional on it.
+\hfill$\square$

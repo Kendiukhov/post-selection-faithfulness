@@ -1,0 +1,87 @@
+% Cover letter for the submission to Machine Learning.
+% Built by scripts/build_mlj_submission.py.
+\documentclass[10pt]{letter}
+\usepackage[a4paper,margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{xr-hyper}
+\externaldocument[ms-]{build/manuscript}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\input{../paper/generated/numbers_v2}
+\signature{Ihor Kendiukhov}
+\address{Ihor Kendiukhov\\
+Institute of Medical Genetics and Applied Genomics\\
+University of T\"ubingen, T\"ubingen, Germany\\
+\href{mailto:ihor.kendiukhov@student.uni-tuebingen.de}{ihor.kendiukhov@student.uni-tuebingen.de}}
+
+\begin{document}
+\begin{letter}{The Editors\\ \emph{Machine Learning}\\ Springer Nature}
+
+\opening{Dear Editors,}
+
+I submit the manuscript \emph{``Which Circuits Can the Data Tell Apart?
+Confidence Sets, Component Verdicts and the Limits of Certification in
+Circuit Discovery''} for consideration as a regular paper in \emph{Machine
+Learning}.
+
+Circuit discovery explains a trained neural network by a small circuit,
+reports how faithfully it reproduces the model, and reads it component by
+component. These reports are inferences from a finite set of prompts made after
+a search. The paper proves three limits, new in this setting: at near ties, no
+valid procedure that selects and certifies a circuit beats an exact
+simultaneous bound (extending Langford's tightness argument for the Occam bound
+to any selection rule); a procedure that treats rivals as black boxes cannot
+certify that a component is necessary without evaluating a constant fraction
+of them (Nisan's 1991 query argument, transcribed to rivals); and, for a
+circuit that succeeds on every prompt of $G$ templates, no deterministic
+certificate that is valid whatever the template effects exceeds
+$\alpha^{1/G}$ (the rule of three, with templates as the unit). It gives finite-sample procedures for
+each kind of claim (bounds that hold after a search, confidence sets for the
+best circuit of a declared class, error-controlled verdicts that a component is
+necessary or replaceable, template-level certificates, a size rule);
+comparisons between circuits are governed by their discordance on shared
+prompts, at the rates of covariance-adaptive best-arm identification. Under an
+analysis protocol written before the confirmatory runs (kept by the author with
+time-stamped amendments, not deposited with a third party), it then measures
+what the data support for circuits returned by real discovery pipelines on
+GPT-2 small, with a post hoc replication on GPT-2 medium and a ground-truth
+study on small transformers. Several results are negative or null, and they are
+reported as such.
+
+The paper is a machine learning paper in two senses. Circuit discovery is a
+learning procedure, and the paper's first measurement is its generalisation
+gap: a mask that fits \TOneUnitsTotal{} gates to 96 prompts reproduces the model's
+output distribution on \TOneSmallKlSamePct\% of them and on
+\TOneSmallKlFreshPct\% of fresh prompts (a post hoc reading; the pre-specified
+test of the same-data gap also rejects). And its questions
+(generalisation of a selected hypothesis, selection among nearly equivalent
+hypotheses, evaluation on test items drawn from a few templates) are answered
+with learning-theoretic tools: Occam bounds and their tightness, lower bounds
+from best-arm identification, fixed-sequence testing and conformal risk
+control. Classical tools are credited where they are used (Appendix~C).
+
+The manuscript runs to page~\pageref*{ms-ms:refstart}, including figures,
+tables and declarations, followed by the references. Appendices~\mbox{A--G} (the
+proofs of the results stated in the manuscript, the protocol with its
+amendments, experimental details and additional results) are Online
+Resource~1; Online Resource~2 holds extensions, sharper constants and
+numerical illustrations; the review needs it only for two numerical
+constants quoted in the text and for a few proof details that Appendix~A
+defers to it (chiefly in Remarks~A.3, A.4, A.8 and~A.12). The journal's Contribution Information Sheet is
+uploaded as a separate file. A first version of this work (paper, code and
+cached score matrices) is archived at Zenodo (doi:10.5281/zenodo.21891261); it
+was not peer reviewed, and Appendix~B lists its errors. Code, the per-prompt
+score matrices (one is rebuilt by a script) and the analysis outputs are
+available at
+\url{https://github.com/Kendiukhov/post-selection-faithfulness}. The manuscript
+is not under consideration elsewhere, and the author has no competing
+interests. Large language models were used substantially in this work; Section
+7.1 and the AI declaration describe how.
+
+\closing{Yours sincerely,}
+
+\end{letter}
+\end{document}

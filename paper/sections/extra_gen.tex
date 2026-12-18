@@ -1,0 +1,23 @@
+Table~\ref{tab:gen} lists every arm of the same-data study: for each model,
+task, granularity, discovery method and number $n$ of discovery prompts, the
+faithfulness of the reported circuit on its own discovery prompts, on fresh
+prompts from the same templates and on prompts from new templates, and the
+gap between the first two with a $t$ interval over discovery sets (the unit of
+replication). For learned masks the reported circuit is the learner's own; for
+the two attribution methods it is the circuit on the path nearest half of the
+units, which at the neuron granularity is the largest circuit of the path
+($8{,}192$ units, because the neuron grid stops there). The registered test T1
+used the first five discovery sets of GPT-2 small at $n=96$ and $192$; the
+other rows are descriptive, and the GPT-2 medium row is the post hoc
+replication.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_gen}}
+\caption{Same-data versus fresh-prompt faithfulness, all arms. Units: the
+granularity ($156$ and \TOneUnitsTotal{} for GPT-2 small, $408$ and $98{,}688$
+for GPT-2 medium). Gap: same-data minus fresh-prompt value; for the binary
+scores, decision agreement and distributional fidelity (Kullback--Leibler
+divergence at most $0.1$ nats).}
+\label{tab:gen}
+\end{table}

@@ -1,0 +1,159 @@
+\section{Related work}\label{sec:related}
+
+Table~\ref{tab:related} in Appendix~\ref{app:related} sets out what the
+nearest works guarantee, and Table~\ref{tab:tools} in the same appendix gives
+the source of every statistical device used here.
+
+\paragraph{Statistical guarantees for circuits.}
+Causal scrubbing \citep{chan2022causal} tests a hypothesis about how a network
+computes a behaviour, such as a circuit, by resampling the activations that
+the hypothesis says do not matter and measuring how much of the behaviour is
+kept; no error rate is attached to the comparison.
+\citet{shi2024hypothesis} test whether a circuit from the literature meets
+idealised criteria: equivalence with the model by an exact sign test over
+prompts, independence by a permutation test, and minimality and sufficiency
+by binomial tests over random reference edges or circuits, with faithfulness
+values treated as known; a circuit passes the first two tests by not being
+rejected. We compare named rival circuits on the same prompts and make
+positive statements only through confidence bounds.
+Certified interventional fidelity \citep[CIF;][]{asiaee2026certified} gives a
+Hoeffding interval and time-uniform
+confidence sequences, also under adaptive sampling and for paired differences,
+for one estimand fixed in advance, such as the mean clipped score of a given
+circuit. It notes that scanning $K$ candidates calls for a correction such as
+$\delta/K$, which it does not carry out. Our bounds hold for the circuit
+returned by a search, including scores measured on the prompts the search used
+(Section~\ref{sec:bounds}).
+Certified Circuits \citep{anani2026certified} guarantees, with probability at
+least $1-\alpha$ over Monte Carlo deletion masks and with a Bonferroni
+correction over components, that each non-abstaining inclusion decision of a
+smoothed discovery algorithm is unchanged on every data set within a stated
+edit distance of the fixed discovery set. This is stability of a selection;
+our verdicts concern faithfulness on new prompts relative to declared rivals.
+Section~\ref{sec:exp-trials} compares necessity with the frequency with which
+a head is selected over resampled discovery sets, a quantity close to the
+inclusion probability that Certified Circuits estimates by random deletion and
+then thresholds; we do not run their procedure.
+FACE \citep{serpico2026anytime}, of which we could read only the abstract,
+tests the necessity and sufficiency of each candidate unit with betting
+e-values and controls the false-discovery rate over a declared family by the e-value
+Benjamini--Hochberg procedure \citep[e-BH;][]{wang2022false}. It tests each unit's own effect; our verdicts compare a
+reported circuit with circuits that avoid the unit, and can name a substitute.
+CircuitPERTURB \citep{liu2026circuitperturb} bounds the sign of a difference
+in importance between two fixed components over all traffic mixes consistent
+with logged counts; the range is a partial-identification region, and its
+coverage statement concerns sampling error in the logged shares only.
+ApproxBrain \citep{mahdavi2026approxbrain} certifies searched subsets of
+simulated nervous systems on held-out parameter draws (a bootstrap bound on
+the mean degradation, a Clopper--Pearson bound on the failure rate, Holm over
+the reported subsets) and reports the smallest certified candidate found; our
+size rule is fixed-sequence testing along a path chosen on other data
+(Section~\ref{sec:sizing}). ``Certified'' also names deterministic guarantees
+from neural-network verification \citep{hadad2026formal} and, in the abstract
+of \citet{cho2026global}, the only part we could read, an edge threshold said
+to control family-wise errors, in a form not stated there.
+
+\paragraph{Non-identifiability and multiplicity of circuits.}
+That a behaviour admits many circuits is documented.
+\citet{meloux2025everything} enumerate, in small multilayer perceptrons, every
+circuit with zero error and every interpretation of each, and find many.
+\citet{chen2026all} obtain faithful circuits of GPT-2 with little shared
+structure by penalising overlap with earlier runs and by forbidding edges and
+searching again; \citet{bayatmakou2026many} find that repeated extractions
+on different draws of the input overlap only partly while transferring in
+function; and \citet{mahale2026explanation} finds that defensible analytic
+choices change the claim read off a circuit far more than the draw of
+prompts. \citet{meloux2026mechanistic} treat discovery as an estimator,
+measure its variance by rerunning pipelines on bootstrap resamples and name a
+posterior over graphs as future work; \citet{meloux2026dead} define
+identifiability as uniqueness of the risk minimiser in a declared class of
+explanations and argue that without it the appropriate output is an
+equivalence class, in practice a confidence set, without constructing one.
+None of these studies tests two circuits against each other prompt by prompt
+or attaches an error rate to the claim that a component is needed or
+replaceable. Backup components and self-repair are documented in trained
+networks \citep{wang2023interpretability,mcgrath2023hydra}, and that
+necessity depends on the alternatives considered has been recognised before.
+\citet{adolfi2025complexity} define a necessary circuit as a set that meets
+every sufficient circuit, and show that finding one is computationally hard;
+\citet{chen2026all} call a component indispensable only if every valid
+mechanism needs it; and in the two-pathway example of
+\citet[Appendix~B]{meloux2026dead} whether a pathway belongs to every best
+circuit depends on the queries used to compare circuits. We construct, for an
+enumerated class of circuits scored on shared prompts, the kind of set that
+\citet{meloux2026dead} call for (Section~\ref{sec:identification}), relate the number of prompts that
+separates two circuits to how often they disagree, and state necessity
+relative to a declared class of rivals with error control
+(Section~\ref{sec:verdicts}); for procedures that evaluate rivals as black
+boxes, the computational difficulty reappears as the number of rivals that
+must be evaluated (Section~\ref{sec:asymmetry}).
+
+\paragraph{Discovery methods and their evaluation.}
+ACDC \citep{conmy2023towards} found the indirect-object circuit from $50$
+prompts of one template and was evaluated, like attribution patching
+\citep{nanda2023attribution,syed2024attribution}, by receiver operating characteristic (ROC) curves against
+reference circuits, which involve no evaluation prompts. Edge Pruning
+\citep{bhaskar2024edgepruning} splits examples into training, validation and
+test sets to guard against overfitting, fits masks to GPT-2 on $50$ to $200$
+training examples in its main experiments, and reports no error bars. The Mechanistic Interpretability
+Benchmark \citep[MIB;][]{mueller2025mib} generates its indirect-object splits from disjoint
+groups of templates and integrates faithfulness over ten circuit sizes so that
+no size has to be chosen; it reports no uncertainty. The faithfulness of a
+fixed circuit itself changes with the ablation, the token positions and the
+way per-prompt scores are averaged \citep{miller2024faithfulness}. On $100$
+validation and $100$ held-out prompts, faithfulness measured by the
+Kullback--Leibler divergence prefers the behaviourally worse of two equal-size
+circuits in $13$ to $24$ per cent of pairs on tasks of pretrained models, by
+point estimates \citep{geng2026recovering}; \citet{rai2026datadriven} judge
+transfer between prompt variants against a noise floor obtained by resampling
+$200$ test prompts with the circuit held fixed. Sizes are set by a target
+faithfulness (the convention recorded by \citet{rai2026datadriven}, who keep
+a fixed fraction of edges), by pilot runs \citep{bhaskar2024edgepruning}, by
+a human choice on a filtered Pareto front \citep{bayatmakou2026many}, or at
+peak accuracy on the evaluated split \citep{anani2026certified}. Held-out
+evaluation is thus common, but none of these papers reports same-data and
+held-out faithfulness side by side, states an error rate for the ordering of
+two circuits, or accounts for a size chosen on the evaluation data.
+Section~\ref{sec:exp-selection} measures the gap between the two,
+Section~\ref{sec:exp-rivals} asks which orderings survive sampling error, and
+Section~\ref{sec:sizing} gives a size rule with a guarantee.
+
+\paragraph{Statistical tools.}
+Every statistical device in this paper has a published source, which is cited
+where the device is used and listed in Table~\ref{tab:tools}; confidence sets
+for the best of a finite list in particular have been built from bootstrap
+tests \citep{hansen2011model}, by sample splitting
+\citep{cox1975note,kim2025locally}, by cross-fitting \citep{zhang2024winners}
+and from betting e-processes \citep{arnold2024sequential}. A sample size
+governed by the variance of the paired difference over the squared gap, with a
+lower bound of the same form, is that of covariance-adaptive best-arm
+identification \citep[Theorems~4.1 and~6.1]{saad2023covariance}, and the
+logarithm of the number of near competitors is that of
+\citet{kim2025locally}; what we add are finite-sample constants for exact
+tests in the design in which every circuit is scored on every prompt, not a
+new rate. Those tests are valid at every fixed sample size, also when two
+circuits have identical scores, whereas the split-sample set of
+\citet{kim2025locally} uses an asymptotic $t$ test and the cross-fitted set
+needs non-degenerate covariances.
+
+\paragraph{Templates and prompt distributions.}
+That the sampled language material, and not the individual item, is the unit
+of replication is the point of \citet{clark1973language}, and
+\citet{westfall2014statistical} show in a normal mixed model that the number
+of stimuli caps the attainable power. For evaluations of language models
+\citet{miller2024adding} recommends clustered standard errors and a clustered
+sample-size formula, both asymptotic. Circuit studies draw prompts from few
+templates: one in the indirect-object runs of ACDC, five and thirty in two
+tasks of Edge Pruning, whose splits are over examples, and $43$ in the
+indirect-object task of MIB, whose splits are over templates.
+\citet{wu2026demystifying} find, for one model and task, two groups of
+templates whose circuits barely overlap, \citet{rai2026datadriven} that
+faithfulness often fails to carry over between structural variants of a task,
+and CircuitPERTURB audits the canonical circuit on a held-out template and on
+new names. None of these works makes a finite-sample statement about new
+templates: CIF and \citet{shi2024hypothesis} treat prompts as independent
+draws, Certified Circuits holds the data set fixed, and CircuitPERTURB
+treats prompt categories as fixed strata with unknown weights.
+Section~\ref{sec:templates} gives such a statement and its limit, the
+zero-failure binomial bound \citep{clopper1934use,hanley1983nothing} with
+templates in place of prompts.

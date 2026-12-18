@@ -1,0 +1,9 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+ioi/ioi_groups: 128 circuits x 1496 prompts from 187 templates
+  scored in 273s (700 pairs/s); best by agreement:
+    agree=0.8382 NLD=0.538 size=38 members=['name_mover', 'backup_name_mover', 'negative_name_mover', 's_inhibition', 'induction', 'duplicate_token', 'previous_token']
+    agree=0.8249 NLD=0.553 size=30 members=['name_mover', 'negative_name_mover', 's_inhibition', 'induction', 'duplicate_token', 'previous_token']
+    agree=0.7955 NLD=0.625 size=28 members=['name_mover', 's_inhibition', 'induction', 'duplicate_token', 'previous_token']
+    agree=0.7874 NLD=0.662 size=36 members=['name_mover', 'backup_name_mover', 's_inhibition', 'induction', 'duplicate_token', 'previous_token']
+    agree=0.7848 NLD=0.437 size=35 members=['backup_name_mover', 'negative_name_mover', 's_inhibition', 'induction', 'duplicate_token', 'previous_token']

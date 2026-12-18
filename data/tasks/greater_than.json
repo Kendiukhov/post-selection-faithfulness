@@ -1,0 +1,1261 @@
+{
+ "task": "greater_than",
+ "description": "Greater-than (Hanna et al., 2023). A frame mentions a four-digit year {XX}{YY} (century XX, two-digit suffix YY) and ends with the century {XX} of a second, later year of the same century, so the model must continue with a two-digit suffix larger than YY. GPT-2 tokenises the years used here as two tokens, century + suffix (for example ' 17' + '41'); (XX, YY) pairs for which this fails, with or without a leading space, are never sampled. The corrupted prompt is the same prompt with YY replaced by '01', after which almost every suffix is admissible. {EVENT} is an ordinary slot. A prompt counts as correct when the summed probability of the suffixes greater than YY exceeds that of the suffixes less than or equal to YY.",
+ "answer_rule": "correct = the tokens of all two-digit strings '00'..'99' (no leading space) whose value is strictly greater than YY; incorrect = the tokens of those whose value is less than or equal to YY. YY ranges over 02..98, so both sets are non-empty. The score is logsumexp(logits[correct]) - logsumexp(logits[incorrect]).",
+ "slots": {
+  "XX": [
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17"
+  ],
+  "YY": [
+   "02",
+   "03",
+   "04",
+   "05",
+   "06",
+   "07",
+   "08",
+   "09",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19",
+   "20",
+   "21",
+   "22",
+   "23",
+   "24",
+   "25",
+   "26",
+   "27",
+   "28",
+   "29",
+   "30",
+   "31",
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39",
+   "40",
+   "41",
+   "42",
+   "43",
+   "44",
+   "45",
+   "46",
+   "47",
+   "48",
+   "49",
+   "50",
+   "51",
+   "52",
+   "53",
+   "54",
+   "55",
+   "56",
+   "57",
+   "58",
+   "59",
+   "60",
+   "61",
+   "62",
+   "63",
+   "64",
+   "65",
+   "66",
+   "67",
+   "68",
+   "69",
+   "70",
+   "71",
+   "72",
+   "73",
+   "74",
+   "75",
+   "76",
+   "77",
+   "78",
+   "79",
+   "80",
+   "81",
+   "82",
+   "83",
+   "84",
+   "85",
+   "86",
+   "87",
+   "88",
+   "89",
+   "90",
+   "91",
+   "92",
+   "93",
+   "94",
+   "95",
+   "96",
+   "97",
+   "98"
+  ],
+  "EVENT": [
+   "war",
+   "siege",
+   "famine",
+   "drought",
+   "plague",
+   "rebellion",
+   "strike",
+   "campaign",
+   "dispute",
+   "crisis",
+   "conflict",
+   "struggle",
+   "occupation",
+   "revolt",
+   "feud",
+   "blockade",
+   "epidemic",
+   "truce",
+   "shortage",
+   "quarrel",
+   "uprising",
+   "insurgency",
+   "invasion",
+   "rivalry",
+   "embargo",
+   "alliance",
+   "partnership",
+   "exile",
+   "captivity",
+   "investigation"
+  ]
+ },
+ "notes": [
+  "XX is restricted to the centuries 12 to 17 and YY to 02..98. With the GPT-2 tokenizer 564 of the 582 (XX, YY) pairs are tokenised as century + suffix both with and without a leading space; the other 18 are never sampled: 1280, 1440, 1302-1309 and 1502-1509. Centuries 10, 11, 18, 19 and 20 were left out because many of their years are single tokens or are split differently.",
+  "In the family parenthetical the year may directly follow '(' and the final century may directly follow a hyphen or an en dash (U+2013); in those positions the century is the token without a leading space. The answer tokens are the same in all cases.",
+  "Every frame is written so that the second year is later than the first. As in Hanna et al. (2023), a continuation with the same suffix YY counts as incorrect.",
+  "EVENT (30 nouns, single tokens) is used by 25 templates; all other templates have no slot besides the year.",
+  "Size of the prompt population: a template has 564 distinct clean prompts (one per admissible year; 30 times as many in the 25 templates with EVENT), and the corrupted twin is determined by the clean prompt. LMTask.sample draws with replacement.",
+  "Selection disclosure: a pilot of 38 frames for this task (228 over the five tasks) was scored with GPT-2 small before the pool was written, to see which frame types are feasible. Pilot frames that are not in this file verbatim were reworded or left out for linguistic or definitional reasons; all of them had passed the pilot. This file contains every template written for the task: none was removed, replaced or reworded because of its pilot or screening score. After the first complete screening run greater_than_003, greater_than_008, greater_than_012 and greater_than_044 were reworded (a reading in which both years coincide, or an EVENT filler that did not fit the verb); all four had passed."
+ ],
+ "templates": [
+  {
+   "id": "greater_than_000",
+   "text": "The {EVENT} lasted from the year {XX}{YY} to the year {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_001",
+   "text": "The {EVENT} lasted from {XX}{YY} until {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_002",
+   "text": "The {EVENT} went on from {XX}{YY} to {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_003",
+   "text": "The {EVENT} continued from the autumn of {XX}{YY} until the spring of {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_004",
+   "text": "The {EVENT} dragged on without a break from {XX}{YY} to {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_005",
+   "text": "The {EVENT} ran all the way from {XX}{YY} through {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_006",
+   "text": "The {EVENT} stretched from the year {XX}{YY} well into the year {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_007",
+   "text": "The {EVENT} persisted from {XX}{YY} right up to {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_008",
+   "text": "The {EVENT} extended over many years, from {XX}{YY} to {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_009",
+   "text": "The {EVENT} endured from {XX}{YY} until its end in {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_010",
+   "text": "The {EVENT} of that period lasted from about {XX}{YY} to about {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_011",
+   "text": "The whole {EVENT} lasted from late {XX}{YY} to early {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_012",
+   "text": "The long {EVENT} filled the years from the autumn of {XX}{YY} to the summer of {XX}",
+   "family": "lasted_from_to"
+  },
+  {
+   "id": "greater_than_013",
+   "text": "He was born in {XX}{YY} and died in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_014",
+   "text": "The poet was born in the year {XX}{YY} and died in the year {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_015",
+   "text": "She came into the world in {XX}{YY} and left it in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_016",
+   "text": "The composer, born in {XX}{YY}, lived until {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_017",
+   "text": "Born in a small village in {XX}{YY}, the painter died in Rome in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_018",
+   "text": "The duke was baptized in {XX}{YY} and buried in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_019",
+   "text": "His grandfather was born in {XX}{YY} and passed away in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_020",
+   "text": "The old priest, who was born in {XX}{YY}, died peacefully in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_021",
+   "text": "According to the parish register, she was born in {XX}{YY} and died in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_022",
+   "text": "The merchant was born in {XX}{YY} and married in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_023",
+   "text": "She was born in {XX}{YY}, became queen as a child, and died in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_024",
+   "text": "The general, born in {XX}{YY}, was killed in battle in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_025",
+   "text": "The scholar was born in {XX}{YY} and published his first book in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_026",
+   "text": "Her tombstone says that she was born in {XX}{YY} and died in {XX}",
+   "family": "biography"
+  },
+  {
+   "id": "greater_than_027",
+   "text": "The king ruled from {XX}{YY} until {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_028",
+   "text": "The queen came to the throne in {XX}{YY} and reigned until {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_029",
+   "text": "He held the office from {XX}{YY} to {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_030",
+   "text": "The bishop served the diocese from {XX}{YY} until his death in {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_031",
+   "text": "She governed the province from {XX}{YY} to {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_032",
+   "text": "The emperor was crowned in {XX}{YY} and overthrown in {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_033",
+   "text": "The mayor took office in {XX}{YY} and stepped down in {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_034",
+   "text": "The dynasty held power from {XX}{YY} until it collapsed in {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_035",
+   "text": "The abbot led the monastery from {XX}{YY} to {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_036",
+   "text": "The prince became regent in {XX}{YY} and king in {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_037",
+   "text": "The judge sat on the bench from {XX}{YY} until he retired in {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_038",
+   "text": "The council governed the city from {XX}{YY} until {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_039",
+   "text": "The chancellor was appointed in {XX}{YY} and dismissed in {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_040",
+   "text": "The pope was elected in {XX}{YY} and died in {XX}",
+   "family": "reign_office"
+  },
+  {
+   "id": "greater_than_041",
+   "text": "Construction began in {XX}{YY} and was completed in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_042",
+   "text": "The {EVENT} began in {XX}{YY} and ended in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_043",
+   "text": "Work on the cathedral started in {XX}{YY} and finished in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_044",
+   "text": "The revolt broke out in {XX}{YY} and was over by {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_045",
+   "text": "The building of the wall was begun in {XX}{YY} and abandoned in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_046",
+   "text": "The project was launched in {XX}{YY} and cancelled in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_047",
+   "text": "The {EVENT} started in the spring of {XX}{YY} and came to an end in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_048",
+   "text": "The trial opened in {XX}{YY} and closed in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_049",
+   "text": "The canal was started in {XX}{YY} and opened to ships in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_050",
+   "text": "Digging commenced in {XX}{YY} and stopped in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_051",
+   "text": "The fighting began in {XX}{YY} and did not cease until {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_052",
+   "text": "The translation was begun in {XX}{YY} and completed in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_053",
+   "text": "The {EVENT} that began in {XX}{YY} finally ended in {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_054",
+   "text": "The rebuilding started in {XX}{YY} and took until {XX}",
+   "family": "began_ended"
+  },
+  {
+   "id": "greater_than_055",
+   "text": "The school was founded in {XX}{YY} and closed in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_056",
+   "text": "The company was established in {XX}{YY} and dissolved in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_057",
+   "text": "The monastery was founded in {XX}{YY} and destroyed in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_058",
+   "text": "The theatre opened its doors in {XX}{YY} and shut them for good in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_059",
+   "text": "The university received its charter in {XX}{YY} and its first library in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_060",
+   "text": "The colony was settled in {XX}{YY} and abandoned in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_061",
+   "text": "The bank was set up in {XX}{YY} and went bankrupt in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_062",
+   "text": "The hospital was built in {XX}{YY} and enlarged in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_063",
+   "text": "The newspaper first appeared in {XX}{YY} and ceased publication in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_064",
+   "text": "The guild was formed in {XX}{YY} and disbanded in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_065",
+   "text": "The fortress was erected in {XX}{YY} and demolished in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_066",
+   "text": "The order was created in {XX}{YY} and suppressed in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_067",
+   "text": "The observatory was founded in {XX}{YY} and moved to the capital in {XX}",
+   "family": "founded_closed"
+  },
+  {
+   "id": "greater_than_068",
+   "text": "The expedition set out in {XX}{YY} and returned in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_069",
+   "text": "He left for India in {XX}{YY} and came back in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_070",
+   "text": "The fleet sailed in {XX}{YY} and did not return until {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_071",
+   "text": "She went abroad in {XX}{YY} and came home in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_072",
+   "text": "The ambassador departed in {XX}{YY} and was recalled in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_073",
+   "text": "The merchants left Venice in {XX}{YY} and reached China in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_074",
+   "text": "The pilgrims set off in {XX}{YY} and arrived in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_075",
+   "text": "He was sent into exile in {XX}{YY} and allowed to return in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_076",
+   "text": "The ship left port in {XX}{YY} and was lost at sea in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_077",
+   "text": "The army marched east in {XX}{YY} and came back in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_078",
+   "text": "The monk travelled to Rome in {XX}{YY} and returned to his abbey in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_079",
+   "text": "The family emigrated in {XX}{YY} and moved back in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_080",
+   "text": "The caravan started its journey in {XX}{YY} and completed it in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_081",
+   "text": "The explorer disappeared in {XX}{YY} and was found alive in {XX}",
+   "family": "travel_return"
+  },
+  {
+   "id": "greater_than_082",
+   "text": "The first volume appeared in {XX}{YY} and the second in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_083",
+   "text": "The first edition was printed in {XX}{YY}, and the second edition followed in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_084",
+   "text": "The first treaty was signed in {XX}{YY} and the second in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_085",
+   "text": "The older brother was born in {XX}{YY} and the younger in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_086",
+   "text": "The first bridge was built in {XX}{YY}, and its replacement in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_087",
+   "text": "The first attack came in {XX}{YY}; the next one came in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_088",
+   "text": "The original charter dates from {XX}{YY}, the revised one from {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_089",
+   "text": "Her first child was born in {XX}{YY} and her last in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_090",
+   "text": "The earliest letter is dated {XX}{YY} and the latest {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_091",
+   "text": "The first part was published in {XX}{YY}, the sequel in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_092",
+   "text": "The first outbreak occurred in {XX}{YY} and the second in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_093",
+   "text": "The old church was built in {XX}{YY} and the new one in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_094",
+   "text": "The first voyage took place in {XX}{YY} and the second one in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_095",
+   "text": "The earlier map was drawn in {XX}{YY} and the later one in {XX}",
+   "family": "sequence_pair"
+  },
+  {
+   "id": "greater_than_096",
+   "text": "The Long War ({XX}{YY}-{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_097",
+   "text": "The reign of the old king, {XX}{YY}-{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_098",
+   "text": "The painter John Hale ({XX}{YY}\u2013{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_099",
+   "text": "John Hale (born {XX}{YY}, died {XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_100",
+   "text": "The Great Famine ({XX}{YY} to {XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_101",
+   "text": "The second siege of the city ({XX}{YY}\u2013{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_102",
+   "text": "The bishop of the town (in office {XX}{YY}-{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_103",
+   "text": "The treaty years, {XX}{YY} to {XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_104",
+   "text": "The Northern Rebellion ({XX}{YY}-{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_105",
+   "text": "The composer Thomas Reed (b. {XX}{YY}, d. {XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_106",
+   "text": "The duke's rule ({XX}{YY}\u2013{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_107",
+   "text": "The plague years ({XX}{YY}-{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_108",
+   "text": "The architect Peter Lang (active {XX}{YY}-{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_109",
+   "text": "The old cathedral (built {XX}{YY}-{XX}",
+   "family": "parenthetical"
+  },
+  {
+   "id": "greater_than_110",
+   "text": "The {EVENT} began in {XX}{YY}. When did it end? It ended in {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_111",
+   "text": "Q: The treaty was signed in {XX}{YY}. When did it expire? A: In {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_112",
+   "text": "The king was crowned in {XX}{YY}. In what year did he die? He died in {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_113",
+   "text": "Question: The bridge was begun in {XX}{YY}. When was it finished? Answer: In {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_114",
+   "text": "She was born in {XX}{YY}. When did she marry? She married in {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_115",
+   "text": "If the {EVENT} started in {XX}{YY}, when did it stop? It stopped in {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_116",
+   "text": "The ship sailed in {XX}{YY}. And when did it come back? It came back in {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_117",
+   "text": "The school opened in {XX}{YY}. Do you know when it closed? It closed in {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_118",
+   "text": "Q: He took office in {XX}{YY}. Until when did he serve? A: Until {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_119",
+   "text": "The work started in {XX}{YY}. How long did it take? It was done by {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_120",
+   "text": "The book was written in {XX}{YY}. When was it printed? It was printed in {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_121",
+   "text": "The {EVENT} began in {XX}{YY}, but in which year did it end? In {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_122",
+   "text": "They left in {XX}{YY}. When did they return? They returned in {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_123",
+   "text": "The law was passed in {XX}{YY}. When was it repealed? It was repealed in {XX}",
+   "family": "question_answer"
+  },
+  {
+   "id": "greater_than_124",
+   "text": "\"We were married in {XX}{YY},\" she said, \"and he died in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_125",
+   "text": "\"It started in {XX}{YY},\" he said, \"and it was all over by {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_126",
+   "text": "\"The {EVENT} began in {XX}{YY},\" the guide explained, \"and it ended in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_127",
+   "text": "\"My father built this house in {XX}{YY},\" she said, \"and I sold it in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_128",
+   "text": "\"We sailed in {XX}{YY},\" the captain wrote, \"and we did not see home again until {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_129",
+   "text": "\"He became king in {XX}{YY},\" the teacher said, \"and he ruled until {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_130",
+   "text": "\"I was born in {XX}{YY},\" he told them, \"and I joined the army in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_131",
+   "text": "\"The church burned in {XX}{YY},\" said the priest, \"and we rebuilt it in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_132",
+   "text": "\"They signed the peace in {XX}{YY},\" she replied, \"but they were fighting again by {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_133",
+   "text": "\"I planted these trees in {XX}{YY},\" the gardener said, \"and I first picked fruit in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_134",
+   "text": "\"The first stone was laid in {XX}{YY},\" he announced, \"and the roof went on in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_135",
+   "text": "\"I entered the convent in {XX}{YY},\" the nun recalled, \"and I became abbess in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_136",
+   "text": "\"Our shop opened in {XX}{YY},\" the baker said proudly, \"and we moved here in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_137",
+   "text": "\"The river froze in {XX}{YY},\" the old woman remembered, \"and it froze again in {XX}",
+   "family": "dialogue"
+  },
+  {
+   "id": "greater_than_138",
+   "text": "The bridge was begun in {XX}{YY} but was not finished until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_139",
+   "text": "The treaty signed in {XX}{YY} remained in force until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_140",
+   "text": "The book was written in {XX}{YY} but not published until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_141",
+   "text": "The peace agreed in {XX}{YY} held only until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_142",
+   "text": "The debt incurred in {XX}{YY} was not repaid until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_143",
+   "text": "The law passed in {XX}{YY} stayed on the books until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_144",
+   "text": "The church was promised in {XX}{YY}, yet it was only built in {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_145",
+   "text": "The prisoner arrested in {XX}{YY} was not released until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_146",
+   "text": "The plan was approved in {XX}{YY}, but nothing happened until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_147",
+   "text": "The ban imposed in {XX}{YY} was finally lifted in {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_148",
+   "text": "The claim first made in {XX}{YY} was not settled until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_149",
+   "text": "The castle captured in {XX}{YY} was not recovered until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_150",
+   "text": "The tax introduced in {XX}{YY} survived until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_151",
+   "text": "The alliance formed in {XX}{YY} did not break up until {XX}",
+   "family": "delay_until"
+  },
+  {
+   "id": "greater_than_152",
+   "text": "Historians believe that the {EVENT}, which began in {XX}{YY}, ended in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_153",
+   "text": "It is known that the church, built in {XX}{YY}, burned down in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_154",
+   "text": "Scholars agree that the manuscript, begun in {XX}{YY}, was completed in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_155",
+   "text": "The records show that the bridge, opened in {XX}{YY}, collapsed in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_156",
+   "text": "We know that the poet, who was born in {XX}{YY}, died in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_157",
+   "text": "It seems that the {EVENT}, which started in {XX}{YY}, was over by {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_158",
+   "text": "The chronicle says that the king, crowned in {XX}{YY}, was deposed in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_159",
+   "text": "Most experts think that the town, founded in {XX}{YY}, was deserted by {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_160",
+   "text": "It is said that the monk who arrived in {XX}{YY} stayed until {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_161",
+   "text": "The letter proves that the house bought in {XX}{YY} was sold in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_162",
+   "text": "Researchers found that the mine, which opened in {XX}{YY}, closed in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_163",
+   "text": "Tradition holds that the tree planted in {XX}{YY} fell in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_164",
+   "text": "The author claims that the {EVENT}, begun in {XX}{YY}, lasted until {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_165",
+   "text": "Few doubt that the company formed in {XX}{YY} failed in {XX}",
+   "family": "embedded_clause"
+  },
+  {
+   "id": "greater_than_166",
+   "text": "Timeline: arrival, {XX}{YY}; departure, {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_167",
+   "text": "Began: {XX}{YY}. Ended: {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_168",
+   "text": "Start of the {EVENT}: {XX}{YY}. End of the {EVENT}: {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_169",
+   "text": "Born: {XX}{YY}. Died: {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_170",
+   "text": "Founded: {XX}{YY}. Closed: {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_171",
+   "text": "Key dates: construction begins, {XX}{YY}; construction ends, {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_172",
+   "text": "Year of accession: {XX}{YY}. Year of death: {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_173",
+   "text": "Opened in {XX}{YY}; closed in {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_174",
+   "text": "Entry 1: the {EVENT} begins, {XX}{YY}. Entry 2: the {EVENT} ends, {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_175",
+   "text": "First edition: {XX}{YY}. Second edition: {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_176",
+   "text": "Signed: {XX}{YY}. Expired: {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_177",
+   "text": "Chronology: crowned {XX}{YY}, deposed {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_178",
+   "text": "Dates of the voyage: departed {XX}{YY}, returned {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_179",
+   "text": "Years in office: {XX}{YY} to {XX}",
+   "family": "timeline_list"
+  },
+  {
+   "id": "greater_than_180",
+   "text": "The castle was built between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_181",
+   "text": "Between the years {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_182",
+   "text": "The letters were written between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_183",
+   "text": "The population doubled between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_184",
+   "text": "The paintings date from between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_185",
+   "text": "In the years between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_186",
+   "text": "The town changed hands several times between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_187",
+   "text": "Prices rose steadily between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_188",
+   "text": "The diary covers the period between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_189",
+   "text": "Most of the houses were put up between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_190",
+   "text": "At some point between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_191",
+   "text": "The walls were repaired at least twice between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_192",
+   "text": "He lived in Paris between {XX}{YY} and {XX}",
+   "family": "between_and"
+  },
+  {
+   "id": "greater_than_193",
+   "text": "In {XX}{YY} he sails for India; he returns in {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_194",
+   "text": "The story opens in {XX}{YY} and closes in {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_195",
+   "text": "The novel begins in {XX}{YY} and ends in {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_196",
+   "text": "The king takes the throne in {XX}{YY} and loses it in {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_197",
+   "text": "The lease runs from {XX}{YY} to {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_198",
+   "text": "The contract will run from {XX}{YY} until {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_199",
+   "text": "The play is set in the years from {XX}{YY} to {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_200",
+   "text": "The film follows the family from {XX}{YY} to {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_201",
+   "text": "The chapter covers the years {XX}{YY} to {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_202",
+   "text": "Our story starts in the year {XX}{YY} and jumps ahead to the year {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_203",
+   "text": "The exhibition traces the city's history from {XX}{YY} to {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_204",
+   "text": "The truce shall last from {XX}{YY} until {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_205",
+   "text": "The hero leaves home in {XX}{YY} and comes back a rich man in {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_206",
+   "text": "The map shows how the borders moved from {XX}{YY} to {XX}",
+   "family": "present_future"
+  },
+  {
+   "id": "greater_than_207",
+   "text": "The town was captured in {XX}{YY} and retaken a few years later, in {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_208",
+   "text": "The king died in {XX}{YY}, and his son followed him to the grave in {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_209",
+   "text": "The fire of {XX}{YY} was followed by the flood of {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_210",
+   "text": "After the defeat of {XX}{YY} came the victory of {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_211",
+   "text": "The harvest failed in {XX}{YY} and again in {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_212",
+   "text": "The plague returned in {XX}{YY} and once more in {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_213",
+   "text": "The city was sacked in {XX}{YY} and then again in {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_214",
+   "text": "The treaty of {XX}{YY} was replaced by the treaty of {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_215",
+   "text": "The comet seen in {XX}{YY} was seen again in {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_216",
+   "text": "The charter of {XX}{YY} was confirmed by the charter of {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_217",
+   "text": "The revolt of {XX}{YY} led directly to the reforms of {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_218",
+   "text": "The famine of {XX}{YY} was even worse than the later famine of {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_219",
+   "text": "The edition of {XX}{YY} was superseded by that of {XX}",
+   "family": "recurrence_later"
+  },
+  {
+   "id": "greater_than_220",
+   "text": "The earthquake of {XX}{YY} was followed, some years later, by the great fire of {XX}",
+   "family": "recurrence_later"
+  }
+ ]
+}

@@ -18,3 +18,21 @@
 \newcommand{\thetahat}{\hat{\theta}}
 \newcommand{\sigmahat}{\hat{\sigma}}
 
+
+% --- notation added for the expanded paper ---
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\Cov}{Cov}
+\newcommand{\kl}{\mathrm{kl}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\thetanew}{\theta_{\mathrm{new}}}
+\newcommand{\cstar}{c^{\star}}
+\newcommand{\Chat}{\widehat{\mathcal{C}}}
+\newcommand{\LCP}{L_{\mathrm{CP}}}
+\newcommand{\Lkl}{L_{\mathrm{kl}}}
+\newcommand{\ind}{\mathbf{1}}
+
+% --- anonymous (double-blind) versus preprint builds ---
+\newif\ifanonymous
+\anonymousfalse
+% how the text refers to the first public version of this work
+\newcommand{\earlierversion}{\ifanonymous an earlier version of this work (reference withheld for review)\else the first version of this work \citep{kendiukhov2026zenodo}\fi}

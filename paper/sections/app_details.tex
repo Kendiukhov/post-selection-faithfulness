@@ -1,0 +1,102 @@
+\paragraph{Models and software.}
+GPT-2 small and GPT-2 medium \citep{radford2019gpt2} from the
+\texttt{transformers} library, evaluated in float32 on an Apple M2 Pro (Metal
+backend), without a beginning-of-sequence token. GPT-2 medium has $24$ layers
+of $16$ heads and MLP layers of $4{,}096$ neurons ($408$ units at the coarse
+granularity, $98{,}688$ at the fine one); its weights were already on the
+machine, and it uses the templates screened on GPT-2 small. All prompts of a template have the same length,
+and a clean prompt and its corrupted twin have the same number of tokens and
+differ only at the critical positions. The code, the task files, the
+per-prompt score matrices (one is rebuilt by a script) and the script that
+regenerates every table and figure, and nearly every number, of this paper
+from them are in the repository (see the statement on data and code
+availability).
+
+\paragraph{Tasks.}
+Each task file defines slots (names, objects, places, years, nouns of three
+classes, countries and capitals), filler lists of single GPT-2 tokens, the
+templates grouped in families, and the rule that builds the corrupted twin:
+for indirect-object identification the three names are replaced by three
+other names; for greater-than the century suffix is replaced by \texttt{01};
+for subject--verb agreement and gendered pronouns the noun or name is replaced
+by one of the other number or gender; for capital--country the capital is
+replaced by another capital. A template is screened by sampling $48$ prompts
+and computing the accuracy of the intact model (logit difference above
+zero); templates below $0.75$ are not used. No template was removed, replaced
+or reworded because of its score; the counts are in Table~\ref{tab:tasks}.
+For each task a seeded permutation of the screened templates assigns the
+first $32$ to discovery and the rest to evaluation.
+
+\paragraph{The patching engine.}
+A head is the slice of the input of the attention output projection that
+belongs to it; an MLP neuron is a coordinate of the input of the MLP output
+projection; an MLP layer is all its neurons together (patched at the output
+of the projection, which is equivalent because the projection is affine).
+Patching replaces the activation of a unit outside the circuit, at every
+position, by its activation on the corrupted twin; embeddings and layer
+norms are never patched. The engine runs the forward pass block by block from
+the model's own modules, evaluates several circuits per pass, and skips the
+sites that a circuit does not use. It agrees with the library's forward pass
+to float32 rounding (about $2\times10^{-4}$ on logits of order $100$); its own
+tests compare it with direct computation, and a separately written edge
+engine agrees with it to within $5\times10^{-3}$ on the circuits both can
+express. Because the engine was still under review while the first
+experiments ran, every later run recorded a hash and a copy of the engine
+source it used. The \VerFiles{} pool files scored before hashes were recorded
+were re-scored (\VerDiffer{} differed; the largest difference in a logit
+difference was $\VerMaxLd$); the engine versions used by the other runs differ
+from the final one only in memory chunking, the order of a float64 sum, an
+optional trace and documentation. \EngineCheckSentence{}
+
+\paragraph{Discovery methods.}
+\emph{Attribution patching} ranks units by the absolute value of the mean,
+over discovery prompts, of the first-order estimate of the change in the
+logit difference when the unit is patched \citep{nanda2023attribution,
+syed2024attribution}; the \emph{integrated-gradients variant} averages the
+gradient over five points on the path from the corrupted to the clean
+activations \citep{hanna2024faith}. Both return a ranking, and a circuit of
+$k$ units is its top $k$. \emph{Learned masks} give every unit a logit and
+train it with a hard-concrete relaxation \citep{louizos2018learning}
+(temperature $2/3$, stretch limits $-0.1$ and $1.1$) to minimise the mean
+Kullback--Leibler divergence between the intact and the patched model plus
+$\lambda$ times the expected fraction of units kept, with $300$ Adam steps
+(learning rate $0.1$, mini-batches of $32$ prompts, initial logit $3$); a unit
+belongs to the learned circuit if its logit is positive. The objective
+rewards reproducing the output distribution on the discovery prompts, which
+is why the distributional score shows the largest gap in
+Section~\ref{sec:exp-selection}. \emph{Node-level ACDC} removes units in
+reverse order of the network and keeps a removal if the mean divergence
+increases by less than a threshold $\tau$ \citep{conmy2023towards}.
+
+\paragraph{Calibration.}
+Sizes and penalties were fixed once, on prompts that are used nowhere else
+(seed stream $999$, IOI), drawn from templates that also appear, with other
+prompts, in the evaluation pools. On the attribution-patching path
+at $156$ units, decision agreement first reaches $0.80$ at
+$k=\CalKEighty$ units and $0.90$ at $k=\CalKNinety$. The mask penalty is the
+largest value in $\{0.1,0.3,1,3,10\}$ whose circuit, learned on $512$ prompts,
+still reaches agreement $0.90$ on $512$ fresh prompts: $\lambda=\CalLamLayer$
+at $156$ units (\CalLamLayerKept{} units kept, agreement \CalLamLayerAgree{})
+and $\lambda=\CalLamNeuron$ at \TOneUnitsTotal{} units (\CalLamNeuronKept{}
+units kept, agreement \CalLamNeuronAgree{}; the largest value of the grid, so
+the calibration rule may not have been binding). For GPT-2 medium the same
+size rule, on a grid refined between $100$ and $128$ units after the first
+grid jumped from agreement \CalMedAgreeHundred{} to \CalMedAgreeOneTwoEight{},
+gives $k=\CalMedKEighty$ and $k=\CalMedKNinety$; its mask penalty was not
+recalibrated (the value $10$ of GPT-2 small is used).
+
+\paragraph{Pools and resampling.}
+For the analyses that treat an evaluation pool as the population (templates,
+size rules, rival classes) the pool consists of all evaluation templates of a
+task with a fixed number of prompts each; evaluation samples are drawn from it
+independently with replacement, so that the truth is known exactly. The trial
+folds of the circuit trials, on which exact prompt-level tests are run
+directly, are instead drawn as independent prompts from the mixture ``a trial
+template uniformly at random, then a random fill''.
+
+\paragraph{Compute.}
+All language-model experiments ran on one laptop GPU shared with other
+work; the throughput of the engine was between $60$ and $760$ circuit-prompt
+evaluations per second depending on granularity and load. Several stages of
+the protocol were therefore shortened or dropped, as recorded in
+Appendix~\ref{app:protocol}.

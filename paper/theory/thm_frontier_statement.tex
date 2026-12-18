@@ -1,0 +1,426 @@
+% ===========================================================================
+% Sections L and M of notes/theory_v3.md.
+%   L: the frontier along a path as a distribution function (L.1 a band for
+%      the whole path; L.2 fixed-sequence testing on monotonised scores;
+%      L.3 what the usual rule does and does not guarantee).
+%   M: the unit of replication when discovery algorithms are compared.
+% STATEMENTS for the main text.
+%
+% Proofs are in paper/theory/thm_frontier_proof.tex.
+%
+% Source: notes/theory_v3.md, Sections L and M, in the version corrected by
+% the referee. Changes with respect to the notes:
+%   - L.1: \hat H_n is defined; the range alpha <= 1/2 of Massart's constant
+%     is stated; the reduction to the uniform case covers the discrete
+%     variable K^+; the reading says what the band costs and recommends the
+%     Bonferroni Clopper-Pearson band as the default (lemma, not a theorem);
+%   - L.2: the rule, the rank, the quantity that is bounded and the comparison
+%     with the fixed-sequence rule on raw scores are stated (remark; Wilks);
+%   - L.3: the correction of the notes, tau + (1 - tau)/n, was wrong; the
+%     conformal rank is ceil((n+1) tau), i.e. the threshold tau + tau/n. The
+%     rule, its guarantee in expectation, the exact probability and size of a
+%     shortfall and the failure on raw scores are stated (lemma: conformal
+%     risk control, specialised; remark: order statistics);
+%   - M: the claim "three replicates cannot support any claim" is restricted
+%     to exact sign-flip tests; the estimand is stated; a ceiling on the power
+%     of any test is added (remark; Dietterich).
+% No item of this file is a theorem.
+%
+% Notation: the binomial upper tail \bar B(x;n,q), the rank x_u(n,q) and the
+% usual-rule probability a_n(tau) are those of thm_selection_statement.tex.
+% The path is indexed smallest circuit first; the fixed-sequence rule of
+% thm_selection_statement.tex is applied in the order c_K, c_{K-1}, ..., c_1.
+% In Remark rem:replication-unit the replicates are indexed by l and the
+% number of comparisons is C (r and K are taken by ranks and path lengths).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   def:frontier-setting     Definition  (path, K^+, monotonised scores, H)
+%   lem:frontier-dkw         Lemma       (L.1: DKW band with Massart's constant)
+%   rem:frontier-wilks       Remark      (L.2: fixed sequence = Wilks's limit)
+%   lem:frontier-rank        Lemma       (L.3(a): expectation; conformal risk control)
+%   rem:frontier-shortfall   Remark      (L.3(b)-(d): shortfall; raw scores; table)
+%   rem:replication-unit     Remark      (M: the unit of replication)
+% Labels used from elsewhere:
+%   def:selection-setting, prop:selection-validity, thm:selection-usual
+%                                              (thm_selection_statement.tex)
+%   thm:exact-binomial                         (thm_exact_statement.tex)
+%   thm:template-ceiling                       (thm_templates_statement.tex)
+%   lem:ident-paired                           (thm_identification_statement.tex)
+%   prop:tlimits-contamination, rem:tlimits-ordering
+%                                              (thm_template_limits_statement.tex)
+%   app:frontier, rem:frontier-dkw-use         (thm_frontier_proof.tex)
+% Citation keys: massart1990tight, wilks1941determination,
+%   angelopoulos2024conformal, bahadur1956nonexistence  (in the agreed list);
+%   maurer1995multiple  (used by thm_selection_statement.tex);
+%   dvoretzky1956asymptotic, bates2021distribution, thompson1936confidence,
+%   scheffe1945nonparametric, vovk2005algorithmic, vovk2012conditional,
+%   dietterich1998approximate, hurlbert1984pseudoreplication,
+%   demsar2006statistical, bouthillier2021accounting  (new entries needed).
+% ===========================================================================
+
+\begin{definition}[A path of circuits and its monotonised scores]
+\label{def:frontier-setting}
+Let $c_1,\dots,c_K$ be circuits in an order that is fixed independently of the
+certification sample $Z_1,\dots,Z_n$, which is i.i.d.\ from $P$; typically the
+circuits form a nested path produced by a discovery method on other prompts,
+smallest first, but nestedness is not used. Let the scores be binary. For an
+instance $z$ let
+\[
+K^{+}(z)\;=\;1+\max\big\{k\in\{1,\dots,K\}:\ \varphi(c_k;z)=0\big\},
+\qquad\text{with }\max\emptyset=0,
+\]
+the index that follows the last circuit of the path that fails on $z$. Thus
+$K^{+}(z)\in\{1,\dots,K+1\}$; $K^{+}(z)=K+1$ if and only if $c_K$ fails on
+$z$; and $K^{+}(z)\le k$ if and only if $c_k$ and every later circuit succeed
+on $z$. The \emph{monotonised score} of $c_k$ on $z$ is
+$\ind\{K^{+}(z)\le k\}$. For $k\in\{1,\dots,K+1\}$ put
+\[
+H(k)\;=\;\Prb\big(K^{+}(Z)\le k\big),
+\qquad
+\hat H_n(k)\;=\;\frac1n\,\#\big\{i\le n:\ K^{+}(Z_i)\le k\big\},
+\]
+and let $K^{+}_{(1)}\le\dots\le K^{+}_{(n)}$ be the values
+$K^{+}(Z_1),\dots,K^{+}(Z_n)$ in increasing order. The path is completed by a
+fallback $c_{K+1}$ with $\varphi(c_{K+1};z)=1$ for every $z$, so that
+$\theta(c_{K+1})=1$: the full model, when the score measures agreement with the
+full model. As in Definition~\ref{def:selection-setting}, for every integer $x$,
+$q\in[0,1]$ and $u\in[0,1)$,
+\begin{gather*}
+\bar B(x;n,q)\;=\;\Prb\big(\Bin(n,q)\ge x\big),\\
+x_u(n,q)\;=\;\min\big\{x\in\{1,\dots,n+1\}:\ \bar B(x;n,q)\le u\big\}.
+\end{gather*}
+\end{definition}
+
+Ties cause no ambiguity: the definition uses only the order of the indices,
+repeated circuits are harmless, and several instances may share a value of
+$K^{+}$. The order itself, however, must not be settled with the certification
+sample.
+
+\begin{lemma}[A band for the whole path: the inequality of \citet{dvoretzky1956asymptotic} with the constant of \citet{massart1990tight}]
+\label{lem:frontier-dkw}
+In the setting of Definition~\ref{def:frontier-setting}:
+\begin{enumerate}
+\item[\textup{(i)}] For all $k\in\{1,\dots,K\}$ and all $z$,
+\[
+\ind\{K^{+}(z)\le k\}\;=\;\min_{k\le k'\le K}\varphi(c_{k'};z)\;\le\;\varphi(c_k;z),
+\]
+and the inequality is an equality for every $k$ if and only if
+$k\mapsto\varphi(c_k;z)$ is non-decreasing. Hence $H$ is a distribution
+function on $\{1,\dots,K+1\}$, $H(K)=\theta(c_K)$, and
+\[
+1-\sum_{k'=k}^{K}\big(1-\theta(c_{k'})\big)\;\le\;H(k)\;\le\;\theta(c_k)
+\qquad(k=1,\dots,K).
+\]
+\item[\textup{(ii)}] For every $\alpha\in(0,1/2]$, with
+$\varepsilon_n=\sqrt{\log(1/\alpha)/(2n)}$,
+\[
+\Prb\Big(\forall k\in\{1,\dots,K\}:\ \ \theta(c_k)\;\ge\;H(k)\;\ge\;\hat H_n(k)-\varepsilon_n\Big)\;\ge\;1-\alpha ,
+\]
+whatever the length $K$ of the path.
+\end{enumerate}
+\end{lemma}
+
+Part~(ii) applies a classical inequality to the sample of the values
+$K^{+}(Z_i)$, and the monotonisation of part~(i) is the loss monotonisation
+of \citet[Corollary~1]{angelopoulos2024conformal} and the nested-set device
+of \citet{bates2021distribution}. Nothing in the lemma is new, and three
+things limit its use
+(Remark~\ref{rem:frontier-dkw-use} in Appendix~\ref{app:frontier} gives the
+numbers). First, the band is for the monotonised frequency $\hat H_n(k)$, the
+share of instances on which $c_k$ and every larger circuit of the path
+succeed, and not for the larger quantity $\thetahat_n(c_k)$: subtracting
+$\varepsilon_n$ from $\thetahat_n(c_k)$ does not give a valid band on a
+non-monotone path. Second, the radius does not grow with $K$, but $H$
+shrinks: every larger circuit that fails on instances of its own lowers
+$H(k)$ by their share. Third, the radius is the same at every $k$, so the
+band never certifies more than $1-\varepsilon_n$, which at $\alpha=0.05$ is
+$0.878$ for $n=100$ and $0.961$ for $n=1000$. The Bonferroni
+Clopper--Pearson band of Theorem~\ref{thm:exact-binomial}, with the uniform
+prior on the $K$ circuits, certifies $(\alpha/K)^{1/n}$ for a circuit that is
+perfect on the sample: $0.993$ for $n=1000$ and $K=43$, and still $0.983$ for
+$K=10^{6}$. Near perfect faithfulness, which is where circuits are reported,
+the band of the lemma is the tighter of the two only for paths of
+astronomical length ($K>6.9\times10^{15}$ at $n=1000$ and $\hat H_n=1$,
+against $K>363$ at $\hat H_n=0.90$). The Clopper--Pearson band on the raw
+scores therefore remains the default for a frontier. For a single target
+fixed in advance, the rule of Remark~\ref{rem:frontier-wilks} certifies a
+circuit that is at least as small as the one the band of the lemma certifies.
+
+\begin{remark}[Fixed-sequence testing on monotonised scores is the tolerance limit of \citet{wilks1941determination}]
+\label{rem:frontier-wilks}
+In the setting of Definition~\ref{def:frontier-setting}, let the target
+$\tau\in(0,1)$ and the level $\alpha\in(0,1)$ be fixed in advance, and let
+$x^{*}=x_\alpha(n,\tau)$; thus $x^{*}\le n$ if and only if $\tau^{n}\le\alpha$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{The rule.} Apply the fixed-sequence rule of
+Definition~\ref{def:selection-setting}, which is fixed-sequence testing
+\citep{maurer1995multiple}, to the candidates in the order
+$c_K,c_{K-1},\dots,c_1$, with the monotonised scores in place of the scores
+and with the binomial p-values $\bar B\big(n\hat H_n(k);n,\tau\big)$. It
+reports $c_{\hat k}$ with
+\[
+\hat k\;=\;\min\big\{k:\ n\hat H_n(k)\ge x^{*}\big\}\;=\;K^{+}_{(x^{*})},
+\]
+the $x^{*}$-th smallest of $K^{+}(Z_1),\dots,K^{+}(Z_n)$, and it reports
+nothing if $x^{*}>n$ or $K^{+}_{(x^{*})}=K+1$.
+\item[\textup{(b)}] \emph{Its guarantee is the classical one.} Let
+$x^{*}\le n$ and $k_\tau=\max\{k\in\{0,1,\dots,K\}:H(k)\le\tau\}$, with
+$H(0)=0$. Then
+\[
+\Prb\Big(H\big(K^{+}_{(x^{*})}\big)\le\tau\Big)
+\;=\;\bar B\big(x^{*};n,H(k_\tau)\big)
+\;\le\;\bar B\big(x^{*};n,\tau\big)\;\le\;\alpha .
+\]
+So the probability that a circuit is reported for which $H(\hat k)\le\tau$ is
+at most $\alpha$: except with that probability, the reported circuit and all
+larger circuits of the path succeed together on more than a fraction $\tau$ of
+instances, and in particular $\theta(c_{\hat k})>\tau$. This is the
+distribution-free one-sided tolerance limit of \citet{wilks1941determination},
+equivalently the order-statistic upper confidence bound for the
+$\tau$-quantile of $K^{+}$ \citep{thompson1936confidence}, in the form that is
+valid for distributions with atoms \citep{scheffe1945nonparametric}. The
+identification is exact: the same order statistic and the same binomial
+computation. The sample size below which nothing can be reported,
+$n<\log\alpha/\log\tau$, is that of Wilks: $59$ for $\tau=0.95$ and $299$ for
+$\tau=0.99$ at $\alpha=0.05$, the $59$ of Theorem~\ref{thm:template-ceiling}.
+\item[\textup{(c)}] \emph{It is an interpretation, not a better procedure.}
+The fixed-sequence rule applied in the same order to the raw scores rejects
+whenever the monotonised version does, because
+$n\thetahat_n(c_k)\ge n\hat H_n(k)$. It therefore never reports a larger
+circuit, and the two rules coincide when the scores are monotone along the
+path on every sampled instance.
+\end{enumerate}
+\end{remark}
+
+\begin{lemma}[Expected faithfulness of a rank rule: the conformal risk control of \citet{angelopoulos2024conformal}, specialised]
+\label{lem:frontier-rank}
+In the setting of Definition~\ref{def:frontier-setting}, for an integer
+$r\ge1$ the \emph{rank rule} with rank $r$ selects $c_{\hat k_r}$, where
+\[
+\hat k_r\;=\;
+\begin{cases}
+\min\big\{k\in\{1,\dots,K+1\}:\ n\hat H_n(k)\ge r\big\}\;=\;K^{+}_{(r)}
+&\text{if } r\le n,\\[2pt]
+K+1&\text{if } r>n .
+\end{cases}
+\]
+For a target $\tau\in(0,1)$, three rules are rank rules on the monotonised
+scores:
+\begin{enumerate}
+\item[\textup{(1)}] the usual rule, ``the smallest circuit whose measured
+faithfulness reaches $\tau$'', applied to $\hat H_n$: $r_0=\lceil n\tau\rceil$;
+\item[\textup{(2)}] conformal risk control with the loss
+$\ind\{K^{+}(z)>k\}$ and the risk level $1-\tau$, which selects the smallest
+$k$ with $\frac{n}{n+1}\big(1-\hat H_n(k)\big)+\frac{1}{n+1}\le1-\tau$, that
+is, with $\hat H_n(k)\ge\tau+\tau/n$, and the fallback if there is none:
+$r_c=\lceil(n+1)\tau\rceil$;
+\item[\textup{(3)}] the fixed-sequence rule of
+Remark~\ref{rem:frontier-wilks}: $r=x_\alpha(n,\tau)$.
+\end{enumerate}
+Let $Z_{n+1}$ be a further instance drawn from $P$, independent of the
+sample. For every $r\ge1$ and every law of the scores,
+\begin{align*}
+\Ex\big[\theta(c_{\hat k_r})\big]
+&\;=\;\Prb\big(\varphi(c_{\hat k_r};Z_{n+1})=1\big)\\
+&\;\ge\;\Prb\big(K^{+}(Z_{n+1})\le\hat k_r\big)
+\;=\;\Ex\big[H(\hat k_r)\big]
+\;\ge\;\frac{\min\{r,\,n+1\}}{n+1}.
+\end{align*}
+The first inequality is an equality on a monotone path. The second is an
+equality in the limit of a fine path, on which ties among the $K^{+}(Z_i)$
+have vanishing probability. Consequently the conformal rule has
+$\Ex[\theta(c_{\hat k_{r_c}})]\ge\tau$, and less than $\tau+1/(n+1)$ on a fine
+monotone path, whereas the usual rule guarantees only
+$\Ex[\theta(c_{\hat k_{r_0}})]\ge\tau-\tau/(n+1)$ and can fall below $\tau$:
+on a fine monotone path its expected faithfulness is $90/101=0.891$ for
+$n=100$ and $\tau=0.9$.
+\end{lemma}
+
+The lemma is Theorem~1 of \citet{angelopoulos2024conformal}, applied through
+their Corollary~1 to the monotonised loss with bound $1$; for a zero--one loss
+it is the quantile lemma of split conformal prediction
+\citep{vovk2005algorithmic}. We state it to fix the rule and its correction.
+The correction to the threshold is $\tau/n$; a correction of $(1-\tau)/n$,
+which confuses the target with the risk level, is not enough: for $n=15$ and
+$\tau=0.9$ it gives $r=14$ and, on a fine monotone path, an expected
+faithfulness of $14/16=0.875$. The guarantee
+needs the fallback $c_{K+1}$ and the monotonised scores, and it is a statement
+about an average over certification samples: it does not say that the circuit
+selected from the sample in hand reaches the target.
+
+\begin{remark}[What a rank rule does not guarantee: the probability and the size of a shortfall, from the textbook law of an order statistic]
+\label{rem:frontier-shortfall}
+In the setting of Lemma~\ref{lem:frontier-rank}:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Probability of a shortfall.} Let $1\le r\le n$ and
+let $p_{-}$ be the largest value of $H$ below $\tau$, that is,
+$p_{-}=\max\big(\{0\}\cup\{H(k):1\le k\le K,\ H(k)<\tau\}\big)$. For every law
+of the scores,
+\[
+\Prb\big(\theta(c_{\hat k_r})<\tau\big)
+\;\le\;\Prb\big(H(\hat k_r)<\tau\big)
+\;=\;\bar B\big(r;n,p_{-}\big)
+\;<\;\bar B\big(r;n,\tau\big).
+\]
+The first step is an equality on a monotone path. The supremum of the
+left-hand side over the laws is $\bar B(r;n,\tau)$; it is approached when a
+circuit on a monotone path has faithfulness just below $\tau$, and
+$\Prb\big(\theta(c_{\hat k_r})\le\tau\big)=\bar B(r;n,\tau)$ when a circuit on
+a monotone path has faithfulness exactly $\tau$. For the conformal rule,
+\[
+\Big|\,\bar B\big(r_c;n,\tau\big)-\frac12\,\Big|\;\le\;\frac{1}{\sqrt{n\,\tau(1-\tau)}} ,
+\]
+so the worst-case probability that the selected circuit falls short of the
+target tends to one half: it is $0.451$ for $n=100$ and $\tau=0.9$, $0.485$
+for $n=1000$ and $\tau=0.9$, $0.480$ for $n=1000$ and $\tau=0.95$, and
+$0.4995$ for $n=10^{6}$ and $\tau=0.9$. For the usual rule the first three
+values are $0.583$, $0.527$ and $0.538$ (this is the probability $a_n(\tau)$
+of Theorem~\ref{thm:selection-usual}); for the fixed-sequence rule at
+$\alpha=0.05$ they are $0.024$, $0.049$ and $0.043$, at most $\alpha$ by
+construction. More precisely, if a circuit on a monotone path has
+faithfulness $\tau-a/\sqrt n$ with $a\ge0$ fixed, the conformal rule selects
+it or a smaller circuit with a probability that tends to
+$\Phi\big(-a/\sqrt{\tau(1-\tau)}\big)$ as $n\to\infty$, where $\Phi$ is the
+standard normal distribution function; and for every law and every
+$r\ge n\tau$ the probability of a shortfall is at most
+$\exp\{-n\,\kl(\tau\,\|\,p_{-})\}$.
+\item[\textup{(b)}] \emph{Size of the shortfall.} For $r\ge n\tau$ and
+$t\in(0,\tau)$,
+\[
+\Prb\big(\theta(c_{\hat k_r})<\tau-t\big)
+\;\le\;\exp\big\{-n\,\kl(\tau\,\|\,\tau-t)\big\}
+\;\le\;\exp\big(-2nt^{2}\big).
+\]
+So on monotonised scores the usual rule and the conformal rule are within
+$\sqrt{\log(1/\alpha)/(2n)}$ of the target with probability at least
+$1-\alpha$. On a fine monotone path, with the conformal rule at $n=100$ and
+$\tau=0.9$, the probabilities that the selected circuit has faithfulness below
+$0.88$ and below $0.85$ are $0.226$ and $0.055$, and the mean shortfall
+$\Ex(\tau-\theta(c_{\hat k}))^{+}$ is $0.011$.
+\item[\textup{(c)}] \emph{Raw scores.} None of the above, and not
+Lemma~\ref{lem:frontier-rank}, holds for the same rules applied to the raw
+sample means $\thetahat_n(c_k)$ on a non-monotone path
+\citep[Proposition~1]{angelopoulos2024conformal}. With $K$ circuits of
+faithfulness $\tau-0.02$ and mutually independent scores below the fallback,
+$n=400$ and $\tau=0.9$, the usual rule on the raw scores selects one of them
+with probability $0.73$ for $K=10$ ($0.62$ with the conformal threshold) and
+$1.00$ for $K=100$, where its expected faithfulness is $0.88<\tau$. The
+conformal rule on the monotonised scores has expected faithfulness $0.989$
+and a shortfall probability of $0.093$, whatever $K$. On raw scores the
+probability of a shortfall therefore approaches one, not one half.
+\end{enumerate}
+The four rules side by side, on monotonised scores and for $\alpha=0.05$. The
+entries are the rank $r$, the lower bound $r/(n+1)$ on the expected
+faithfulness, and the worst-case probability $\bar B(r;n,\tau)$ of a
+shortfall; the last rule is the band of Lemma~\ref{lem:frontier-dkw}, used
+to certify $\tau$, for which $r>n$ at $n=100$.
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+\hline
+ & \multicolumn{3}{c}{$n=100,\ \tau=0.9$} & \multicolumn{3}{c}{$n=1000,\ \tau=0.95$}\\
+rank of the rule & $r$ & $\frac{r}{n+1}$ & $\bar B(r;n,\tau)$ & $r$ & $\frac{r}{n+1}$ & $\bar B(r;n,\tau)$\\
+\hline
+usual, $\lceil n\tau\rceil$ & $90$ & $0.891$ & $0.583$ & $950$ & $0.9491$ & $0.538$\\
+conformal, $\lceil(n+1)\tau\rceil$ & $91$ & $0.901$ & $0.451$ & $951$ & $0.9500$ & $0.480$\\
+fixed sequence, $x_\alpha(n,\tau)$ & $96$ & $0.950$ & $0.024$ & $962$ & $0.9610$ & $0.043$\\
+band, $\lceil n(\tau+\varepsilon_n)\rceil$ & $103$ & \multicolumn{2}{c}{nothing certified} & $989$ & $0.9880$ & $1.4\times10^{-11}$\\
+\hline
+\end{tabular}
+\end{center}
+\end{remark}
+
+Parts (a) and (b) are the textbook distribution of an order statistic: for a
+continuous distribution function $F$, $F(X_{(r)})$ has the
+Beta$(r,n-r+1)$ distribution, so that
+$\Prb(F(X_{(r)})<\tau)=\bar B(r;n,\tau)$. The difference between a guarantee
+in expectation and a guarantee that holds with high probability over the
+certification sample is the difference between marginal and
+training-conditional validity in conformal prediction
+\citep{vovk2012conditional,bates2021distribution}. What the table adds is
+their side-by-side reading for the choice of a circuit: the usual rule and its
+conformal correction choose a circuit that misses the target about half the
+time in the worst case, by an amount of order $n^{-1/2}$, whereas the
+fixed-sequence rule buys an error probability of at most $\alpha$ with a
+higher rank: $6$ more at $n=100$ and $12$ more at $n=1000$ in the table,
+about $1.645\sqrt{n\tau(1-\tau)}$ at $\alpha=0.05$.
+
+\begin{remark}[The unit of replication depends on what is compared; the distinction of \citet{dietterich1998approximate}]
+\label{rem:replication-unit}
+Two different questions are asked with the same numbers.
+\begin{enumerate}
+\item[\textup{(1)}] \emph{Which of these two circuits is more faithful?} The
+circuits are fixed, the evaluation prompts are the sample, and the exact
+paired test of Lemma~\ref{lem:ident-paired} answers the question.
+\item[\textup{(2)}] \emph{Which discovery algorithm returns more faithful
+circuits?} A replicate is one independent draw of the discovery set, and of
+the seed, on which both algorithms are run and the returned circuits are
+evaluated; $D_\ell$ is the measured difference in held-out faithfulness in
+replicate $\ell$. Evaluation prompts are sub-samples within a replicate.
+\end{enumerate}
+\citet{dietterich1998approximate} draws the same line between classifiers and
+learning algorithms, and lists the choice of the training set and the internal
+randomness as sources of variation that can be measured only by running the
+algorithm repeatedly; treating sub-samples as replicates is pseudo-replication
+\citep{hurlbert1984pseudoreplication}. For question~(2), with $s$ independent
+replicates $D_1,\dots,D_s$ with a common law:
+\begin{enumerate}
+\item[\textup{(a)}] Under the null hypothesis that the two algorithms are
+exchangeable, or only that $\Prb(D_\ell>0)\le\Prb(D_\ell<0)$, the sign test
+with p-value $\bar B\big(W;s',\tfrac12\big)$, where $s'$ is the number of
+replicates with $D_\ell\ne0$ and $W$ the number with $D_\ell>0$, is valid
+whatever the law of the differences. Its smallest attainable p-value is $2^{-s'}$,
+and the same is true of the Wilcoxon signed-rank test and of the sign-flip
+permutation test. So no test of this kind can reject at the one-sided level
+$0.05$ with fewer than five untied replicates ($2^{-4}=0.0625$,
+$2^{-5}=0.031$); six are needed for a two-sided test, or for two comparisons
+at level $0.025$ each; and $\lceil\log_2(C/\alpha)\rceil$ are needed with a
+Bonferroni correction over $C$ comparisons ($8$ for $C=10$ and $\alpha=0.05$).
+\item[\textup{(b)}] Any test, randomised or not, that has level $\alpha$
+whenever $\Prb(D_\ell>0)\le1/2$ has power at most
+$\alpha\,(2q)^{s}\le\alpha\,2^{s}$ against an alternative with
+$\Prb(D_\ell>0)=q\ge1/2$: at most $0.40$ with three replicates at
+$\alpha=0.05$, a value attained by the randomised sign test. For the null
+hypothesis $\Ex D_\ell\le0$ with differences in $[-1,1]$, the power against an
+alternative with $\Ex D_\ell=g>0$ is at most $\alpha\,(1+g)^{s}$, as in
+Remark~\ref{rem:tlimits-ordering}: $0.067$ with
+three replicates and $0.081$ with five for $g=0.1$, and $30$ replicates are
+needed before this ceiling reaches $0.8$.
+\item[\textup{(c)}] A $t$ test can reject with three replicates, but it is
+valid only under normality, which three numbers cannot support. At the
+nominal one-sided level $0.05$ its size is $2^{-3}=0.125$ for $s=3$ when
+$D_\ell$ takes two values symmetric about zero with probability $1/2$ each;
+and when $D_\ell$ has mean zero and takes a positive value with probability
+$0.9$ and a negative one with probability $0.1$, its size is $0.9^{3}=0.73$
+for $s=3$ and $0.9^{5}=0.59$ for $s=5$.
+\item[\textup{(d)}] Prompt-level tests answer question~(1) and are not valid
+for question~(2). In a simulation in which two algorithms have the same
+distribution of the faithfulness of the returned circuit (mean $0.90$,
+standard deviation $0.03$), a paired test over the pooled evaluation prompts
+declares the first algorithm better at the one-sided level $0.05$ in $17\%$
+to $49\%$ of studies, more often the more evaluation prompts are used and no
+less often with more replicates. The replicate-level sign test does so in
+none of the studies for $s\le4$, in $2$--$3\%$ for $s=5$ and in $1$--$2\%$ for
+$s=10$.
+\item[\textup{(e)}] If all replicates share one evaluation sample, the test is
+valid conditionally on that sample, and the conclusion concerns faithfulness
+as measured on it. Overlapping sub-samples of one pool are not independent
+replicates. If only the seed varies, the conclusion is conditional on the
+discovery set.
+\end{enumerate}
+\end{remark}
+
+Comparing learning algorithms across repeated runs, rather than across
+evaluation instances, is recommended by \citet{bouthillier2021accounting};
+rank-based tests across data sets are recommended by
+\citet{demsar2006statistical}. The floor $2^{-s}$ is textbook, and the ceiling in~(b) is the contamination argument of
+Proposition~\ref{prop:tlimits-contamination}, with replicates in place of
+templates, which goes back to the impossibility theorem of
+\citet{bahadur1956nonexistence}. The consequence for
+circuit discovery is practical. A comparison of two discovery methods from one
+run each is a comparison of two circuits, however many evaluation prompts are
+used. And with three replicates no sign, signed-rank or permutation test can
+reject at the $5\%$ level, and no test that is valid without an assumption on
+the shape of the law has power above $0.40$, whereas a $t$ test that rejects
+rests on an assumption that three numbers cannot check.

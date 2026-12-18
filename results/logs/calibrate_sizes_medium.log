@@ -1,0 +1,25 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+  k=   2  agreement 0.541
+  k=   4  agreement 0.541
+  k=   6  agreement 0.541
+  k=   8  agreement 0.544
+  k=  10  agreement 0.541
+  k=  12  agreement 0.578
+  k=  16  agreement 0.581
+  k=  20  agreement 0.578
+  k=  24  agreement 0.556
+  k=  32  agreement 0.512
+  k=  40  agreement 0.500
+  k=  48  agreement 0.512
+  k=  64  agreement 0.588
+  k=  80  agreement 0.616
+  k= 100  agreement 0.738
+  k= 128  agreement 0.903
+  k= 160  agreement 0.925
+  k= 192  agreement 0.988
+  k= 224  agreement 0.994
+  k= 256  agreement 0.997
+  k= 320  agreement 0.994
+  k= 408  agreement 1.000
+k80 = 128, k90 = 128 (N = 408); wrote results/calibration/gpt2-medium/sizes_ioi_layer.json

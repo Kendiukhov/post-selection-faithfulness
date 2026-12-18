@@ -1,0 +1,129 @@
+\section{Templates are the unit of replication}
+\label{sec:templates}
+
+Everything so far concerns new prompts from the distribution that was
+sampled. In circuit studies that distribution is a handful of templates with
+random fills, and the conclusions are stated about the task. A circuit that
+is perfect on ten thousand fills of fifteen frames has been tested on fifteen
+things. This section says what fifteen things can certify.
+
+\paragraph{The template model.}
+A template $t$ has a fill distribution; a circuit $c$ has mean score $\mu(t)$
+on the prompts of template $t$. Templates are drawn from a population $\Pi$,
+and the estimand is
+\[
+\thetanew(c)\;=\;\Ex_{T\sim\Pi}\big[\mu(T)\big],
+\]
+the faithfulness on a prompt of a new template, every template counting
+once. The data are $G$ templates $T_1,\dots,T_G$, drawn independently, with
+$k_g\ge1$ prompts from template $T_g$ drawn independently of the other
+templates; $k_g$ may not depend on the scores of template $T_g$; and the
+circuit is fixed independently of all $G$ templates. Let $\bar M_g$ be the
+mean score on template $T_g$ and $\bar M$ the unweighted mean of
+$\bar M_1,\dots,\bar M_G$
+(Definition~\ref{def:template-model}). The population $\Pi$ is a modelling
+assumption: the templates of a study are written by its authors, and
+$\thetanew$ refers to further templates produced in the same way and passing
+the same screen.
+
+\begin{proposition}[A certificate for new templates]
+\label{main:template-bound}
+In the template model, for scores in $[0,1]$ and every $\delta\in(0,1)$,
+\[
+\Prb\big(\thetanew<L_G(\bar M;\delta)\big)\;\le\;\delta,
+\qquad
+L_G(x;\delta)=\inf\big\{p\le x:\ G\,\kl(x\,\|\,p)\le\log(1/\delta)\big\}.
+\]
+$L_G(x;\delta)\le\delta^{1/G}$, with equality only when every prompt of every
+template succeeds.
+\end{proposition}
+
+This is Hoeffding's inequality \citep{hoeffding1963probability} applied to
+the $G$ template means; the content is the unit
+(Theorem~\ref{thm:template-bound}). The assumptions are not decorative: at
+nominal level $0.05$ the certificate errs with probability $0.19$ if the same
+fills are reused in every template and the score depends on the fill, with
+probability $0.50$ if prompts are pooled and one template contributes most of
+them, and with probability at least $0.5$ if the circuit was chosen on other
+prompts of the same templates (Remark~\ref{rem:template-assumptions}). The
+last case has a practical consequence: \emph{for a claim about new templates,
+discovery and evaluation must be split between templates, not between prompts
+of the same templates.} A product-form bound that is never smaller than $L_G$
+and, unlike it, gains from several prompts per template is given in
+Proposition~\ref{prop:template-product}; we report both.
+
+\begin{theorem}[The template ceiling]
+\label{main:ceiling}
+Let the scores be binary, let the number of prompts of each template be fixed
+in advance, and let a lower bound for $\thetanew$ be valid at level $\alpha$
+under every law of the template model. For a circuit that succeeds on every
+prompt of all $G$ templates, a deterministic bound is at most
+$\alpha^{1/G}$, however many prompts each template contributes, and a
+randomised bound exceeds any value $\tau\in(0,1)$ with probability at most
+$\alpha/\tau^{G}$ over its randomisation. A deterministic bound that is
+monotone in the scores is at most $\alpha^{1/G}$ on every data set. The
+certificate of Proposition~\ref{main:template-bound} attains the value
+$\alpha^{1/G}$.
+\end{theorem}
+
+At $\alpha=0.05$ the ceiling for deterministic procedures is $0.82$ for
+$G=15$ templates and $0.90$ for $G=30$; certifying $0.95$ takes at least $59$
+templates and $0.99$ takes $299$. The mathematics is the zero-failure
+binomial bound, the ``rule of three'' \citep{hanley1983nothing}: when a
+template is either perfect or hopeless the data are $G$ coin flips with
+success probability $\thetanew$, and that least favourable case belongs to
+every distribution-free template model (Theorem~\ref{thm:template-ceiling},
+which also shows that the bound for randomised procedures cannot be
+improved). The ceiling is a statement about procedures that assume nothing
+about how a circuit's score varies across templates. A cluster-robust $t$
+interval or a prompt-level exact bound reports more than $\alpha^{1/G}$, and
+is simply not valid on such data. An explicit assumption changes the limit.
+If the intra-template correlation is at most $0.5$ and every template
+contributes the same number $k\ge10$ of prompts, no deterministic procedure
+that is valid under that assumption reports more than about $0.90$ at $G=15$
+for a circuit that succeeds on every prompt, against $0.82$ without the
+assumption (Proposition~\ref{prop:template-icc-ceiling}). This is an upper
+bound only: we give no procedure that attains it, and a bound on the
+correlation is an assumption about templates that have not been seen.
+
+\begin{proposition}[Ordering two circuits on new templates]
+\label{main:template-order}
+Let a test of $H_0\colon\thetanew(a)\le\thetanew(b)$ have level $\alpha$
+under every law of the template model, and let $D_g$ be the difference
+between the mean scores of $a$ and $b$ on template $T_g$. Under any law with
+$\Delta_{\mathrm{new}}=\thetanew(a)-\thetanew(b)>0$, the power of the test is
+at most $\alpha(1+\Delta_{\mathrm{new}})^{G}$. The randomised product test,
+which rejects with probability $\min\{1,\alpha\prod_{g}(1+D_g)\}$, has level
+$\alpha$ under every law, and when every $D_g$ equals $\Delta_{\mathrm{new}}$
+its power is $\min\{1,\alpha(1+\Delta_{\mathrm{new}})^{G}\}$: the bound is
+attained. Its non-randomised version, which rejects when
+$\prod_{g}(1+D_g)\ge1/\alpha$, also has level $\alpha$ under every law; when
+every $D_g$ equals $\Delta_{\mathrm{new}}$, its power is one if
+$\alpha(1+\Delta_{\mathrm{new}})^{G}\ge1$ and zero otherwise.
+\end{proposition}
+
+Power $0.8$ at $\alpha=0.05$ thus requires $(1+\Delta_{\mathrm{new}})^G\ge16$:
+fifteen templates cannot order two circuits with that power unless they
+differ by more than $0.20$ on new templates, and $150$ templates unless they
+differ by more than $0.018$. These conditions are necessary under every law.
+In the most favourable case, where every $D_g$ equals $\Delta_{\mathrm{new}}$,
+they also suffice for the randomised product test: at
+$(1+\Delta_{\mathrm{new}})^G=16$ it has power exactly $0.8$, whereas its
+non-randomised version has power zero, because $0.05\cdot16<1$. When the
+difference varies across templates far more templates are needed
+(Proposition~\ref{prop:tlimits-contamination} and
+Remarks~\ref{rem:tlimits-ordering} and~\ref{rem:tlimits-sharp}). The argument
+is the mixture construction of \citet{bahadur1956nonexistence}: a small proportion of templates on which the
+ranking is reversed is undetectable in a small sample of templates and
+changes the mean.
+
+\paragraph{Consequences for practice.}
+Every paired guarantee of Sections~\ref{sec:methods} and~\ref{sec:components}
+has a template-level version: replace the per-prompt differences by
+per-template mean differences and the exact sign test by a product test,
+which is valid by Markov's inequality whatever the distribution of the
+differences (Lemma~\ref{lem:trials-betting}; the experiments report both levels
+side by side). The price is the one the propositions state. With the numbers
+of templates in common use, a claim about a task can be a statement that a
+circuit is good, to a precision of about $3/G$, and little can be said about
+which of two good circuits is better.

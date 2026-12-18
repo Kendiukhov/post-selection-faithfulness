@@ -1,0 +1,23 @@
+[gpt2/greater_than] atp_k80: 20 distinct circuits of 48 units, median Jaccard 0.85; agreement 0.980-0.992; pairs with gap>=0.01: 0.06; separated at n=100: 0.0, at n=1000: 0.8145454545454545; misranked at n=100: 0.06181818181818182
+[gpt2/greater_than] atp_k90: 20 distinct circuits of 64 units, median Jaccard 0.88; agreement 0.980-0.995; pairs with gap>=0.01: 0.09; separated at n=100: 0.012500000000000002, at n=1000: 0.8980555555555555; misranked at n=100: 0.06666666666666667
+[gpt2/greater_than] ig_k80: 20 distinct circuits of 48 units, median Jaccard 0.88; agreement 0.989-0.993; pairs with gap>=0.01: 0.00; separated at n=100: None, at n=1000: None; misranked at n=100: None
+[gpt2/greater_than] ig_k90: 20 distinct circuits of 64 units, median Jaccard 0.88; agreement 0.988-0.995; pairs with gap>=0.01: 0.00; separated at n=100: None, at n=1000: None; misranked at n=100: None
+[gpt2/greater_than] class 'all' (m=100): arg-max set 12/11/4 (union/split/leader), eps-best 89 (true 87), template-level 90; core of eps-best 18 units
+[gpt2/greater_than] class 'k80' (m=42): arg-max set 41/42/41 (union/split/leader), eps-best 42 (true 42), template-level 42; core of eps-best 31 units
+[gpt2/greater_than] class 'k90' (m=52): arg-max set 40/40/40 (union/split/leader), eps-best 42 (true 42), template-level 42; core of eps-best 38 units
+[gpt2/ioi] atp_k80: 20 distinct circuits of 48 units, median Jaccard 0.75; agreement 0.477-0.861; pairs with gap>=0.01: 0.95; separated at n=100: 0.6517955801104972, at n=1000: 0.9229558011049724; misranked at n=100: 0.043397790055248624
+[gpt2/ioi] atp_k90: 20 distinct circuits of 64 units, median Jaccard 0.73; agreement 0.646-0.940; pairs with gap>=0.01: 0.93; separated at n=100: 0.48725988700564976, at n=1000: 0.853276836158192; misranked at n=100: 0.07415254237288135
+[gpt2/ioi] ig_k80: 20 distinct circuits of 48 units, median Jaccard 0.81; agreement 0.868-0.929; pairs with gap>=0.01: 0.71; separated at n=100: 0.06970149253731343, at n=1000: 0.6518656716417911; misranked at n=100: 0.16458955223880598
+[gpt2/ioi] ig_k90: 20 distinct circuits of 64 units, median Jaccard 0.80; agreement 0.914-0.954; pairs with gap>=0.01: 0.55; separated at n=100: 0.06543269230769232, at n=1000: 0.6814903846153845; misranked at n=100: 0.14278846153846153
+[gpt2/ioi] class 'all' (m=117): arg-max set 1/1/1 (union/split/leader), eps-best 1 (true 1), template-level 28; core of eps-best 156 units
+[gpt2/ioi] class 'k38' (m=10): arg-max set 2/2/2 (union/split/leader), eps-best 3 (true 2), template-level 3; core of eps-best 32 units
+[gpt2/ioi] class 'k80' (m=42): arg-max set 5/5/6 (union/split/leader), eps-best 20 (true 5), template-level 22; core of eps-best 33 units
+[gpt2/ioi] class 'k90' (m=52): arg-max set 16/17/19 (union/split/leader), eps-best 23 (true 16), template-level 28; core of eps-best 35 units
+[gpt2/sva] atp_k80: 20 distinct circuits of 48 units, median Jaccard 0.88; agreement 0.001-0.998; pairs with gap>=0.01: 0.85; separated at n=100: 0.4968827160493827, at n=1000: 0.9770679012345679; misranked at n=100: 0.007839506172839506
+[gpt2/sva] atp_k90: 20 distinct circuits of 64 units, median Jaccard 0.83; agreement 0.001-0.999; pairs with gap>=0.01: 0.63; separated at n=100: 0.508625, at n=1000: 0.9859166666666666; misranked at n=100: 0.005083333333333333
+[gpt2/sva] ig_k80: 12 distinct circuits of 48 units, median Jaccard 0.92; agreement 0.999-1.000; pairs with gap>=0.01: 0.00; separated at n=100: None, at n=1000: None; misranked at n=100: None
+[gpt2/sva] ig_k90: 17 distinct circuits of 64 units, median Jaccard 0.94; agreement 0.999-1.000; pairs with gap>=0.01: 0.00; separated at n=100: None, at n=1000: None; misranked at n=100: None
+[gpt2/sva] class 'all' (m=86): arg-max set 46/46/46 (union/split/leader), eps-best 62 (true 52), template-level 64; core of eps-best 18 units
+[gpt2/sva] class 'k80' (m=33): arg-max set 16/16/16 (union/split/leader), eps-best 24 (true 17), template-level 27; core of eps-best 36 units
+[gpt2/sva] class 'k90' (m=48): arg-max set 29/29/29 (union/split/leader), eps-best 34 (true 33), template-level 34; core of eps-best 43 units
+wrote results/rivals_analysis/rivals.json

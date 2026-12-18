@@ -1,0 +1,439 @@
+% ===========================================================================
+% Theorem E: risk-controlling choice of a circuit by fixed-sequence testing.
+% PROOFS for the appendix (statements: paper/theory/thm_selection_statement.tex).
+%
+% Contents
+%   1. Lemma lem:selection-pvalues       (both p-values are valid)
+%   2. Proposition prop:selection-validity (validity of the certified rule)
+%   3. The claims made in Remark rem:selection-limits
+%   4. Theorem thm:selection-usual        (what the usual rule does)
+%   5. Proposition prop:selection-power   (power)
+%   6. Corollary cor:selection-templates  (new templates)
+%   7. Proposition prop:selection-quota   (fixed quota per template)
+%   8. Remark rem:selection-multistart    (several starting points; with proof)
+%
+% Source: notes/theory_v2.md, Theorem E, in the version corrected by the
+% referee. Every number quoted in the statements was recomputed exactly
+% (binomial tails; no Monte Carlo).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   rem:selection-multistart                              (remark)
+%   eq:selection-inversion, eq:selection-monotone,
+%   eq:selection-first-null, eq:selection-chernoff        (equations)
+% Labels used from elsewhere:
+%   def:selection-setting, lem:selection-pvalues, prop:selection-validity,
+%   rem:selection-limits, thm:selection-usual, prop:selection-power,
+%   cor:selection-templates, prop:selection-quota
+%                                        (thm_selection_statement.tex)
+%   def:template-model                   (thm_templates_statement.tex)
+% Citation keys: hoeffding1963probability (in the agreed list);
+%   kaas1980mean, shevtsova2011absolute, hoeffding1956distribution (NOT in
+%   the agreed list: needed by the proofs as corrected by the referee;
+%   bibliography entries must be added).
+% ===========================================================================
+
+\subsection{Proof of Lemma~\ref{lem:selection-pvalues}}
+
+\paragraph{Part (i)}
+The map $x\mapsto\bar B(x;N,\tau)$ is non-increasing on $\{0,1,\dots,N+1\}$,
+with $\bar B(0;N,\tau)=1$ and $\bar B(N+1;N,\tau)=0$. Let $u\in[0,1)$ and
+write $x_u=x_u(N,\tau)$; the minimum that defines it exists because
+$\bar B(N+1;N,\tau)=0\le u$. For $x\in\{0,1,\dots,N\}$,
+\begin{equation}
+\label{eq:selection-inversion}
+\bar B(x;N,\tau)\le u\quad\Longleftrightarrow\quad x\ge x_u .
+\end{equation}
+Indeed, if $x\ge x_u$ then $\bar B(x;N,\tau)\le\bar B(x_u;N,\tau)\le u$ by
+monotonicity. Conversely, if $\bar B(x;N,\tau)\le u$ then $x\ge1$, because
+$\bar B(0;N,\tau)=1>u$, so $x$ belongs to the set of which $x_u$ is the
+minimum. This is the first assertion.
+
+Next, let $U_1,\dots,U_N$ be i.i.d.\ uniform on $[0,1]$. For each $q\in[0,1]$
+the variable $\sum_{i=1}^{N}\ind\{U_i\le q\}$ has the $\Bin(N,q)$ distribution,
+and it is non-decreasing in $q$. Hence
+\begin{equation}
+\label{eq:selection-monotone}
+q\mapsto\bar B(x;N,q)\ \text{ is non-decreasing on } [0,1]
+\text{ for every integer } x .
+\end{equation}
+Now let the $Y_i$ be i.i.d.\ Bernoulli$(\mu)$ with $\mu\le\tau$, so that
+$X\sim\Bin(N,\mu)$. For $u=1$ there is nothing to prove. For $u\in[0,1)$,
+by \eqref{eq:selection-inversion} and \eqref{eq:selection-monotone},
+\begin{align*}
+\Prb\big(\bar B(X;N,\tau)\le u\big)&=\Prb(X\ge x_u)=\bar B(x_u;N,\mu)\\
+&\le\bar B(x_u;N,\tau)=s(N,\tau,u)\;\le\;u ,
+\end{align*}
+and the first inequality is an equality when $\mu=\tau$.
+
+\paragraph{Part (ii)}
+For $u=1$ there is nothing to prove; let $u\in[0,1)$. The map
+$y\mapsto\kl(y\,\|\,\tau)$ is continuous on $[\tau,1]$, with value $0$ at
+$y=\tau$ and $\log(1/\tau)$ at $y=1$, and it is strictly increasing there,
+because its derivative $\log\big(y(1-\tau)/(\tau(1-y))\big)$ is positive on
+$(\tau,1)$. Consequently $p\ge\exp\{-N\log(1/\tau)\}=\tau^{N}$ always. If
+$u<\tau^{N}$ the event $\{p\le u\}$ is therefore empty. Otherwise
+$0<\log(1/u)\le N\log(1/\tau)$, and there is a unique $y_u\in(\tau,1]$ with
+$N\,\kl(y_u\,\|\,\tau)=\log(1/u)$. Since $p=1>u$ when $\bar Y\le\tau$, and
+since $\kl(\cdot\,\|\,\tau)$ is increasing on $[\tau,1]$,
+\[
+\{p\le u\}=\big\{\bar Y>\tau,\ N\,\kl(\bar Y\,\|\,\tau)\ge\log(1/u)\big\}
+=\{\bar Y\ge y_u\}.
+\]
+If $\mu=0$ then $\bar Y=0$ almost surely, and this event has probability $0$
+because $y_u>\tau>0$. Let $\mu>0$, and put $t=y_u-\mu$; then $0<t\le1-\mu$,
+because $\mu\le\tau<y_u\le1$. For independent $[0,1]$-valued variables,
+identically distributed or not, \citet[Thm.~1]{hoeffding1963probability}
+shows that
+\begin{equation}
+\label{eq:selection-chernoff}
+\Prb(\bar Y\ge\mu+t)\;\le\;\exp\{-N\,\kl(\mu+t\,\|\,\mu)\}
+\end{equation}
+for $0<t<1-\mu$. The same inequality holds for $t=1-\mu$: by independence and
+by the inequality between the geometric and the arithmetic mean,
+\begin{align*}
+\Prb(\bar Y\ge1)&=\prod_{i=1}^{N}\Prb(Y_i=1)\le\prod_{i=1}^{N}\Ex Y_i\\
+&\le\Big(\frac1N\sum_{i=1}^{N}\Ex Y_i\Big)^{N}=\mu^{N}
+=\exp\{-N\,\kl(1\,\|\,\mu)\}.
+\end{align*}
+Finally, for fixed $y\in(0,1]$ the map $q\mapsto\kl(y\,\|\,q)$ is
+non-increasing on $(0,y]$, because its derivative $(q-y)/(q(1-q))$ is
+non-positive for $0<q\le y$, $q<1$. Since $0<\mu\le\tau<y_u$, we obtain
+$\kl(y_u\,\|\,\mu)\ge\kl(y_u\,\|\,\tau)$, and by
+\eqref{eq:selection-chernoff} with $\mu+t=y_u$,
+\[
+\Prb(p\le u)=\Prb(\bar Y\ge y_u)\le\exp\{-N\,\kl(y_u\,\|\,\mu)\}
+\le\exp\{-N\,\kl(y_u\,\|\,\tau)\}=u .
+\]
+
+\paragraph{The consequence for the certification setting}
+In the setting of Definition~\ref{def:selection-setting}, let
+$k\in\mathcal{T}$. Conditionally on $\mathcal{F}_{\mathrm{disc}}$, the scores
+$\varphi(c_k;Z_1),\dots,\varphi(c_k;Z_n)$ are i.i.d.\ with values in $[0,1]$
+and mean $\theta_k\le\tau$, and they are Bernoulli$(\theta_k)$ when the score
+is binary. Parts (i) and (ii) with $N=n$ and $Y_i=\varphi(c_k;Z_i)$ give the
+claim for the two p-values. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:selection-validity}}
+
+\paragraph{Part (a)}
+If $\mathcal{T}$ is empty, so is the event. Otherwise, because $k_0$ is the
+smallest element of $\mathcal{T}$,
+\begin{equation}
+\label{eq:selection-first-null}
+\big\{\exists\,k\le\hat K_\alpha:\ k\in\mathcal{T}\big\}
+=\{\hat K_\alpha\ge k_0\}
+=\{p_1\le\alpha,\dots,p_{k_0}\le\alpha\}.
+\end{equation}
+For the first equality: if $k\in\mathcal{T}$ and $k\le\hat K_\alpha$, then
+$k_0\le k\le\hat K_\alpha$; conversely, if $\hat K_\alpha\ge k_0$, take
+$k=k_0$. The second equality is the definition of $\hat K_\alpha$. The event
+on the right of \eqref{eq:selection-first-null} is contained in
+$\{p_{k_0}\le\alpha\}$, which has probability at most $\alpha$ by
+Lemma~\ref{lem:selection-pvalues}, because $k_0\in\mathcal{T}$.
+
+\paragraph{Part (b)}
+On $\{\hat K_\alpha\ge1\}$ both $\hat K_\alpha$ and $J$ are indices that do
+not exceed $\hat K_\alpha$. Hence the events
+$\{\hat K_\alpha\ge1,\ \hat K_\alpha\in\mathcal{T}\}$ and
+$\{\hat K_\alpha\ge1,\ J\in\mathcal{T}\}$ are contained in the event of
+part~(a), whatever the rule that selects $J$. The complement of the event of
+part~(a) is the event that $\theta_k>\tau$ for every $k\le\hat K_\alpha$.
+
+\paragraph{Part (c)}
+The argument for parts (a) and (b) uses the definition of $\hat K_\alpha$ and
+the single inequality $\Prb(p_{k_0}\le\alpha)\le\alpha$, which concerns the
+marginal law of one p-value. It uses neither the joint law of the p-values,
+nor any relation between the $\theta_k$, nor the value of $K$.
+
+\paragraph{Part (d)}
+Write $x_\alpha=x_\alpha(n,\tau)$. For $k<k_0$ we have $\theta_k=1$, hence
+$X_k=n$ almost surely and $p_k=\bar B(n;n,\tau)=\tau^{n}$; and
+$X_{k_0}\sim\Bin(n,\tau)$. If $\tau^{n}\le\alpha$, the event on the right of
+\eqref{eq:selection-first-null} coincides almost surely with
+$\{p_{k_0}\le\alpha\}$, which has probability $s(n,\tau,\alpha)$ by
+Lemma~\ref{lem:selection-pvalues}(i). If $\tau^{n}>\alpha$, then
+$\bar B(x;n,\tau)\ge\tau^{n}>\alpha$ for every $x\le n$, so that
+$x_\alpha=n+1$ and $s(n,\tau,\alpha)=0$; and $p_{k_0}\ge\tau^{n}>\alpha$, so
+that the event is empty. In both cases the probability in part~(a) equals
+$s(n,\tau,\alpha)$.
+
+The inequality $s(n,\tau,\alpha)\le\alpha$ holds by definition. Moreover
+$\bar B(x_\alpha-1;n,\tau)>\alpha$: by the minimality of $x_\alpha$ if
+$x_\alpha\ge2$, and because $\bar B(0;n,\tau)=1$ if $x_\alpha=1$. Since
+$\bar B(x_\alpha-1;n,\tau)-\bar B(x_\alpha;n,\tau)=\Prb\big(\Bin(n,\tau)=x_\alpha-1\big)$,
+\begin{align*}
+s(n,\tau,\alpha)&=\bar B(x_\alpha-1;n,\tau)-\Prb\big(\Bin(n,\tau)=x_\alpha-1\big)\\
+&>\alpha-\max_{0\le x\le n}\Prb\big(\Bin(n,\tau)=x\big),
+\end{align*}
+which is the lower bound of part~(d). \hfill$\square$
+
+\subsection{The claims made in Remark~\ref{rem:selection-limits}}
+
+\emph{Item (1).} If every candidate has $\theta_k\le\tau$, then
+$\{\hat K_\alpha\ge1\}\subseteq\{\theta(c_{\hat K_\alpha})\le\tau\}$, so the
+conditional probability equals $1$ whenever $\Prb(\hat K_\alpha\ge1)>0$.
+
+\emph{Item (3).} Let the $K$ candidates have mutually independent binary
+scores and $\theta_k=\tau$ for every $k$, and let the fixed-sequence rule be
+applied after the candidates have been sorted by decreasing $\thetahat_k$. The
+candidate that is tested first then has the smallest of the $K$ p-values, so a
+circuit is reported if and only if $\min_kp_k\le\alpha$; and every circuit
+that can be reported misses the target. By
+Lemma~\ref{lem:selection-pvalues}(i), $\Prb(p_k\le\alpha)=s(n,\tau,\alpha)$
+for each $k$, and by independence the probability of a report is
+$1-\big(1-s(n,\tau,\alpha)\big)^{K}$. For $n=200$, $\tau=0.8$ and
+$\alpha=0.05$, $s(n,\tau,\alpha)=0.0430$, and the probability is $0.828$ for
+$K=40$.
+
+\emph{Item (4).} The binomial p-value satisfies
+$\bar B(X_k;n,\tau)\ge\bar B(n;n,\tau)=\tau^{n}$, and the other p-value is at
+least $\tau^{n}$ by the proof of Lemma~\ref{lem:selection-pvalues}(ii). Hence
+$\hat K_\alpha\ge1$ requires $\tau^{n}\le\alpha$, that is,
+$n\ge\log(1/\alpha)/\log(1/\tau)$. At $\alpha=0.05$ the right-hand side is
+$58.4$ for $\tau=0.95$ and $298.1$ for $\tau=0.99$. \hfill$\square$
+
+\subsection{Proof of Theorem~\ref{thm:selection-usual}}
+
+\paragraph{Part (a)}
+Since $0<\tau<1$, $\Prb(\Bin(n,\tau)=x)>0$ for every $x\in\{0,\dots,n\}$, so
+$x\mapsto\bar B(x;n,\tau)$ is strictly decreasing on $\{0,1,\dots,n+1\}$.
+Moreover $0<n\tau<n$, so $x^{\ast}=\lceil n\tau\rceil$ belongs to
+$\{1,\dots,n\}$, and $a_n(\tau)=\bar B(x^{\ast};n,\tau)$. As $X_k$ is an
+integer,
+\begin{align*}
+\thetahat_k\ge\tau&\iff X_k\ge n\tau\iff X_k\ge x^{\ast}\\
+&\iff\bar B(X_k;n,\tau)\le\bar B(x^{\ast};n,\tau)
+\iff p_k\le a_n(\tau),
+\end{align*}
+the third equivalence by strict monotonicity. Therefore
+$\hat K^{\mathrm{stop}}=\hat K_{a_n(\tau)}$. The identity
+\eqref{eq:selection-first-null} uses no property of the level, so it holds
+with $a_n(\tau)$ in place of $\alpha$:
+\begin{align*}
+\big\{\exists\,k\le\hat K^{\mathrm{stop}}:\ \theta_k\le\tau\big\}
+&=\{p_1\le a_n(\tau),\dots,p_{k_0}\le a_n(\tau)\}\\
+&=\{\thetahat_1\ge\tau,\dots,\thetahat_{k_0}\ge\tau\}.
+\end{align*}
+This event is contained in $\{\thetahat_{k_0}\ge\tau\}$, whose probability is
+$\Prb\big(\Bin(n,\theta_{k_0})\ge n\tau\big)=a_n(\theta_{k_0},\tau)$ because
+$X_{k_0}\sim\Bin(n,\theta_{k_0})$. Finally
+$a_n(\theta,\tau)=\bar B(x^{\ast};n,\theta)$ is non-decreasing in $\theta$ by
+\eqref{eq:selection-monotone}, and $\theta_{k_0}\le\tau$, so
+$a_n(\theta_{k_0},\tau)\le a_n(\tau)$. If $k_0=1$ and $\theta_1=\tau$, the
+event is $\{\thetahat_1\ge\tau\}$, of probability $a_n(\tau)$, and both
+inequalities are equalities.
+
+\paragraph{Part (b)}
+If $\theta_k$ is non-increasing in $k$, then $k\in\mathcal{T}$ and $k'\ge k$
+imply $\theta_{k'}\le\theta_k\le\tau$, so that
+$\mathcal{T}=\{k_0,\dots,K\}$. Suppose now that
+$\mathcal{T}=\{k_0,\dots,K\}$. Then $\hat K^{\mathrm{last}}\in\mathcal{T}$ if
+and only if $\hat K^{\mathrm{last}}\ge k_0$, that is, if and only if
+$\thetahat_k\ge\tau$ for some $k\ge k_0$. This is the displayed identity. For
+each $k\ge k_0$,
+$\Prb(\max_{j\ge k_0}\thetahat_j\ge\tau)\ge\Prb(\thetahat_k\ge\tau)=a_n(\theta_k,\tau)$,
+which gives the lower bound; the upper bound is the union bound. If the scores
+are nested, $\thetahat_k\le\thetahat_{k_0}$ for every $k\ge k_0$, the maximum
+is $\thetahat_{k_0}$, and the probability is $a_n(\theta_{k_0},\tau)$. If $r$
+candidates in $\mathcal{T}$ have $\theta_k=\tau$ and mutually independent
+scores, the $r$ events $\{\thetahat_k<\tau\}$ are independent and each has
+probability $1-a_n(\tau)$, so that
+$\Prb(\max_{k\ge k_0}\thetahat_k\ge\tau)\ge1-\big(1-a_n(\tau)\big)^{r}$. In the
+example with $K=2$, $\theta_1\le\tau$ and $\theta_2=1$, we have
+$\mathcal{T}=\{1\}$ and $\thetahat_2=1\ge\tau$ almost surely, so
+$\hat K^{\mathrm{last}}=2\notin\mathcal{T}$ almost surely.
+
+\paragraph{Part (c)(i)}
+Let $X\sim\Bin(n,\tau)$, and call $m$ a median of $X$ if
+$\Prb(X\le m)\ge1/2$ and $\Prb(X\ge m)\ge1/2$; at least one median exists.
+Every median $m$ of the $\Bin(n,q)$ distribution satisfies
+$\lfloor nq\rfloor\le m\le\lceil nq\rceil$ \citep{kaas1980mean}. Hence, when
+$n\tau$ is an integer, $n\tau$ is the only median of $X$, and in particular
+$\Prb(X\ge n\tau)\ge1/2$. If this probability were equal to $1/2$, we would
+have $\Prb(X\le n\tau-1)=1/2$ and
+$\Prb(X\ge n\tau-1)\ge\Prb(X\ge n\tau)=1/2$, so that $n\tau-1$ would be a
+second median. Therefore $a_n(\tau)=\Prb(X\ge n\tau)>1/2$. As a check, we
+computed $a_n(k/n)$ for all $2\le n\le3000$ and $1\le k\le n-1$: the smallest
+value is $0.50687$, at $(n,k)=(3000,1000)$, and the largest is $0.75$, at
+$(n,k)=(2,1)$.
+
+\paragraph{Part (c)(ii)}
+Let $Y_1,\dots,Y_n$ be i.i.d.\ with mean $\theta$, variance $\sigma^2>0$ and
+$\rho=\Ex|Y_1-\theta|^3<\infty$, and let $F_n$ be the distribution function of
+$\sqrt n\,(\bar Y-\theta)/\sigma$. The Berry--Esseen inequality with the
+constant of \citet{shevtsova2011absolute} states that
+\[
+\sup_{x\in\mathbb{R}}\big|F_n(x)-\Phi(x)\big|\;\le\;\frac{0.4748\,\rho}{\sigma^3\sqrt n}.
+\]
+For Bernoulli$(\theta)$ variables, $\sigma^2=\theta(1-\theta)$ and
+$\rho=\theta(1-\theta)^3+(1-\theta)\theta^3=\theta(1-\theta)\big(\theta^2+(1-\theta)^2\big)$,
+so the right-hand side is the quantity
+$\varepsilon_n(\theta)=0.4748\big(\theta^2+(1-\theta)^2\big)/\sqrt{n\,\theta(1-\theta)}$
+of the statement. Put $x=\sqrt n\,(\tau-\theta)/\sigma$. Then
+$a_n(\theta,\tau)=\Prb\big(\sqrt n\,(\thetahat-\theta)/\sigma\ge x\big)=1-F_n(x-)$,
+where $\thetahat$ is the mean of $n$ i.i.d.\ Bernoulli$(\theta)$ variables and
+$F_n(x-)=\lim_{y\uparrow x}F_n(y)$. Since
+$|F_n(y)-\Phi(y)|\le\varepsilon_n(\theta)$ for every $y<x$ and $\Phi$ is
+continuous, $|F_n(x-)-\Phi(x)|\le\varepsilon_n(\theta)$. As
+$1-\Phi(x)=\Phi(-x)$,
+\[
+\big|a_n(\theta,\tau)-\Phi(-x)\big|=\big|\Phi(x)-F_n(x-)\big|\le\varepsilon_n(\theta),
+\qquad -x=\frac{\sqrt n\,(\theta-\tau)}{\sqrt{\theta(1-\theta)}} .
+\]
+
+\paragraph{Part (c)(iii)}
+By the lower bound of part~(b), in which $k=k_0$ is one of the indices, the
+probability in question is at least $a_n(\theta_{k_0},\tau)$. By part~(c)(ii)
+with $\theta=\theta_{k_0}\in(0,1)$, this is at least the displayed expression.
+Suppose now that $\theta_{k_0}=\tau-h\sqrt{\tau(1-\tau)/n}$ with $\tau$ and
+$h$ fixed. Then $\theta_{k_0}\to\tau\in(0,1)$ as $n\to\infty$, so that
+$\varepsilon_n(\theta_{k_0})\to0$ and
+\[
+\frac{\sqrt n\,(\tau-\theta_{k_0})}{\sqrt{\theta_{k_0}(1-\theta_{k_0})}}
+=h\,\sqrt{\frac{\tau(1-\tau)}{\theta_{k_0}(1-\theta_{k_0})}}
+\;\longrightarrow\;h ,
+\]
+and the claim follows from the continuity of $\Phi$. \hfill$\square$
+
+\paragraph{The numerical values quoted after the theorem}
+If $n(1-\tau)<1$ then $n-1<n\tau<n$, so $\lceil n\tau\rceil=n$ and
+$a_n(\tau)=\Prb(\Bin(n,\tau)=n)=\tau^{n}$; this covers
+$a_{10}(0.99)=0.99^{10}=0.904$, $a_{19}(0.95)=0.95^{19}=0.377$ and the case
+$n=2$, $\tau\downarrow1/2$, where $a_2(\tau)=\tau^2\downarrow0.25$. For
+$n=199$ and $\tau=0.99$, $\lceil n\tau\rceil=198$ and
+$a_{199}(0.99)=0.99^{199}+199\cdot0.01\cdot0.99^{198}=0.407$. Finally
+$\Phi(-0.5)=0.309$ and $\Phi(-1.645)=0.050$.
+
+\subsection{Proof of Proposition~\ref{prop:selection-power}}
+
+Let $t_1=\sqrt{\log(1/\alpha)/(2n)}$ and $t_2=\sqrt{\log(k/\beta)/(2n)}$; both
+are positive.
+
+\emph{Step 1: both p-values satisfy
+$p_j\le\exp\{-n\,\kl(\thetahat_j\,\|\,\tau)\}$ whenever $\thetahat_j>\tau$.}
+For the second p-value this is an equality. For the binomial p-value, apply
+\eqref{eq:selection-chernoff} to $n$ i.i.d.\ Bernoulli$(\tau)$ variables: for
+every integer $x$ with $\tau<x/n\le1$,
+$\bar B(x;n,\tau)\le\exp\{-n\,\kl(x/n\,\|\,\tau)\}$. Take $x=X_j$.
+
+\emph{Step 2: $\kl(q\,\|\,\tau)\ge2(q-\tau)^2$ for $\tau<q\le1$.} For fixed
+$q\in(0,1]$ the function $g(t)=\kl(q\,\|\,t)-2(q-t)^2$ is continuous on
+$(0,q]$, with $g(q)=0$, and its derivative on $(0,q)$ is
+\[
+g'(t)=\frac{t-q}{t(1-t)}+4(q-t)=\frac{(t-q)(1-2t)^2}{t(1-t)}\;\le\;0 .
+\]
+Hence $g\ge0$ on $(0,q]$. By Steps 1 and 2, on the event
+$\{\thetahat_j\ge\tau+t_1\}$,
+\[
+p_j\le\exp\{-2n(\thetahat_j-\tau)^2\}\le\exp\{-2nt_1^2\}=\alpha .
+\]
+
+\emph{Step 3.} By Hoeffding's inequality
+\citep[Thm.~2]{hoeffding1963probability}, applied to the variables
+$1-\varphi(c_j;Z_i)$,
+\[
+\Prb\big(\thetahat_j\le\theta_j-t_2\big)\le\exp\{-2nt_2^2\}=\frac{\beta}{k}
+\qquad\text{for each } j\le k .
+\]
+Outside the union of these $k$ events, which has probability at most $\beta$,
+the assumption on $\theta_j$ gives
+$\thetahat_j>\theta_j-t_2\ge\tau+t_1$ for every $j\le k$, hence
+$p_j\le\alpha$ for every $j\le k$, hence $\hat K_\alpha\ge k$.
+
+\emph{Nested scores.} If $\varphi(c_j;z)\ge\varphi(c_k;z)$ for all $z$ and
+all $j\le k$, then $\thetahat_j\ge\thetahat_k$ for $j\le k$. Each of the two
+p-values is a non-increasing function of the sample mean: $\bar B(x;n,\tau)$
+is non-increasing in $x$, and the second p-value equals $1$ for
+$\thetahat\le\tau$ and decreases from $1$ on $[\tau,1]$. Therefore
+$p_j\le p_k$ for $j\le k$, and $\{\hat K_\alpha\ge k\}=\{p_k\le\alpha\}$.
+Steps 1 to 3 for the single index $j=k$, with $t_2$ replaced by
+$\sqrt{\log(1/\beta)/(2n)}$, give $\Prb(p_k\le\alpha)\ge1-\beta$ under the
+condition $\theta_k\ge\tau+t_1+\sqrt{\log(1/\beta)/(2n)}$. \hfill$\square$
+
+\subsection{Proof of Corollary~\ref{cor:selection-templates}}
+
+Let $\bar M_g(c_k)$ be the mean of the scores of $c_k$ over the prompts of the
+$g$th certification template, so that
+$\bar M(c_k)=G^{-1}\sum_{g=1}^{G}\bar M_g(c_k)$, as in
+Definition~\ref{def:template-model}. The candidates and the numbers of
+prompts do not depend on the certification templates, and by assumption (A1)
+the templates, each with its prompts, are independent of one another. Hence,
+for each $k$, the
+template means $\bar M_1(c_k),\dots,\bar M_G(c_k)$ are independent and take
+values in $[0,1]$. Conditionally on the $g$th template
+its prompts are i.i.d.\ from its fill distribution, so the conditional
+expectation of $\bar M_g(c_k)$ is the mean score of $c_k$ on that template,
+and the expectation of this mean over the distribution of templates is
+$\thetanew(c_k)$ by definition. Thus $\Ex\bar M_g(c_k)=\thetanew(c_k)$ for
+every $g$, although the $\bar M_g(c_k)$ are not identically distributed when
+the numbers of prompts differ.
+
+If $\thetanew(c_k)\le\tau$, Lemma~\ref{lem:selection-pvalues}(ii) with $N=G$
+and $Y_g=\bar M_g(c_k)$, whose average is $\bar M(c_k)$, gives
+$\Prb(p_k\le u)\le u$ for every $u\in[0,1]$. The proof
+of Proposition~\ref{prop:selection-validity}(a)--(c) uses only this property of
+the p-values of the candidates that miss the target, so it applies with
+$\mathcal{T}=\{k:\thetanew(c_k)\le\tau\}$. The proof of
+Proposition~\ref{prop:selection-power} uses the identity
+$p_j=\exp\{-G\,\kl(\bar M(c_j)\,\|\,\tau)\}$ for $\bar M(c_j)>\tau$, Step~2,
+and Hoeffding's inequality for the average of $G$ independent $[0,1]$-valued
+variables, which does not require them to be identically distributed; for
+nested scores, $\bar M_g(c_j)\ge\bar M_g(c_k)$ for every $g$ and $j\le k$, so
+$\bar M(c_j)\ge\bar M(c_k)$. It therefore applies with $G$ in place of $n$ and
+$\thetanew(c_j)$ in place of $\theta_j$. Finally $p_k\ge\tau^{G}$, as in the
+proof of Lemma~\ref{lem:selection-pvalues}(ii), so $\hat K_\alpha\ge1$
+requires $\tau^{G}\le\alpha$. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:selection-quota}}
+
+Fix $k$ with $\bar\theta_k\le\tau$ and write $S=X_k$: the number of successes
+in $n$ independent trials with success probabilities
+$q_{k,1},\dots,q_{k,n}$, so that $\Ex S=n\bar\theta_k$. Let $u<a_n(\tau)$ and
+$x_u=x_u(n,\tau)$. By \eqref{eq:selection-inversion},
+$\{p_k\le u\}=\{S\ge x_u\}$. With $x^{\ast}=\lceil n\tau\rceil$ as in the proof
+of Theorem~\ref{thm:selection-usual}(a),
+$\bar B(x_u;n,\tau)\le u<a_n(\tau)=\bar B(x^{\ast};n,\tau)$, and
+$\bar B(\cdot\,;n,\tau)$ is non-increasing, so $x_u>x^{\ast}$. Hence
+\[
+x_u-1\;\ge\;\lceil n\tau\rceil\;\ge\;n\tau\;\ge\;n\bar\theta_k .
+\]
+For the number $S$ of successes in $n$ independent trials with mean number of
+successes $n\bar\theta$, and for every integer $c$ with
+$n\bar\theta\le c\le n$, \citet[Thms.~4 and~5]{hoeffding1956distribution}
+shows that $\Prb(S\le c)\ge\Prb\big(\Bin(n,\bar\theta)\le c\big)$ (in his
+Theorem~5 take the lower limit $b=0$). With $c=x_u-1$ and
+\eqref{eq:selection-monotone},
+\[
+\Prb(p_k\le u)=1-\Prb(S\le x_u-1)\le\bar B(x_u;n,\bar\theta_k)
+\le\bar B(x_u;n,\tau)\le u .
+\]
+If $\alpha<a_n(\tau)$, this gives $\Prb(p_k\le\alpha)\le\alpha$ for every $k$
+with $\bar\theta_k\le\tau$, which is the only property of the p-values used in
+the proof of Proposition~\ref{prop:selection-validity}(a)--(c).
+
+\emph{The restriction on $u$ cannot be dropped.} Let $n=2$,
+$\tau\in(1/2,1)$, $q_{k,1}=1$ and $q_{k,2}=2\tau-1$, so that
+$\bar\theta_k=\tau$. Then $S\ge1$ almost surely, and for
+$u=\bar B(1;2,\tau)=1-(1-\tau)^2<1$ we get
+$\Prb(p_k\le u)=\Prb(S\ge1)=1>u$. Here $a_2(\tau)=\tau^2<u$. \hfill$\square$
+
+\subsection{Several starting points}
+
+\begin{remark}[A fixed sequence with several starting points]
+\label{rem:selection-multistart}
+The fixed-sequence rule stops at the first candidate that it cannot certify, which
+is costly when the frontier is not monotone. The following variant protects
+against a dip at the price of a factor $J$ in the level. Fix, as part of
+$\mathcal{F}_{\mathrm{disc}}$, starting indices
+$1\le s_1<\dots<s_J\le K$. For each $j$ apply the fixed-sequence rule at
+level $\alpha/J$ to the sequence $c_{s_j},c_{s_j+1},\dots,c_K$, and let
+$\mathcal{R}_j$ be the set of indices that it rejects. Then
+\[
+\Prb\big(\exists\,k\in\mathcal{R}_1\cup\dots\cup\mathcal{R}_J:\ \theta_k\le\tau\big)\;\le\;\alpha .
+\]
+Indeed, by Proposition~\ref{prop:selection-validity}(a) applied to the
+sequence that starts at $s_j$, the $j$th run rejects a candidate that misses
+the target with probability at most $\alpha/J$, and the claim follows from
+the union bound over $j$.
+\end{remark}

@@ -1,0 +1,34 @@
+{
+ "alpha": 0.05,
+ "R": 500,
+ "rows": [
+  {
+   "n": 400,
+   "m": 5,
+   "theta": 0.9,
+   "excluded_by_leader_bet": 0.012,
+   "eliminated_in_race": 0.014
+  },
+  {
+   "n": 2000,
+   "m": 5,
+   "theta": 0.9,
+   "excluded_by_leader_bet": 0.03,
+   "eliminated_in_race": 0.026
+  },
+  {
+   "n": 2000,
+   "m": 40,
+   "theta": 0.9,
+   "excluded_by_leader_bet": 0.032,
+   "eliminated_in_race": 0.018
+  },
+  {
+   "n": 2000,
+   "m": 40,
+   "theta": 0.5,
+   "excluded_by_leader_bet": 0.024,
+   "eliminated_in_race": 0.018
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+ioi: attribution cache (2048, 408) in 217s
+  95 circuits requested, 53 distinct; ACDC 0s, masks 0s

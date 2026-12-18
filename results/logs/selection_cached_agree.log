@@ -1,0 +1,4 @@
+[ioi_all] n=  250 optimism=+0.0059 | fixed best: wald 1.000 exact 1.000 | arg-max: wald 0.154 exact-marginal 0.882 union-exact 1.000 (L=0.9618) eb 0.9023 boot 0.996 (L=0.9773) split-exact 0.998 split-wald 0.718 | bound classical 0.1250 paired-local 0.0620 (19s)
+[ioi_all] n= 1000 optimism=+0.0005 | fixed best: wald 1.000 exact 1.000 | arg-max: wald 0.850 exact-marginal 0.898 union-exact 1.000 (L=0.9903) eb 0.9757 boot 0.992 (L=0.9950) split-exact 1.000 split-wald 0.902 | bound classical 0.0603 paired-local 0.0136 (53s)
+[ioi_all] n= 2000 optimism=+0.0000 | fixed best: wald 1.000 exact 1.000 | arg-max: wald 0.992 exact-marginal 0.992 union-exact 1.000 (L=0.9951) eb 0.9878 boot 0.992 (L=0.9978) split-exact 0.996 split-wald 0.976 | bound classical 0.0422 paired-local 0.0039 (86s)
+wrote results/selection/selection_cached_agree.json

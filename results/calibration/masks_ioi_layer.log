@@ -1,0 +1,8 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+{"engine": "layer", "lam": 0.1, "steps": 300, "kept": 137, "N": 156, "kept_fraction": 0.8782, "agree_disc": 0.998, "agree_fresh": 0.998, "nld_disc": 1.0057, "nld_fresh": 1.0065, "kl_fresh": 0.0019, "seconds_learn": 165.2952, "seconds_eval": 30.8923, "n_disc": 512, "n_fresh": 512}
+{"engine": "layer", "lam": 0.3, "steps": 300, "kept": 99, "N": 156, "kept_fraction": 0.6346, "agree_disc": 0.9902, "agree_fresh": 0.9863, "nld_disc": 0.9677, "nld_fresh": 0.9645, "kl_fresh": 0.0128, "seconds_learn": 93.3839, "seconds_eval": 25.2394, "n_disc": 512, "n_fresh": 512}
+{"engine": "layer", "lam": 1.0, "steps": 300, "kept": 72, "N": 156, "kept_fraction": 0.4615, "agree_disc": 0.9668, "agree_fresh": 0.9668, "nld_disc": 0.9163, "nld_fresh": 0.9332, "kl_fresh": 0.031, "seconds_learn": 114.8027, "seconds_eval": 40.2972, "n_disc": 512, "n_fresh": 512}
+{"engine": "layer", "lam": 3.0, "steps": 300, "kept": 58, "N": 156, "kept_fraction": 0.3718, "agree_disc": 0.9395, "agree_fresh": 0.9512, "nld_disc": 0.7896, "nld_fresh": 0.7873, "kl_fresh": 0.0721, "seconds_learn": 122.9306, "seconds_eval": 44.663, "n_disc": 512, "n_fresh": 512}
+{"engine": "layer", "lam": 10.0, "steps": 300, "kept": 38, "N": 156, "kept_fraction": 0.2436, "agree_disc": 0.7852, "agree_fresh": 0.7559, "nld_disc": 0.6342, "nld_fresh": 0.598, "kl_fresh": 0.2356, "seconds_learn": 126.7803, "seconds_eval": 37.656, "n_disc": 512, "n_fresh": 512}
+chosen penalty for layer: 3.0

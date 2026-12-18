@@ -1,0 +1,676 @@
+% ===========================================================================
+% Section I: sharper statements for the confidence set of Theorem D.
+%   I.1  what the confidence set certifies about components (core, hull,
+%        excluded components) at each threshold;
+%   I.2  the resolution of the exact paired test: the discordance information
+%        and explicit finite-sample two-sided bounds;
+%   I.3  a split-sample test that needs no enumeration of the class.
+% STATEMENTS for the main text.
+%
+% Proofs, one auxiliary lemma, the exact computations and the simulation
+% designs are in paper/theory/thm_resolution_proof.tex.
+%
+% Source: notes/theory_v3.md, Section I, in the version corrected by the
+% referee. Changes with respect to the notes: I.1 is completed by the dual
+% statement for excluded components, by the joint statement and by a lemma
+% that counts the best circuits needed as witnesses; the factor N is replaced
+% by q = min(m, max(2, N0)); what each of the three thresholds certifies is
+% spelled out. I.2: the binomial sandwich is a lemma with its correct sources
+% and with the side condition W > D/2 built into the statistic; the sentence
+% "the rest is the law of large numbers" is replaced by explicit two-sided
+% finite-sample bounds; the rate for leaving the set is I*(c), the largest
+% information over ALL better rivals, not I(c; c*); the (1 + o(1)) law is a
+% remark, attributed (Bahadur slope), with its regime and three examples that
+% show the regime is needed. I.3 is a remark (data splitting), with the
+% conditions that the notes left implicit and what breaks without them.
+%
+% Notation that differs from the notes and from the referee's text:
+%   the threshold of the set is a general t in (0,1) with l = log(1/t), as in
+%   Theorem thm:ident-power (the referee's text has t = alpha/(m-1) only; the
+%   proofs are unchanged, and the case t = alpha is needed for the split
+%   test); the number of hypotheses better than c is m_c (the referee's K_c
+%   clashes with the core K*); k_1, k_2 are as in the referee's text and
+%   (m-1)t is written out (the referee's rho is the win probability in
+%   thm_necessity_proof.tex); the binomial upper tail is \bar B(x;N,q), as in
+%   thm_identification_statement.tex; the class of the split test is
+%   \mathcal{A} and the rival is \hat s.
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   def:resolution-components  Definition   (best circuits; core, hull,
+%                                            excluded components; N0 and q)
+%   lem:resolution-witness     Lemma        (I.1.A: number of witnesses)
+%   prop:resolution-core       Proposition  (I.1: what each threshold certifies)
+%   rem:resolution-core        Remark       (exact price, step-down, size of
+%                                            the gain, other sets)
+%   def:resolution-info        Definition   (discordance information I(c;b),
+%                                            I*(c), m_c)
+%   lem:resolution-tail        Lemma        (I.2.A: two-sided binomial tail;
+%                                            classical)
+%   prop:resolution-finite     Proposition  (I.2: finite-sample resolution)
+%   cor:resolution-eps         Corollary    (I.2: explicit two-sided form)
+%   rem:resolution-law         Remark       (the asymptotic law, its regime,
+%                                            special cases; attributed)
+%   rem:resolution-split       Remark       (I.3: the split-sample test)
+%   rem:resolution-split-scope Remark       (I.3: what it gives, what it needs)
+%   eq:resolution-pi, eq:resolution-info, eq:resolution-sandwich,
+%   eq:resolution-pvalue, eq:resolution-exclusion, eq:resolution-n,
+%   eq:resolution-change, eq:resolution-survival, eq:resolution-lawdisplay
+% Labels used from elsewhere:
+%   sec:setup                                   (paper/body.tex);
+%   def:ident-set, lem:ident-paired, prop:ident-validity, rem:ident-scope,
+%   thm:ident-power, thm:ident-lower, eq:ident-info, eq:ident-n
+%                                    (thm_identification_statement.tex);
+%   def:exact-bounds                 (thm_exact_statement.tex);
+%   rem:necessity-reading            (thm_necessity_statement.tex);
+%   app:resolution-core, app:resolution-law, app:resolution-split
+%                                    (thm_resolution_proof.tex).
+% Citation keys: berger1982multiparameter, gupta1965multiple,
+%   hsu1984constrained, kim2025locally, cover2006elements (in the agreed
+%   list); hoeffding1963probability (already in paper/references.bib);
+%   mcnemar1947note, clopper1934use, holm1979simple, hsu1981simultaneous
+%   (used by other files of paper/theory); fisher2019all, hansen2011model,
+%   futschik1995confidence, macwilliams1977theory, bahadur1960stochastic,
+%   bahadur1967rates, bahadur1971some, raghavachari1970theorem,
+%   connor1987sample, miettinen1968matched, saad2023covariance,
+%   kaufmann2016complexity, cox1975note, wasserman2020universal,
+%   kim2024dimension, meinshausen2009pvalues (NOT in the agreed list: the
+%   referee asks for these attributions; bibliography entries must be added).
+% ===========================================================================
+
+\begin{definition}[Best circuits; core, hull and excluded components of a confidence set]
+\label{def:resolution-components}
+In the setting of Definition~\ref{def:ident-set}, let every hypothesis be a
+set of components, $c\subseteq[N]=\{1,\dots,N\}$, different hypotheses being
+different sets (the component-subset hypotheses of Section~\ref{sec:setup}).
+Let $\mathcal{M}^{\star}$ be the set of maximisers of $\theta$ over $\Cclass$,
+the \emph{best circuits}, and let
+\[
+K^{\star}=\bigcap_{g\in\mathcal{M}^{\star}}g,
+\qquad
+H^{\star}=\bigcup_{g\in\mathcal{M}^{\star}}g,
+\qquad
+s^{\star}=\big|H^{\star}\setminus K^{\star}\big| .
+\]
+A component is \emph{necessary within the class} if it belongs to $K^{\star}$,
+that is, to every best circuit; $H^{\star}$ is the set of components that
+belong to at least one best circuit; and $s^{\star}=0$ exactly when the best
+circuit is unique. Let $N_0$ be the number of components that belong to at
+least one hypothesis of $\Cclass$ but not to every hypothesis of $\Cclass$, so
+that $s^{\star}\le N_0\le N$, and let
+\[
+q=\min\big\{m,\ \max(2,N_0)\big\}.
+\]
+For a threshold $t\in(0,\tfrac12]$, for which $\Chat_t$ is not empty
+(Proposition~\ref{prop:ident-validity}(iii)), let
+\[
+\widehat K_t=\bigcap_{a\in\Chat_t}a,
+\qquad
+\widehat H_t=\bigcup_{a\in\Chat_t}a,
+\qquad
+\widehat E_t=[N]\setminus\widehat H_t
+\]
+be the \emph{core}, the \emph{hull} and the set of \emph{excluded components}
+of the confidence set.
+\end{definition}
+
+The core is what one would like to report as the components that the
+behaviour needs, and the excluded components as those that it does not use.
+Proposition~\ref{prop:resolution-core} states at which threshold each of the
+two readings is warranted; the answer is not the threshold $\alpha/(m-1)$ of
+$\Chat$.
+
+\begin{lemma}[Number of witnesses]
+\label{lem:resolution-witness}
+Let $\mathcal{G}$ be a non-empty finite family of subsets of $[N]$, with
+intersection $K$ and union $H$, and let $s=|H\setminus K|$. If $s=0$, then
+$\mathcal{G}=\{K\}$. If $s\ge1$:
+\begin{enumerate}
+\item[\textup{(i)}] there is $\mathcal{F}_1\subseteq\mathcal{G}$ with at most
+$\min\{|\mathcal{G}|,s\}$ members whose intersection is $K$;
+\item[\textup{(ii)}] there is $\mathcal{F}_2\subseteq\mathcal{G}$ with at most
+$\min\{|\mathcal{G}|,s\}$ members whose union is $H$;
+\item[\textup{(iii)}] there is $\mathcal{F}\subseteq\mathcal{G}$ with at most
+$\min\{|\mathcal{G}|,\max(2,s)\}$ members whose intersection is $K$ and whose
+union is $H$.
+\end{enumerate}
+The bound in \textup{(iii)} is attained by
+$\mathcal{G}=\{\emptyset,\{1\}\}$, for which $s=1$ and both members are
+needed.
+\end{lemma}
+
+The lemma counts the best circuits that must be retained for the core and the
+hull of a confidence set to be right: one for each component on which the best
+circuits disagree, however many best circuits there are.
+
+\begin{proposition}[What the confidence set certifies about components]
+\label{prop:resolution-core}
+In the setting of Definition~\ref{def:resolution-components}, let
+$t\in(0,\tfrac12]$, and let
+\[
+k_1=\min\big\{|\mathcal{M}^{\star}|,\ \max(1,s^{\star})\big\},
+\qquad
+k_2=
+\begin{cases}
+1&\text{if }s^{\star}=0,\\
+\min\big\{|\mathcal{M}^{\star}|,\ \max(2,s^{\star})\big\}&\text{otherwise.}
+\end{cases}
+\]
+Whatever the dependence between the scores of different hypotheses:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{One best circuit at a time.} For every
+$\cstar\in\mathcal{M}^{\star}$,
+\[
+\Prb\big(\widehat K_t\subseteq\cstar\subseteq\widehat H_t\big)\ \ge\ 1-(m-1)\,t .
+\]
+Consequently
+$\Prb\big(\widehat K_t\subseteq H^{\star}\ \text{and}\ \widehat E_t\cap K^{\star}=\emptyset\big)\ge 1-(m-1)\,t$.
+\item[\textup{(b)}] \emph{Core alone; excluded components alone.}
+\begin{align*}
+\Prb\big(\widehat K_t\subseteq K^{\star}\big)&\ \ge\ 1-k_1(m-1)\,t,\\
+\Prb\big(\widehat E_t\cap H^{\star}=\emptyset\big)&\ \ge\ 1-k_1(m-1)\,t .
+\end{align*}
+\item[\textup{(c)}] \emph{Core and excluded components jointly.}
+\[
+\Prb\big(\widehat K_t\subseteq K^{\star}\ \text{and}\ \widehat E_t\cap H^{\star}=\emptyset\big)\ \ge\ 1-k_2(m-1)\,t .
+\]
+\item[\textup{(d)}] \emph{All best circuits.}
+$\Prb\big(\mathcal{M}^{\star}\subseteq\Chat_t\big)\ge 1-|\mathcal{M}^{\star}|\,(m-1)\,t$,
+and on the event $\{\mathcal{M}^{\star}\subseteq\Chat_t\}$ the events of
+\textup{(a)}--\textup{(c)} occur.
+\end{enumerate}
+Here $k_1\le k_2\le q$ and $|\mathcal{M}^{\star}|\le m$. Hence, for every level
+$\alpha\in(0,1)$, with $\alpha\le\tfrac12$ if $m=2$, each of the following
+three statements holds with probability at least $1-\alpha$, simultaneously
+for all components:
+\begin{enumerate}
+\item[\textup{(1)}] \emph{at the threshold $t=\alpha/(m-1)$} (the set
+$\Chat$): every component of the core belongs to at least one best circuit,
+and every excluded component is missing from at least one best circuit, that
+is, it is not necessary;
+\item[\textup{(2)}] \emph{at the threshold $t=\alpha/(q(m-1))$}: every
+component of the core is necessary, and every excluded component belongs to
+no best circuit;
+\item[\textup{(3)}] \emph{at the threshold $t=\alpha/(m(m-1))$} (the set
+$\Chat_{\mathrm{all}}$): every best circuit belongs to the set, and therefore
+the conclusions of \textup{(1)} and \textup{(2)} hold as well.
+\end{enumerate}
+If $N\ge2$, then $q\le N$, and \textup{(2)} also holds at the smaller
+threshold $\alpha/(N(m-1))$. For every $N\ge1$, each of the two halves of
+\textup{(2)}, taken separately, holds at the threshold $\alpha/(N(m-1))$;
+for $N=1$ the two halves need not hold jointly at that threshold.
+\end{proposition}
+
+The proposition is elementary, and its ingredients are classical. Declaring a
+component necessary when every hypothesis that lacks it has been excluded is,
+for that component, an intersection--union test
+\citep{berger1982multiparameter} of the hypothesis `some best circuit lacks
+it'; the factor $q$ is a Bonferroni correction over components; and the count
+$m-1$ for each best circuit is that of Proposition~\ref{prop:ident-validity}
+\citep{gupta1965multiple,hsu1981simultaneous,hsu1984constrained}. The
+estimand, the components used by every best member of a class, is the
+analogue for circuits of the reliance of all well-performing models on a
+variable \citep{fisher2019all}, and sets that cover all best indices at once,
+as in \textup{(3)}, are in
+\citet{futschik1995confidence}, \citet{hansen2011model} and
+\citet{kim2025locally}; we are not aware of a published statement about the
+intersection of the members of such a set. What matters in practice is the
+difference between \textup{(1)} and \textup{(2)}: the set $\Chat$ does not
+certify that its core is necessary. With twelve exactly tied circuits
+$c_j=[12]\setminus\{j\}$, for which no component is necessary, the core of
+$\Chat$ contains a component in $24\%$ of samples at $\alpha=0.05$, against
+$3\%$ at the threshold of \textup{(2)}; with fifteen tied circuits, each of
+which is the only witness for one component, $\Chat$ reports a component
+that is not necessary in $17\%$ of samples and wrongly excludes one in $16\%$
+(one or the other in $27\%$, against $3\%$ at the threshold of \textup{(2)};
+simulations described in Appendix~\ref{app:resolution-core}).
+
+\begin{remark}[The price of the core: when it is needed and how to reduce it]
+\label{rem:resolution-core}
+\emph{(1) Exact price.} In Proposition~\ref{prop:resolution-core},
+$k_1$ may be replaced by the smallest number of best circuits whose
+intersection is $K^{\star}$ (in the bound for the core) or whose union is
+$H^{\star}$ (in the bound for the excluded components), and $k_2$ by the
+smallest number of best circuits that have both properties. The first of
+these numbers is $1$ exactly when $K^{\star}$ is itself a best circuit: when
+the best circuit is unique, or when the other best circuits are obtained from
+$K^{\star}$ by adding components. In that case $\Chat$ itself has a core of
+necessary components with probability at least $1-\alpha$. The factor is
+needed when no best circuit is contained in all the others, as when two
+components are interchangeable; since $\mathcal{M}^{\star}$ is unknown, $q$
+is the choice that requires no assumption.
+
+\emph{(2) Step-down.} For a component $j$ that belongs to some but not to all
+hypotheses of $\Cclass$ let
+\begin{equation}
+\label{eq:resolution-pi}
+\pi_j=\min\Big\{1,\ (m-1)\max_{a\in\Cclass:\ j\notin a}\ \min_{b\in\Cclass\setminus\{a\}}p(a,b)\Big\}.
+\end{equation}
+For every $t\le\tfrac12$ with $(m-1)t<1$, $j\in\widehat K_t$ if and only if
+$\pi_j\le(m-1)t$, and $\pi_j$ is a valid $p$-value for the hypothesis `some
+best circuit lacks $j$': $\Prb(\pi_j\le u)\le u$ for every $u\in[0,1]$
+whenever $j\notin K^{\star}$. Certifying the components with
+$\pi_j\le\alpha/N_0$ is the Bonferroni procedure, which is the first half of
+statement~\textup{(2)} of the proposition when $2\le N_0\le m$. The step-down
+procedure of \citet{holm1979simple}, applied at level $\alpha$ to the $N_0$
+values $\pi_j$, certifies every component that the Bonferroni procedure
+certifies, and the probability that it certifies a component that is not
+necessary is at most $\alpha$. Components that belong to every hypothesis are
+necessary by definition and belong to every core; they must be counted
+neither as hypotheses nor as rejections. The same holds for exclusion, with
+the maximum in \eqref{eq:resolution-pi} taken over the hypotheses $a$ that
+contain $j$; the resulting $\pi_j'$ tests `some best circuit contains $j$'.
+
+\emph{(3) Size of the gain.} To first order the number of instances at which
+a rival is excluded is proportional to $\log(1/t)$
+(Remark~\ref{rem:resolution-law}). Relative to $\Chat$, statement
+\textup{(2)} therefore costs the first of the factors
+\[
+\frac{\log\big(q(m-1)/\alpha\big)}{\log\big((m-1)/\alpha\big)}
+\qquad\text{and}\qquad
+\frac{\log\big(m(m-1)/\alpha\big)}{\log\big(q(m-1)/\alpha\big)}\ <\ 2 ,
+\]
+and relative to $\Chat_{\mathrm{all}}$ it saves the second. For the $m=256$
+subsets of $N=8$ components and $\alpha=0.05$, the three logarithms are
+$8.5$, $10.6$ and $14.1$.
+
+\emph{(4) Other sets.} The proof uses $\Chat_t$ only through the fact that
+each best circuit belongs to it with probability at least $1-(m-1)t$. Parts
+\textup{(a)}--\textup{(d)} therefore hold, with $\rho$ in place of $(m-1)t$,
+for the core, the hull and the excluded components of any random subset of
+$\Cclass$ that contains each best circuit with probability at least $1-\rho$
+(with any convention for an empty set): for instance the set of candidates
+retained by the split-sample test of Remark~\ref{rem:resolution-split} when
+every hypothesis of the class is a candidate, or the set $\Chat_t$ built from
+any pairwise $p$-values that satisfy the conclusion of
+Lemma~\ref{lem:ident-paired}, such as those of
+Remark~\ref{rem:necessity-reading}(iii) for scores in $[0,1]$. To read
+statements about necessary components off such a set, it must be run at the
+level $\alpha/q$.
+\end{remark}
+
+\begin{definition}[Discordance information]
+\label{def:resolution-info}
+In the setting of Definition~\ref{def:ident-set}, let $b,c\in\Cclass$ with
+$\theta(b)>\theta(c)$, and write
+\begin{gather*}
+d(c,b)=\Prb\big(\varphi(c;Z)\neq\varphi(b;Z)\big),
+\qquad
+\Delta(c,b)=\theta(b)-\theta(c),\\
+r(c,b)=\frac{\Delta(c,b)}{d(c,b)}\in(0,1],
+\end{gather*}
+so that an instance on which the two hypotheses disagree is won by $b$ with
+probability $(1+r(c,b))/2$. The \emph{discordance information} of $b$ against
+$c$, in nats per instance, is
+\begin{equation}
+\label{eq:resolution-info}
+I(c;b)=d(c,b)\,\kl\Big(\frac{1+r(c,b)}{2}\,\Big\|\,\frac12\Big)
+=I\big(\Delta(c,b),d(c,b)\big),
+\end{equation}
+where the right-hand side is the function of \eqref{eq:ident-info}. For a
+hypothesis $c$ that is not a maximiser of $\theta$ let
+\[
+I^{\star}(c)=\max\big\{I(c;b):\ b\in\Cclass,\ \theta(b)>\theta(c)\big\},
+\qquad
+m_c=\#\big\{b\in\Cclass:\ \theta(b)>\theta(c)\big\}
+\]
+be the largest information against $c$ and the number of hypotheses that are
+better than $c$. By \eqref{eq:ident-info}, with $d=d(c,b)$,
+$\Delta=\Delta(c,b)$ and $r=r(c,b)$,
+\begin{equation}
+\label{eq:resolution-sandwich}
+\begin{gathered}
+\frac{\Delta^{2}}{2d}\ \le\ I(c;b)\ \le\ \log 2\,\frac{\Delta^{2}}{d},
+\qquad\text{that is,}\\
+\frac{1}{I(c;b)}=\kappa(r)\,\frac{d}{\Delta^{2}}
+\quad\text{with}\quad
+\frac{1}{\log 2}\le\kappa(r)\le 2,
+\end{gathered}
+\end{equation}
+where $\kappa(r)=r^{2}\big/\kl\big(\tfrac{1+r}{2}\,\big\|\,\tfrac12\big)$
+decreases from $2$, as $r\to0$, to $1/\log 2<1.443$ at $r=1$.
+\end{definition}
+
+The case $r=1$ is \emph{dominance}: $c$ never wins a disagreement, and
+$I(c;b)=d\log 2=\Delta\log 2$. In general $I(c;b)$ is the smallest
+Kullback--Leibler divergence from the joint law of the two scores to a law
+under which $c$ is at least as faithful as $b$; the minimising law gives each
+of the two discordant cells the probability $d/2$
+(Appendix~\ref{app:resolution-law}). It is the quantity that enters the lower
+bounds of Theorem~\ref{thm:ident-lower}.
+
+\begin{lemma}[{Two-sided bound for the paired $p$-value; classical, see \citet{hoeffding1963probability}, \citet{cover2006elements} and \citet{macwilliams1977theory}}]
+\label{lem:resolution-tail}
+Let $D\ge1$ and $0\le W\le D$ be integers, let
+$T=D\,\kl\big(W/D\,\big\|\,\tfrac12\big)$, and let
+$p=\bar B\big(W;D,\tfrac12\big)$.
+\begin{enumerate}
+\item[\textup{(i)}] $p\ge e^{-T}/(D+1)$ and $p\ge e^{-T}/\sqrt{2D}$, whatever
+$W$.
+\item[\textup{(ii)}] $p\le e^{-T}$ if $W\ge D/2$.
+\item[\textup{(iii)}] $p>\tfrac12$ if $W<D/2$, and \textup{(ii)} can fail
+then: for $D=20$ and $W=0$, $p=1$ and $e^{-T}=2^{-20}$.
+\end{enumerate}
+Consequently, for hypotheses $b\neq c$, if
+\[
+T^{+}_{cb}=
+\begin{cases}
+D_{cb}\,\kl\big(W_{cb}/D_{cb}\,\big\|\,\tfrac12\big)&\text{if }W_{cb}>D_{cb}/2,\\[2pt]
+0&\text{otherwise (in particular if $D_{cb}=0$),}
+\end{cases}
+\]
+then
+\begin{equation}
+\label{eq:resolution-pvalue}
+\frac{e^{-T^{+}_{cb}}}{\sqrt{2\max(D_{cb},1)}}\ \le\ p(c,b)\ \le\ e^{-T^{+}_{cb}} .
+\end{equation}
+\end{lemma}
+
+So $b$ excludes $c$ from $\Chat_t$ whenever $T^{+}_{cb}\ge\log(1/t)$, and does
+not whenever $T^{+}_{cb}<\log(1/t)-\tfrac12\log\big(2\max(D_{cb},1)\big)$: up
+to a term of order $\log D_{cb}$, the paired test compares $T^{+}_{cb}$ with
+the logarithm of the reciprocal threshold. The condition $W_{cb}>D_{cb}/2$
+that is built into $T^{+}_{cb}$ cannot be dropped, by \textup{(iii)}:
+$D\,\kl(W/D\,\|\,\tfrac12)$ is just as large when $c$ wins most of the
+disagreements.
+
+\begin{proposition}[{Finite-sample resolution of the paired test; a finite-sample form of the exact slope of \citet{bahadur1967rates}}]
+\label{prop:resolution-finite}
+In the setting of Definition~\ref{def:resolution-info}, let $t\in(0,1)$ be
+the threshold of the set and $\ell=\log(1/t)$, so that
+$\ell=\log((m-1)/\alpha)$ for $\Chat$; let $\beta\in(0,1)$, and write
+$I=I(c;b)$ and $r=r(c,b)$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Exclusion.} If $nI\ge\ell$, then
+\begin{equation}
+\label{eq:resolution-exclusion}
+\Prb\big(c\in\Chat_t\big)\ \le\ \Prb\big(p(c,b)>t\big)\ \le\
+\exp\Big(-\frac{(nI-\ell)^{2}}{4nI}\Big).
+\end{equation}
+The right-hand side is at most $\beta$ as soon as
+$\sqrt{nI}\ge\sqrt{\log(1/\beta)}+\sqrt{\ell+\log(1/\beta)}$, in particular
+as soon as
+\begin{equation}
+\label{eq:resolution-n}
+n\ \ge\ \frac{\big(\sqrt{\ell}+2\sqrt{\log(1/\beta)}\,\big)^{2}}{I(c;b)} .
+\end{equation}
+The best choice of $b$ gives \eqref{eq:resolution-exclusion} and
+\eqref{eq:resolution-n} with $I=I^{\star}(c)$.
+\item[\textup{(b)}] \emph{No early exclusion by a given rival.} Let
+$\Lambda_n=W_{cb}\log(1+r)+(D_{cb}-W_{cb})\log(1-r)$, with
+$0\cdot\log 0=0$, be the logarithm of the likelihood ratio of the sample
+under the law of the scores against the law that differs from it only in
+that each discordant instance of the pair is won by either hypothesis with
+probability $\tfrac12$. For every $x>0$,
+\begin{equation}
+\label{eq:resolution-change}
+\Prb\big(p(c,b)\le t\big)\ \le\ e^{-x}+\Prb\big(\Lambda_n\ge\ell-x\big).
+\end{equation}
+Consequently $\Prb\big(p(c,b)\le t\big)\le\beta$ whenever
+\begin{equation}
+\label{eq:resolution-survival}
+nI+2\sqrt{nI\,\log(2/\beta)}+2\log(2/\beta)\ \le\ \ell ,
+\end{equation}
+in particular whenever $\sqrt{nI}\le\sqrt{\ell}-\sqrt{2\log(2/\beta)}$; and,
+for every $n$, $\Prb\big(p(c,b)\le t\big)\le(nI+\log 2)/\ell$. All these
+bounds hold, with the rejection event in place of $\{p(c,b)\le t\}$, for
+every test of the hypothesis $\theta(c)\ge\theta(b)$ that has level $t$
+under every law of the scores, not only for the exact paired test.
+\item[\textup{(c)}] \emph{No early exit from the set.} Let
+$\ell_c=\log(2m_c/\beta)$. If
+$nI^{\star}(c)+2\sqrt{nI^{\star}(c)\,\ell_c}+2\ell_c\le\ell$, then
+\[
+\Prb\big(c\notin\Chat_t\big)\ \le\ (m-1-m_c)\,t+\beta ,
+\]
+which is at most $\alpha+\beta$ for $\Chat$.
+\end{enumerate}
+\end{proposition}
+
+Parts (a) and (b) bracket the sample size at which $b$ removes $c$. By (a),
+$nI\ge\ell+O(\sqrt{\ell}\,)$ suffices, with the constant $1/I$ and no additive
+term; by (b), no test of level $t$, whatever its form, removes $c$ before
+$nI\ge\ell-O(\sqrt{\ell}\,)$, so that the exact paired test cannot be improved
+to first order (Theorem~\ref{thm:ident-lower}(b) is the same change of
+measure, written as a bound on $n$). Part (c) shows the price of many better
+rivals: $\log m_c$ enters the condition, and
+Remark~\ref{rem:resolution-law}(3) shows that it must.
+
+\begin{corollary}[Explicit two-sided form]
+\label{cor:resolution-eps}
+In the setting of Proposition~\ref{prop:resolution-finite}, let
+$0<\varepsilon<1$.
+\begin{enumerate}
+\item[\textup{(i)}] If $nI(c;b)\ge(1+\varepsilon)\ell$, then
+$\Prb\big(p(c,b)>t\big)\le\exp\big\{-\varepsilon^{2}\ell/(4(1+\varepsilon))\big\}$;
+if $nI^{\star}(c)\ge(1+\varepsilon)\ell$, then
+$\Prb\big(c\in\Chat_t\big)\le\exp\big\{-\varepsilon^{2}\ell/(4(1+\varepsilon))\big\}$.
+\item[\textup{(ii)}] If $nI(c;b)\le(1-\varepsilon)\ell$, then
+$\Prb\big(p(c,b)\le t\big)\le2\exp\big(-\varepsilon^{2}\ell/16\big)$.
+\item[\textup{(iii)}] If $nI^{\star}(c)\le(1-\varepsilon)\ell$, then
+$\Prb\big(c\notin\Chat_t\big)\le(m-1-m_c)\,t+2m_c\exp\big(-\varepsilon^{2}\ell/16\big)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[{The resolution law: half the exact slope of the sign test; see \citet{bahadur1967rates} and \citet{raghavachari1970theorem}}]
+\label{rem:resolution-law}
+\emph{(1) The law and its sources.} Consider a sequence of problems in which
+$\ell=\log(1/t)\to\infty$, and fix $\varepsilon\in(0,1)$. By
+Corollary~\ref{cor:resolution-eps}, uniformly in $d$ and $r$, a given better
+rival $b$ excludes $c$ with probability tending to one if
+$n\ge(1+\varepsilon)\ell/I(c;b)$ and with probability tending to zero if
+$n\le(1-\varepsilon)\ell/I(c;b)$. Likewise $\Prb(c\in\Chat_t)\to0$ if
+$n\ge(1+\varepsilon)\ell/I^{\star}(c)$, and
+$\Prb(c\notin\Chat_t)\le(m-1-m_c)\,t+o(1)$ if
+$n\le(1-\varepsilon)\ell/I^{\star}(c)$ and, in addition,
+$\log m_c=o(\ell)$. In short, a rival is resolved at
+\begin{equation}
+\label{eq:resolution-lawdisplay}
+n^{\star}=\frac{\log(1/t)}{I}\,\big(1+o(1)\big),
+\end{equation}
+with $I=I(c;b)$ for exclusion by $b$ and $I=I^{\star}(c)$ for leaving the
+set. This law is not new. For a fixed law of the scores,
+$-n^{-1}\log p(c,b)\to I(c;b)$ almost surely as $n\to\infty$: $I(c;b)$ is
+half the exact slope, in the sense of
+\citet{bahadur1967rates,bahadur1971some}, of the sign test applied to
+the discordant instances. This slope attains Bahadur's Kullback--Leibler upper
+bound for exact slopes, in the general form proved by
+\citet{raghavachari1970theorem}, so that no valid
+test resolves the pair faster to first order, and reading the reciprocal of
+a slope as a sample size is due to \citet{bahadur1967rates}.
+Proposition~\ref{prop:resolution-finite} is a finite-sample form of these
+statements. For the sequential problem of finding the best of several
+correlated arms, a sample complexity governed by the variance of the
+differences between arms divided by the squared gap, with an additional term
+$1/\Delta$ and a minimum over the better arms, is in
+\citet{saad2023covariance}; the change of measure behind part~(b) is the
+standard one \citep{kaufmann2016complexity}.
+
+\emph{(2) Two special cases.} By \eqref{eq:resolution-sandwich},
+$1.4427\,d\,\ell/\Delta^{2}\le\ell/I\le2\,d\,\ell/\Delta^{2}$ always: the
+regimes differ by the factor $2\log 2<1.387$ at most. For small $r$,
+$\ell/I=(2d\,\ell/\Delta^{2})\big(1-r^{2}/6+O(r^{4})\big)$, and
+$2d\,\ell/\Delta^{2}$ is the leading term, as $t\to0$, of the sample-size
+formula of \citet{connor1987sample} for McNemar's test,
+$n=\big(z_t\sqrt{d}+z_\beta\sqrt{d-\Delta^{2}}\,\big)^{2}/\Delta^{2}$ with
+$z_u$ the upper $u$ point of the standard normal distribution; see also
+\citet{miettinen1968matched}. Under dominance no asymptotic
+statement is needed: $p(c,b)=2^{-D_{cb}}$ with
+$D_{cb}\sim\Bin(n,\Delta)$, so $b$ excludes $c$ exactly when
+$D_{cb}\ge\lceil\log_2(1/t)\rceil$, and $\ell/I=\log_2(1/t)/\Delta$; for
+$\Chat$ with $m=840$ and $\alpha=0.05$ this is $15$ discordant instances.
+
+\emph{(3) Both conditions are needed, and the exponent is $I^{\star}(c)$.}
+\emph{Fixed $\ell$.} When $\ell$ is fixed, the width of the transition is
+proportional to $\ell/I$ itself. For
+$\Chat$ with $m=840$ and $\alpha=0.05$ ($\ell=9.73$), $d=0.3$ and $r=0.2$,
+the probability that $b$ excludes $c$ reaches $0.1$, $0.5$ and $0.9$ at
+$n=0.36$, $0.78$ and $1.37$ times $\ell/I$; under dominance with $d=0.05$,
+at $0.74$, $1.05$ and $1.42$ times $\ell/I$; and for $m=2$ ($\ell=3.00$),
+$d=0.3$ and $r=0.2$, at $0.08$, $0.52$ and $1.49$ times $\ell/I$. At
+$n=\ell/I$ it lies between $0.43$ and $0.77$ in these two configurations for
+$m=2$, $840$ and $10^{6}$. For a fixed level and small $r$ the sample size
+for a given power is close to the formula of \citet{connor1987sample}, not to
+$\ell/I$: with $d=0.3$, $\Delta=0.06$, $m=840$, $\alpha=0.05$ and
+$\beta=0.1$ the formula gives $2186$ and the exact value is $2205$, while
+$\ell/I=1610$.
+\emph{Many better rivals.} If $c$ fails on every instance and each of $m-1$
+rivals succeeds with probability $\tfrac12$, independently of the others,
+then $I(c;b)=\tfrac12\log 2$ for every rival; yet at $\alpha=0.05$ the
+probability that $c$ has left $\Chat$ exceeds one half from
+$n=17=0.59\,\ell/I$ on when $m-1=1000$, and from $n=23=0.55\,\ell/I$ on when
+$m-1=10^{5}$, and the ratio tends to $\tfrac12$ as $m\to\infty$.
+\emph{$I^{\star}(c)$, not $I(c;\cstar)$.} Let $c$ succeed unless one of two
+independent events of probabilities $0.1$ and $0.3$ occurs, let $b$ succeed
+unless the second of them occurs, and let $\cstar$ succeed with probability
+$0.75$ independently of both. Then $\theta=0.63$, $0.70$ and $0.75$, and $b$
+dominates $c$; at $\alpha=0.05$, $\ell/I(c;\cstar)=220$ but
+$\ell/I(c;b)=\ell/I^{\star}(c)=76$, and at $n=110$ the hypothesis $c$ is
+outside $\Chat$ with probability $0.85$, although $\cstar$ excludes it with
+probability $0.43$ only. All numbers are exact computations
+(Appendix~\ref{app:resolution-law}).
+
+\emph{(4) Relation to Theorem~\ref{thm:ident-power}.} The sufficient sample
+size \eqref{eq:ident-n} has the leading term
+$(2d/\Delta^{2})\big(\sqrt{\ell}+\sqrt{\log(2/\beta)}\,\big)^{2}$: it is the
+form for $r\to0$, that is, the formula of \citet{connor1987sample} with the
+normal quantiles replaced by their sub-Gaussian bounds. By
+\eqref{eq:resolution-sandwich} its constant $2d/\Delta^{2}$ exceeds $1/I$ by
+a factor between $1$ and $2\log 2$, the largest value being attained under
+dominance, whereas Proposition~\ref{prop:resolution-finite}(a) has the
+constant $1/I$ in every regime and no additive term. With $\alpha=0.05$,
+$\beta=0.1$ and $m=840$: for $d=\Delta=0.05$ the smallest $n$ at which $b$
+excludes $c$ with probability $0.9$ is $400$, while part~(a) guarantees this
+probability for $n\ge718$ and \eqref{eq:ident-n} for $n\ge1197$; for $d=0.3$
+and $\Delta=0.06$ the three numbers are $2205$, $4116$ and $4134$.
+\end{remark}
+
+\begin{remark}[{A split-sample test that needs no enumeration; data splitting, see \citet{cox1975note} and \citet{kim2025locally}}]
+\label{rem:resolution-split}
+Let all hypotheses under consideration belong to a countable set, each with
+a binary score $\varphi(\cdot\,;Z)$, and let $Z_1,\dots,Z_n$ be i.i.d.\ from
+$P$. Let $\{1,\dots,n\}$ be split into two non-empty parts $J_1$ and $J_2$
+by a rule that does not depend on the instances, and let $U$ be a
+randomisation variable that is independent of the instances. Let the
+\emph{candidate} $a$ and the \emph{rival} $\hat s$ be hypotheses that are
+functions of $(Z_i)_{i\in J_1}$ and $U$ only. Thus $a$ may be fixed in
+advance or be the output of a discovery run on the first part, and
+$\hat s=R\big(a,(Z_i)_{i\in J_1},U\big)$ for an arbitrary \emph{rival finder}
+$R$, for instance a discovery algorithm run on the first part with the size
+budget of $a$; the finder may search a class that is far too large to
+enumerate. On the second part let
+\begin{align*}
+W&=\#\big\{i\in J_2:\ \varphi(\hat s;Z_i)=1,\ \varphi(a;Z_i)=0\big\},\\
+V&=\#\big\{i\in J_2:\ \varphi(\hat s;Z_i)=0,\ \varphi(a;Z_i)=1\big\}
+\end{align*}
+be the numbers of instances won by the rival and by the candidate, and let
+$p=\bar B\big(W;W+V,\tfrac12\big)$ be the paired $p$-value of
+Definition~\ref{def:ident-set} for the hypothesis
+$\theta(a)\ge\theta(\hat s)$; thus $p=1$ when $W+V=0$, in particular when
+$\hat s=a$. Then, for every $u\in[0,1]$:
+\begin{enumerate}
+\item[\textup{(a)}]
+$\Prb\big(p\le u\,\big|\,(Z_i)_{i\in J_1},U\big)\le u$ almost surely on the
+event $\{\theta(a)\ge\theta(\hat s)\}$; hence
+$\Prb\big(p\le u\ \text{and}\ \theta(a)\ge\theta(\hat s)\big)\le u$.
+\item[\textup{(b)}] For a class $\mathcal{A}$ of hypotheses let
+$p_{\mathcal{A}}=p$ if $\hat s\in\mathcal{A}$ and $p_{\mathcal{A}}=1$
+otherwise, and call $a$ \emph{optimal in $\mathcal{A}$} if
+$\theta(a)\ge\theta(c)$ for every $c\in\mathcal{A}$. Then
+$\Prb\big(p_{\mathcal{A}}\le u\ \text{and $a$ is optimal in $\mathcal{A}$}\big)\le u$;
+in particular $\Prb(p_{\mathcal{A}}\le u)\le u$ for a fixed candidate that is
+optimal in $\mathcal{A}$.
+\item[\textup{(c)}] \emph{Margin.} Let $n_2=|J_2|$, let $\varepsilon>0$ and,
+for $\gamma\in(0,1)$, let
+\[
+\underline\Delta_\gamma=\LCP\big(W,n_2;\gamma/2\big)-\Big(1-\LCP\big(n_2-V,n_2;\gamma/2\big)\Big)
+\]
+be the difference of a lower bound for the probability that the rival wins
+an instance and an upper bound for the probability that the candidate wins
+one, both of \citet{clopper1934use} (Definition~\ref{def:exact-bounds}). Let
+$p_\varepsilon=\inf\{\gamma\in(0,1):\ \underline\Delta_\gamma>\varepsilon\}$,
+with $\inf\emptyset=1$. Then
+$\Prb\big(p_\varepsilon\le u\ \text{and}\ \theta(a)\ge\theta(\hat s)-\varepsilon\big)\le u$.
+\end{enumerate}
+\end{remark}
+
+This is data splitting \citep{cox1975note} with the exact form of McNemar's
+test \citep{mcnemar1947note} at the second stage; the split likelihood-ratio
+test of \citet{wasserman2020universal} rests on the same logic. Applied to a
+list of candidates it is the construction of \citet{kim2025locally}, which
+develops the dimension-agnostic approach of \citet{kim2024dimension}: the
+validity result of \citet[Theorem~2.1]{kim2025locally} is stated for any
+selection rule computed from the other half of the data, and their coverage
+is likewise for each best index separately. We do not claim the test as new.
+Two points are specific to the present use: the second-stage test is valid in
+finite samples for binary scores, where theirs is asymptotic, and the
+selection rule is read as a search over a class that is never enumerated.
+A rejection at level $\alpha$ certifies, with error probability at most
+$\alpha$, that the named rival $\hat s$ is strictly more faithful than $a$,
+and hence, if $\hat s\in\mathcal{A}$, that $a$ is not optimal in
+$\mathcal{A}$; with a margin, that $a$ is not even within $\varepsilon$ of
+the best of $\mathcal{A}$. A weak rival finder costs power, never validity.
+Parts \textup{(a)} and \textup{(b)} use the $p$-value only through the
+conclusion of Lemma~\ref{lem:ident-paired} for a fixed pair; for scores in
+$[0,1]$ that are not binary they hold with any $p$-value that has this
+property, such as that of Remark~\ref{rem:necessity-reading}(iii).
+
+\begin{remark}[What the split-sample test gives, and the conditions it needs]
+\label{rem:resolution-split-scope}
+\emph{(i) Non-rejection} certifies nothing: the candidate may be optimal, or
+the finder may have missed a better hypothesis.
+
+\emph{(ii) Several candidates.} If each of several candidates is tested in
+this way at level $\alpha$, each candidate that is optimal in $\mathcal{A}$
+is retained with probability at least $1-\alpha$, with no correction for the
+number of candidates or for the size of $\mathcal{A}$
+\citep{kim2025locally}. This is coverage for each optimal candidate, not
+joint coverage: if $k$ candidates are optimal, all of them are retained with
+probability at least $1-k\alpha$ only (ten exactly tied optimal candidates
+are retained with probability $0.96$ each and $0.76$ jointly in the
+simulation of Appendix~\ref{app:resolution-split}). The statements
+`$\hat s_j$ is more faithful than $a_j$' for $K$ rejected candidates hold
+simultaneously at level $K\alpha$ only; the Bonferroni correction or the
+procedure of \citet{holm1979simple} over the candidates restores the level
+$\alpha$, still without a factor for the size of $\mathcal{A}$. Statements
+about necessary components need the level $\alpha/q$
+(Remark~\ref{rem:resolution-core}(4)). The set of retained candidates can be
+empty, with probability at most $\alpha$ if some candidate is optimal in
+$\mathcal{A}$, and it is only as small as the finder is good.
+
+\emph{(iii) Margin.} The test of
+Remark~\ref{rem:resolution-split}\textup{(c)} is conservative: for $n_2=400$
+and $\varepsilon=0.05$ its exact size at the nominal level $0.05$, on the
+boundary $\theta(\hat s)-\theta(a)=\varepsilon$, is $0.002$, $0.003$,
+$0.008$ and $0.020$ when the discordance of the pair is $0.05$, $0.15$,
+$0.55$ and $1$.
+
+\emph{(iv) Power.} Conditionally on the first part, if
+$\theta(\hat s)>\theta(a)$ and $n_2I(a;\hat s)\ge\log(1/\alpha)$,
+Proposition~\ref{prop:resolution-finite}(a) gives a rejection probability of
+at least
+$1-\exp\big\{-\big(n_2I(a;\hat s)-\log(1/\alpha)\big)^{2}/\big(4n_2I(a;\hat s)\big)\big\}$:
+there is no $\log m$. To first order (Remark~\ref{rem:resolution-law}),
+splitting in halves needs $2\log(1/\alpha)/I(a;\hat s)$ instances and the
+full-sample set $\Chat$ needs $\log((m-1)/\alpha)/I^{\star}(a)$; for a finder
+that returns the most informative rival, splitting is better exactly when
+$m-1>1/\alpha$.
+
+\emph{(v) Conditions that cannot be dropped.} The following rejection rates
+at the nominal level $0.05$ were obtained in simulations in which the
+candidate is optimal in the class and all hypotheses of the class are exactly
+tied (Appendix~\ref{app:resolution-split}). The candidate
+must not depend on the second part: $0.28$ when the candidate is the one
+that looks worst on the second part among $20$ optimal candidates. The rival
+must not depend on the second part: $0.60$ when it is chosen there, and
+$0.62$ with no split at all. Membership of $\hat s$ in $\mathcal{A}$ must be
+checked, not assumed: $0.96$ when the finder may return a better hypothesis
+outside $\mathcal{A}$ and $p$ is used in place of $p_{\mathcal{A}}$. One
+split and one finder must be fixed in advance: the smallest $p$-value over
+ten random splits of the same data gives $0.21$; twice the median of the
+$p$-values over the splits is a valid $p$-value for a fixed candidate
+\citep{meinshausen2009pvalues}, and $K$ finders on one split need the factor
+$K$. The instances of the second part must be i.i.d.; a claim about new
+templates needs templates as units (Remark~\ref{rem:ident-scope}(c)).
+Finally, `exact' means valid in finite samples: because the $p$-value is
+discrete, the size attained in the tied design is $0.039$, not $0.05$.
+\end{remark}

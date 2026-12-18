@@ -1,0 +1,93 @@
+\section{Choosing the size of a circuit}
+\label{sec:sizing}
+
+Automated discovery returns a family of circuits indexed by a knob (a number
+of units or edges, a pruning threshold, a sparsity penalty) and the analyst
+picks one. A common rule, recorded by \citet{rai2026datadriven}, is to report
+the smallest circuit whose measured faithfulness reaches a target $\tau$,
+typically $0.8$ to $0.9$ of the behaviour of the full model; we call it the
+usual rule. The rule selects a circuit that sits at the target by
+construction, so the question is how often the circuit it reports is
+actually below the target. Summaries that integrate faithfulness over sizes,
+such as the areas computed from the faithfulness curve by
+\citet{mueller2025mib}, select no circuit and so are not subject to this
+selection; but they compare methods, and a user who then picks one circuit
+from the curve faces the question of this section again.
+
+Let $c_1,\dots,c_K$ be the candidates, ordered from the largest to the
+smallest, fixed together with $\tau$ before the evaluation scores are seen
+(for instance: the path produced by a discovery method on other prompts), and
+write $\theta_k=\theta(c_k)$. Let
+$a_n(\theta,\tau)=\Prb(\Bin(n,\theta)\ge n\tau)$ be the probability that a
+candidate of faithfulness $\theta$ passes the check ``measured faithfulness
+at least $\tau$'' when the scores are binary.
+
+\begin{theorem}[What the usual rule does]
+\label{main:usual}
+Let the scores be binary and suppose that some candidate has faithfulness at
+most $\tau$; let $c_{k_0}$ be the first such candidate. If the candidates
+that miss the target form a terminal segment of the path, the usual rule,
+``report the smallest candidate that passes the check'', misses the target
+with probability at least $a_n(\theta_{k_0},\tau)$, and with probability at
+least $1-(1-a_n(\tau,\tau))^{r}$ when $r$ of these candidates sit at the
+target with independent scores. Here $a_n(\tau,\tau)>\tfrac12$ whenever
+$n\tau$ is an integer.
+\end{theorem}
+
+So a candidate that sits at the target is reported as meeting it about half
+of the time, one that is half a standard error below it about $31\%$ of the
+time, and the error falls to $5\%$ only for a candidate $1.6$ standard errors
+below the target (Theorem~\ref{thm:selection-usual}). The variant that walks
+down the path and stops at the first candidate that fails the check is
+fixed-sequence testing at level $a_n(\tau,\tau)$ instead of $\alpha$
+(Theorem~\ref{thm:selection-usual}(a)). The repair is to test each candidate
+at the level one wants.
+
+\begin{proposition}[A size rule with a guarantee: the fixed-sequence rule]
+\label{main:certified}
+Walk down the path and, for each candidate in turn, test
+$H_k\colon\theta_k\le\tau$ with the p-value
+$p_k=\Prb(\Bin(n,\tau)\ge n\,\thetahat_n(c_k))$ if the scores are binary;
+for scores in $[0,1]$, use
+$p_k=\exp\{-n\,\kl(\thetahat_n(c_k)\,\|\,\tau)\}$ if
+$\thetahat_n(c_k)>\tau$ and $p_k=1$ otherwise. Stop at the first candidate
+that is not rejected at level $\alpha$, and report the last one that was.
+Then
+\[
+\Prb\big(\text{a circuit is reported and its faithfulness is at most }\tau\big)\;\le\;\alpha,
+\]
+whatever the length of the path, the dependence between the candidates and
+the shape of the frontier.
+\end{proposition}
+
+This is fixed-sequence testing \citep{maurer1995multiple} used to select a
+configuration with a risk guarantee, as in Learn then Test
+\citep{angelopoulos2025learn}; it is classical
+(Proposition~\ref{prop:selection-validity}). Because the hypotheses are tested
+in an order fixed in advance, each test uses the full level: the number of
+candidates costs nothing in the level and only a logarithm in the power
+(Proposition~\ref{prop:selection-power}). Two conditions are easy to violate.
+The path must come from other data, and from other \emph{templates} if the
+claim is about new templates; and a candidate that fails cannot be skipped,
+so a non-monotone path costs power, not validity. A report is possible only
+if $n\ge\log(1/\alpha)/\log(1/\tau)$, which is $59$ prompts for $\tau=0.95$,
+or $59$ templates when templates are the unit
+(Corollary~\ref{cor:selection-templates}).
+
+\paragraph{The rank rule: a guarantee in expectation.}
+Between the usual rule and the fixed-sequence rule lies a third, which we
+call the rank rule. Record, for each prompt, the last index down to which
+every candidate succeeds, and report the candidate whose index is the
+$\lceil(n+1)\tau\rceil$-th largest of these $n$ numbers. This is conformal
+risk control \citep{angelopoulos2024conformal} applied to the monotonised
+scores, which here reduces to split conformal prediction
+\citep{vovk2005algorithmic}. With the full model reported when no candidate
+qualifies, the faithfulness of the reported circuit is at least $\tau$
+\emph{on average} over repetitions of the procedure
+(Lemma~\ref{lem:frontier-rank} and Remark~\ref{rem:frontier-shortfall}, where
+the path is indexed from the smallest circuit). It does not bound the
+probability that the reported circuit misses the target, which stays near one
+half for a candidate at the target. The three rules thus answer three
+questions: no guarantee, a guarantee on the average, and a guarantee on the
+circuit that is reported. Section~\ref{sec:exp-size} compares them on
+discovery paths.

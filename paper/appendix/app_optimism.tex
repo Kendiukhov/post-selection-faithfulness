@@ -1,0 +1,335 @@
+\subsection{Selection optimism}
+\label{appc:optimism}
+% Condensed from theory/thm_optimism_{statement,proof}.tex by deletion (attribution sentences shortened);
+% the complete text is the technical supplement.
+
+\begin{theorem}[Optimism of any selection rule: dispersion around a fixed reference]
+\label{thm:optimism-global}
+Let the class $\Cclass$, $|\Cclass|=m$, be fixed without reference to the
+interventions $Z_1,\dots,Z_n$, and write $D_c=\thetahat_n(c)-\theta(c)$. Let
+$c_0\in\Cclass$ be a \emph{non-random} reference hypothesis and put
+\[
+v_0\;=\;\max_{c\in\Cclass}\Var\big(\varphi(c;Z)-\varphi(c_0;Z)\big),
+\qquad
+b_0\;=\;1+\theta(c_0)-\min_{c\in\Cclass}\theta(c)\ \in[1,2].
+\]
+Then, for every selection rule $\hchat$ (it may use the data in any way, and
+may be randomised),
+\begin{align*}
+\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]
+&\;\le\;\Ex\max_{c\in\Cclass}\big(D_c-D_{c_0}\big)\\
+&\;\le\;\sqrt{\frac{2v_0\log m}{n}}+\frac{b_0\log m}{3n}
+\;\le\;\sqrt{\frac{2v_0\log m}{n}}+\frac{2\log m}{3n}.
+\end{align*}
+For binary scores, let
+$d(a,b)=\Prb\big(\varphi(a;Z)\ne\varphi(b;Z)\big)$ denote the \emph{discordance}
+of two hypotheses; then
+$v_0=\max_{c\in\Cclass}\big[d(c,c_0)-(\theta(c)-\theta(c_0))^2\big]\le\max_{c\in\Cclass}d(c,c_0)$.
+\end{theorem}
+
+\begin{theorem}[Optimism of the arg-max: localised form]
+\label{thm:optimism-local}
+In the setting of Theorem~\ref{thm:optimism-global}, let $\cstar$ be a
+non-random maximiser of $\theta$ over $\Cclass$ and, for $c\in\Cclass$, let
+\[
+\Delta_c\;=\;\theta(\cstar)-\theta(c)\;\ge\;0,
+\qquad
+v_c\;=\;\Var\big(\varphi(c;Z)-\varphi(\cstar;Z)\big).
+\]
+Let $\hchat$ be a selection rule such that
+$\thetahat_n(\hchat)\ge\thetahat_n(\cstar)$ almost surely; every maximiser of
+$\thetahat_n$ over $\Cclass$ has this property, whatever the tie-breaking. For
+$t\ge0$ let $N_t=\{c\in\Cclass:\Delta_c\le t\}$ be the set of hypotheses within
+$t$ of the best, and $V(t)=\max_{c\in N_t}v_c$. Then, for every $t\ge0$,
+\[
+\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]
+\;\le\;\sqrt{\frac{2\,V(t)\log|N_t|}{n}}+\frac{2\log|N_t|}{3n}
++\sum_{c\notin N_t}r_n(c),
+\]
+where
+\[
+r_n(c)\;=\;\Big(\Delta_c+\frac{B_c}{n\Delta_c}\Big)\exp\Big(-\frac{n\Delta_c^2}{B_c}\Big),
+\qquad
+B_c\;=\;2v_c+\tfrac43\Delta_c .
+\]
+The remainder $r_n(c)$ is non-decreasing in $v_c$, so $v_c$ may be replaced in
+it by any upper bound.
+\end{theorem}
+
+\begin{corollary}[Binary scores: a near-perfect best circuit]
+\label{cor:optimism-binary}
+In the setting of Theorem~\ref{thm:optimism-local} let the scores be binary.
+Then $v_c\le d(c,\cstar)\le2(1-\theta(\cstar))+\Delta_c$ for every
+$c\in\Cclass$, hence $V(t)\le2(1-\theta(\cstar))+t$, and for every $t\ge0$
+\[
+\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]
+\;\le\;\sqrt{\frac{2\,\big(2(1-\theta(\cstar))+t\big)\log|N_t|}{n}}+\frac{2\log|N_t|}{3n}
++\sum_{c\notin N_t}\bar r_n(c),
+\]
+where $\bar r_n(c)$ is $r_n(c)$ with $v_c$ replaced by
+$2(1-\theta(\cstar))+\Delta_c$, so that the bound depends on the distribution
+only through $\theta(\cstar)$ and the gaps $\Delta_c$.
+\end{corollary}
+
+\subsubsection*{Three classical lemmas}
+
+The three lemmas below are Theorem~2.10, Corollary~2.11 and Corollary~2.6 of
+\citet{boucheron2013concentration}, stated in the form in which they are used.
+Throughout, $\log$ is the natural logarithm and
+$y_+=\max\{y,0\}$.
+
+\begin{lemma}[Bernstein's bound on the moment generating function]
+\label{lem:optimism-mgf}
+Let $X$ be a real random variable with $\Ex X=0$, $\Var X=s^2<\infty$ and
+$X\le b$ almost surely, where $b>0$. Then, for $0<\lambda<3/b$,
+\[
+\log\Ex e^{\lambda X}\;\le\;\frac{\lambda^2s^2}{2\,(1-\lambda b/3)} .
+\]
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:optimism-mgf}}
+For every real $y$,
+\begin{equation}
+\label{eq:optimism-exp}
+e^{y}-1-y\;\le\;\frac{y^2}{2}+\sum_{q\ge3}\frac{(y_+)^q}{q!}\,.
+\end{equation}
+Indeed, for $y>0$ this is the exponential series, with equality; for $y\le0$
+the sum vanishes and \eqref{eq:optimism-exp} is Taylor's formula
+$e^{y}=1+y+\tfrac12y^2e^{\xi}$ with some $\xi\in[y,0]$, for which
+$e^{\xi}\le1$. Apply \eqref{eq:optimism-exp} with $y=\lambda X$, where
+$0<\lambda<3/b$. Since $0\le X_+\le b$ we have $(X_+)^q\le X^2b^{q-2}$ for
+$q\ge3$, and $q!\ge2\cdot3^{q-2}$. All terms on the right-hand side of
+\eqref{eq:optimism-exp} are non-negative, so expectations may be taken term by
+term; using $\Ex X=0$ and $\Ex X^2=s^2$,
+\[
+\Ex e^{\lambda X}
+\;\le\;1+\frac{\lambda^2s^2}{2}+\sum_{q\ge3}\frac{\lambda^q s^2b^{q-2}}{2\cdot3^{q-2}}
+\;=\;1+\frac{\lambda^2s^2}{2}\sum_{j\ge0}\Big(\frac{\lambda b}{3}\Big)^{j}
+\;=\;1+\frac{\lambda^2s^2}{2\,(1-\lambda b/3)} ,
+\]
+and the claim follows from $\log(1+x)\le x$. \hspace*{\fill}$\square$
+
+\begin{lemma}[Bernstein's inequality]
+\label{lem:optimism-bernstein}
+Let $X_1,\dots,X_n$ be independent copies of the variable $X$ of
+Lemma~\ref{lem:optimism-mgf}. Then, for every $u>0$,
+\[
+\Prb\Big(\frac1n\sum_{i=1}^{n}X_i\ge u\Big)
+\;\le\;\exp\Big(-\frac{nu^2}{2s^2+2bu/3}\Big).
+\]
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:optimism-bernstein}}
+If $s^2=0$ then $X=0$ almost surely and the left-hand side is $0$. Otherwise,
+by Markov's inequality, independence and Lemma~\ref{lem:optimism-mgf}, for
+$0<\lambda<3/b$,
+\[
+\Prb\Big(\sum_{i=1}^{n}X_i\ge nu\Big)
+\;\le\;e^{-\lambda nu}\big(\Ex e^{\lambda X}\big)^{n}
+\;\le\;\exp\Big(-\lambda nu+\frac{n\lambda^2s^2}{2\,(1-\lambda b/3)}\Big).
+\]
+Choose $\lambda=u/(s^2+bu/3)$, which lies in $(0,3/b)$. Then
+$1-\lambda b/3=s^2/(s^2+bu/3)$, so that
+$\lambda^2s^2/\big(2(1-\lambda b/3)\big)=\lambda^2(s^2+bu/3)/2=\lambda u/2$,
+and the exponent equals $-n\lambda u/2=-nu^2/(2s^2+2bu/3)$. \hspace*{\fill}$\square$
+
+\begin{lemma}[Maximal inequality]
+\label{lem:optimism-maximal}
+Let $W_1,\dots,W_N$ be integrable real random variables defined on a common
+probability space; nothing is assumed about their joint distribution. Suppose
+that, for some $v\ge0$ and $k>0$,
+\begin{equation}
+\label{eq:optimism-subgamma}
+\log\Ex e^{\lambda W_j}\;\le\;\frac{\lambda^2v}{2\,(1-k\lambda)}
+\qquad\text{for every } j \text{ and every } 0<\lambda<1/k .
+\end{equation}
+Then
+\begin{enumerate}
+\item[\textup{(a)}] $\Ex\max_{j\le N}W_j\;\le\;\sqrt{2v\log N}+k\log N$;
+\item[\textup{(b)}] $\Prb\big(W_j>\sqrt{2vx}+kx\big)\le e^{-x}$ for every $j$
+and every $x>0$.
+\end{enumerate}
+A variable that is identically zero satisfies \eqref{eq:optimism-subgamma} for
+every $v\ge0$ and every $k>0$.
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:optimism-maximal}}
+\emph{(a)} Let $0<\lambda<1/k$. By Jensen's inequality, and because a maximum
+of positive numbers is at most their sum,
+\[
+\exp\Big(\lambda\,\Ex\max_{j\le N}W_j\Big)
+\;\le\;\Ex\max_{j\le N}e^{\lambda W_j}
+\;\le\;\sum_{j=1}^{N}\Ex e^{\lambda W_j}
+\;\le\;N\exp\Big(\frac{\lambda^2v}{2\,(1-k\lambda)}\Big),
+\]
+that is,
+\begin{equation}
+\label{eq:optimism-maxbound}
+\Ex\max_{j\le N}W_j\;\le\;\frac{\log N}{\lambda}+\frac{\lambda v}{2\,(1-k\lambda)}
+\qquad\text{for every } 0<\lambda<1/k .
+\end{equation}
+If $N=1$, letting $\lambda\downarrow0$ gives $\Ex W_1\le0$, which is the claim.
+If $N\ge2$ and $v=0$, letting $\lambda\uparrow1/k$ gives the bound $k\log N$.
+If $N\ge2$ and $v>0$, choose $\lambda$ by $1/\lambda=k+\sqrt{v/(2\log N)}$.
+Then $1-k\lambda=\lambda\sqrt{v/(2\log N)}$, the second term of
+\eqref{eq:optimism-maxbound} equals $\sqrt{v\log N/2}$, and the first equals
+$k\log N+\sqrt{v\log N/2}$; their sum is $\sqrt{2v\log N}+k\log N$.
+
+\emph{(b)} Put $a=\sqrt{2vx}+kx$. By Markov's inequality and
+\eqref{eq:optimism-subgamma}, for $0<\lambda<1/k$,
+\[
+\Prb(W_j>a)\;\le\;\exp\Big(-\lambda a+\frac{\lambda^2v}{2\,(1-k\lambda)}\Big).
+\]
+If $v=0$ the right-hand side is $e^{-\lambda kx}$, which tends to $e^{-x}$ as
+$\lambda\uparrow1/k$. If $v>0$, choose $\lambda$ by $1/\lambda=k+\sqrt{v/(2x)}$.
+Then $1-k\lambda=\lambda\sqrt{v/(2x)}$, so
+$\lambda^2v/\big(2(1-k\lambda)\big)=\lambda\sqrt{vx/2}$ and the exponent is
+$-\lambda\big(\sqrt{vx/2}+kx\big)=-\lambda x\big(\sqrt{v/(2x)}+k\big)=-x$.
+
+For a variable that is identically zero the left-hand side of
+\eqref{eq:optimism-subgamma} is $0$ and the right-hand side is non-negative.
+\hspace*{\fill}$\square$
+
+\subsubsection*{Proof of Theorem~\ref{thm:optimism-global}}
+
+Fix the non-random reference $c_0$ and put, for $c\in\Cclass$ and
+$i=1,\dots,n$,
+\begin{align*}
+X_i(c)&\;=\;\big[\varphi(c;Z_i)-\varphi(c_0;Z_i)\big]-\big[\theta(c)-\theta(c_0)\big],\\
+W_c&\;=\;D_c-D_{c_0}\;=\;\frac1n\sum_{i=1}^{n}X_i(c).
+\end{align*}
+
+\emph{Step 1: reduction to a maximum.} For every outcome,
+$D_{\hchat}=D_{c_0}+W_{\hchat}\le D_{c_0}+\max_{c\in\Cclass}W_c$, whatever the
+selection rule. Because $c_0$ is non-random, $D_{c_0}$ is an average of
+i.i.d.\ centred variables and $\Ex D_{c_0}=0$. Taking expectations,
+\[
+\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]\;=\;\Ex D_{\hchat}
+\;\le\;\Ex\max_{c\in\Cclass}W_c\;=\;\Ex\max_{c\in\Cclass}\big(D_c-D_{c_0}\big),
+\]
+which is the first inequality of the theorem.
+
+\emph{Step 2: the moment generating function of $W_c$.} Fix $c$. The
+variables $X_i(c)$, $i=1,\dots,n$, are i.i.d.\ and centred, and their common
+variance $\Var\big(\varphi(c;Z)-\varphi(c_0;Z)\big)$ is at most $v_0$. Since
+$\varphi(c;Z_i)-\varphi(c_0;Z_i)\le1$,
+\[
+X_i(c)\;\le\;1-\theta(c)+\theta(c_0)\;\le\;1+\theta(c_0)-\min_{c'\in\Cclass}\theta(c')\;=\;b_0 .
+\]
+Here $b_0\ge1$ because $\theta(c_0)\ge\min_{c'}\theta(c')$, and $b_0\le2$
+because all $\theta$ lie in $[0,1]$. Lemma~\ref{lem:optimism-mgf}, applied to
+$X_1(c)$ with $b=b_0$ and with $\lambda/n$ in place of $\lambda$, and
+independence give, for $0<\lambda<3n/b_0$,
+\[
+\log\Ex e^{\lambda W_c}\;=\;n\log\Ex e^{(\lambda/n)X_1(c)}
+\;\le\;n\,\frac{(\lambda/n)^2\,v_0}{2\,\big(1-\lambda b_0/(3n)\big)}
+\;=\;\frac{\lambda^2\,(v_0/n)}{2\,\big(1-\lambda\,b_0/(3n)\big)} .
+\]
+This is \eqref{eq:optimism-subgamma} with $v=v_0/n$ and $k=b_0/(3n)$. It also
+holds for $c=c_0$, for which $W_{c_0}=0$.
+
+\emph{Step 3: the maximal inequality.} Lemma~\ref{lem:optimism-maximal}(a)
+with $N=m$, $v=v_0/n$ and $k=b_0/(3n)$ requires no independence between the
+$W_c$ and gives
+\[
+\Ex\max_{c\in\Cclass}W_c\;\le\;\sqrt{\frac{2v_0\log m}{n}}+\frac{b_0\log m}{3n} ,
+\]
+the second inequality of the theorem; the third is $b_0\le2$.
+
+\emph{Binary scores.} If the scores are binary, the square of
+$\varphi(c;Z)-\varphi(c_0;Z)$ is the indicator of the event
+$\{\varphi(c;Z)\ne\varphi(c_0;Z)\}$, so its expectation is $d(c,c_0)$ and
+\[
+\Var\big(\varphi(c;Z)-\varphi(c_0;Z)\big)
+\;=\;d(c,c_0)-\big(\theta(c)-\theta(c_0)\big)^2\;\le\;d(c,c_0) .
+\]
+Taking the maximum over $c$ gives the last assertion of the theorem.
+\hspace*{\fill}$\square$
+
+\subsubsection*{Proof of Theorem~\ref{thm:optimism-local}}
+
+Put now, for $c\in\Cclass$ and $i=1,\dots,n$,
+\begin{align*}
+X_i(c)&\;=\;\big[\varphi(c;Z_i)-\varphi(\cstar;Z_i)\big]+\Delta_c,\\
+W_c&\;=\;D_c-D_{\cstar}\;=\;\frac1n\sum_{i=1}^{n}X_i(c),
+\end{align*}
+so that $W_{\cstar}=0$. For fixed $c$ the variables $X_i(c)$ are i.i.d.,
+centred, with variance $v_c$, and $X_i(c)\le1+\Delta_c\le2$. Moreover
+$\thetahat_n(c)-\thetahat_n(\cstar)=W_c-\Delta_c$, so the assumption on the
+selection rule reads
+\[
+W_{\hchat}\;\ge\;\Delta_{\hchat}\;\ge\;0\qquad\text{almost surely.}
+\]
+As $\cstar$ is non-random, $\Ex D_{\cstar}=0$, and therefore
+$\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]=\Ex D_{\hchat}=\Ex W_{\hchat}$.
+
+\emph{Step 1: decomposition.} Fix $t\ge0$; note that $\cstar\in N_t$. We claim
+that, almost surely and for every tie-breaking,
+\begin{equation}
+\label{eq:optimism-decomp}
+W_{\hchat}\;\le\;\max_{c\in N_t}W_c+\sum_{c\notin N_t}W_c\,\ind\{W_c\ge\Delta_c\}.
+\end{equation}
+All terms of the sum are non-negative, because $\Delta_c>t\ge0$ for
+$c\notin N_t$, and $\max_{c\in N_t}W_c\ge W_{\cstar}=0$. If $\hchat\in N_t$,
+then $W_{\hchat}\le\max_{c\in N_t}W_c$ and \eqref{eq:optimism-decomp} holds.
+If $\hchat\notin N_t$, then
+$W_{\hchat}=W_{\hchat}\,\ind\{W_{\hchat}\ge\Delta_{\hchat}\}$ is one of the
+terms of the sum, and \eqref{eq:optimism-decomp} holds again.
+
+\emph{Step 2: the hypotheses within $t$ of the best.} For $c\in N_t$ the
+argument of Step~2 in the proof of Theorem~\ref{thm:optimism-global}, now with
+$X_i(c)\le2$ and $\Var X_i(c)=v_c\le V(t)$, shows that $W_c$ satisfies
+\eqref{eq:optimism-subgamma} with $v=V(t)/n$ and $k=2/(3n)$; so does
+$W_{\cstar}=0$. Lemma~\ref{lem:optimism-maximal}(a) with $N=|N_t|$ gives
+\[
+\Ex\max_{c\in N_t}W_c\;\le\;\sqrt{\frac{2\,V(t)\log|N_t|}{n}}+\frac{2\log|N_t|}{3n},
+\]
+which is $0$ if $N_t=\{\cstar\}$.
+
+\emph{Step 3: the other hypotheses.} Fix $c\notin N_t$, so that $\Delta_c>0$.
+Lemma~\ref{lem:optimism-bernstein} with $b=2$ and $s^2=v_c$ gives, for $u>0$,
+\[
+\Prb(W_c\ge u)\;\le\;\exp\Big(-\frac{nu^2}{2v_c+4u/3}\Big).
+\]
+The map $u\mapsto u/(2v_c+4u/3)$ is non-decreasing on $(0,\infty)$, its
+derivative being $2v_c/(2v_c+4u/3)^2\ge0$. Hence, for $u\ge\Delta_c$,
+\[
+\frac{nu^2}{2v_c+4u/3}\;\ge\;n\kappa u,
+\qquad
+\kappa\;=\;\frac{\Delta_c}{2v_c+4\Delta_c/3}\;=\;\frac{\Delta_c}{B_c}\;>\;0 .
+\]
+For any real random variable $W$ and any $a>0$,
+$W\,\ind\{W\ge a\}=a\,\ind\{W\ge a\}+(W-a)_+$ and
+$\Ex(W-a)_+=\int_a^\infty\Prb(W>u)\,du$, so
+\begin{align*}
+\Ex\big[W_c\,\ind\{W_c\ge\Delta_c\}\big]
+&\;=\;\Delta_c\,\Prb(W_c\ge\Delta_c)+\int_{\Delta_c}^{\infty}\Prb(W_c>u)\,du\\
+&\;\le\;\Delta_c\,e^{-n\kappa\Delta_c}+\int_{\Delta_c}^{\infty}e^{-n\kappa u}\,du
+\;=\;\Big(\Delta_c+\frac1{n\kappa}\Big)e^{-n\kappa\Delta_c} .
+\end{align*}
+Since $1/(n\kappa)=B_c/(n\Delta_c)$ and $n\kappa\Delta_c=n\Delta_c^2/B_c$, the
+right-hand side is $r_n(c)$.
+
+\emph{Conclusion.} Taking expectations in \eqref{eq:optimism-decomp} and
+inserting Steps~2 and~3 gives the theorem. Finally, for fixed $n$ and
+$\Delta_c>0$ both factors of
+$r_n(c)=\big(\Delta_c+B_c/(n\Delta_c)\big)\exp\big(-n\Delta_c^2/B_c\big)$ are
+non-decreasing functions of $B_c=2v_c+\tfrac43\Delta_c$, hence of $v_c$.
+\hspace*{\fill}$\square$
+
+\subsubsection*{Proof of Corollary~\ref{cor:optimism-binary}}
+
+For binary scores and any two hypotheses $a$ and $b$, the scores of $a$ and
+$b$ on an instance can differ only if at least one of them is $0$, so
+\[
+d(a,b)\;\le\;\Prb\big(\varphi(a;Z)=0\big)+\Prb\big(\varphi(b;Z)=0\big)
+\;=\;\big(1-\theta(a)\big)+\big(1-\theta(b)\big).
+\]
+With $a=c$ and $b=\cstar$ this is
+$d(c,\cstar)\le2(1-\theta(\cstar))+\Delta_c$, and
+$v_c=d(c,\cstar)-\Delta_c^2\le d(c,\cstar)$ by the last assertion of
+Theorem~\ref{thm:optimism-global} with $c_0=\cstar$. For $c\in N_t$ we have
+$\Delta_c\le t$, hence $V(t)\le2(1-\theta(\cstar))+t$. The bound of
+Theorem~\ref{thm:optimism-local} is non-decreasing in $V(t)$ and in each $v_c$
+that enters a remainder, so both may be replaced by these upper bounds.
+\hspace*{\fill}$\square$

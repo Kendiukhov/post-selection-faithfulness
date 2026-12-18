@@ -1,0 +1,5 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+ioi_ioi_published_atp: incumbent of 38 units (published 26 heads, MLP layers always kept), 26 components, 118 outside units; screen 192 prompts, trial 1956 prompts
+  incumbent agreement on the trial fold: 0.8502; discovery 17s, screen 529s, trial 793s
+  knock-out drops: median +0.0161, max +0.1299; best-substitute drops: median -0.0043

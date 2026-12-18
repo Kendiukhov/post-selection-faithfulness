@@ -1,0 +1,9 @@
+=== 05:56:43 trial_controls_published
+=== 05:59:14 trial_controls_path
+=== 06:01:26 calibrate_sizes_medium
+    gpt2-medium: k80=128 k90=128
+=== 06:02:41 rivals_ioi_medium
+scripts/run_lane3.sh: line 9: 52955 Terminated: 15          "$@" >> "$LOG/$name.log" 2>&1
+!!! rivals_ioi_medium failed (see results/logs/rivals_ioi_medium.log)
+=== 06:07:26 gap_neuron_ioi_medium
+=== 06:32:39 done

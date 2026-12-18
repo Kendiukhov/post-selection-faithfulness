@@ -1,0 +1,301 @@
+\subsection{Exact bounds for a searched class}
+\label{appc:exact}
+% Condensed (by deletion only) from theory/thm_exact_statement.tex and
+% theory/thm_exact_proof.tex; the full files form the technical supplement.
+
+\begin{definition}[Binomial-tail and relative-entropy lower bounds]
+\label{def:exact-bounds}
+For $q,p\in[0,1]$ let
+$\kl(q\,\|\,p)=q\log(q/p)+(1-q)\log\big((1-q)/(1-p)\big)$ be the binary relative
+entropy, with the conventions $0\log0=0$ and $\kl(q\,\|\,p)=+\infty$ when
+$p\in\{0,1\}$ and $q\ne p$. For $n\ge1$, $x\in\{0,1,\dots,n\}$ and
+$\delta\in(0,1)$, the \emph{Clopper--Pearson lower bound} $\LCP(x,n;\delta)$ is
+$0$ if $x=0$ and otherwise the unique $p\in(0,1)$ such that
+\[
+\Prb\big(\Bin(n,p)\ge x\big)\;=\;\delta ,
+\]
+that is, the $\delta$ quantile of the Beta$(x,\,n-x+1)$ distribution
+\citep{clopper1934use}. For $q\in[0,1]$ and $\varepsilon>0$, the
+\emph{relative-entropy lower bound} is
+\[
+\Lkl(q;\varepsilon)\;=\;\inf\big\{p\in[0,q]:\ \kl(q\,\|\,p)\le\varepsilon\big\}.
+\]
+\end{definition}
+
+\begin{theorem}[Finite-sample simultaneous bounds from binomial tails; fast rate near perfect faithfulness]
+\label{thm:exact-binomial}
+Let the class $\Cclass$ and a sub-probability $\pi$ on it ($\pi(c)\ge0$,
+$\sum_{c\in\Cclass}\pi(c)\le1$) be fixed without reference to the interventions
+$Z_1,\dots,Z_n$, and let $\alpha\in(0,1)$. For $c$ with $\pi(c)>0$ write
+\[
+\delta_c=\alpha\,\pi(c),\qquad
+\ell_c=\log\frac1{\delta_c},\qquad
+\varepsilon_c=\frac{\ell_c}{n},\qquad
+X_c=n\,\thetahat_n(c);
+\]
+for $c$ with $\pi(c)=0$ every bound below is defined to be $0$.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Binary scores.}
+\[
+\Prb\Big(\forall c\in\Cclass:\ \theta(c)\ge\LCP(X_c,n;\delta_c)\Big)\;\ge\;1-\alpha .
+\]
+Consequently the bound holds at the selected hypothesis, whatever the
+selection rule $\hchat$:
+$\Prb\big(\theta(\hchat)\ge\LCP(X_{\hchat},n;\delta_{\hchat})\big)\ge1-\alpha$.
+\item[\textup{(ii)}] \emph{Scores in $[0,1]$, binary or not.}
+\[
+\Prb\Big(\forall c\in\Cclass:\ \theta(c)\ge\Lkl\big(\thetahat_n(c);\varepsilon_c\big)\Big)\;\ge\;1-\alpha ,
+\]
+and the bound again holds at $\hchat$ for every selection rule.
+\item[\textup{(iii)}] \emph{Ordering.} For binary scores,
+$\LCP(X_c,n;\delta_c)\ge\Lkl(\thetahat_n(c);\varepsilon_c)$ for every $c$.
+\item[\textup{(iv)}] \emph{Relaxations.} For all $q\in[0,1]$ and
+$\varepsilon>0$,
+\begin{align*}
+\Lkl(q;\varepsilon)
+&\;\ge\;q-q\varepsilon-\sqrt{q^2\varepsilon^2+2q(1-q)\varepsilon}\\
+&\;\ge\;q-\sqrt{2q(1-q)\varepsilon}-2q\varepsilon\\
+&\;\ge\;q-\sqrt{2(1-q)\varepsilon}-2\varepsilon ,
+\end{align*}
+and also $\Lkl(q;\varepsilon)\ge q-\sqrt{\varepsilon/2}$.
+\item[\textup{(v)}] \emph{Perfect on the sample.}
+$\Lkl(1;\varepsilon)=e^{-\varepsilon}$ and $\LCP(n,n;\delta)=\delta^{1/n}$.
+Hence, for a hypothesis with $\thetahat_n(c)=1$, the bounds of \textup{(i)}
+and \textup{(ii)} both equal
+$\big(\alpha\,\pi(c)\big)^{1/n}=e^{-\ell_c/n}\ge1-\ell_c/n$.
+\end{enumerate}
+\end{theorem}
+
+Part~(i) is the Occam's razor
+bound in its binomial-tail form \citep[Section~4]{langford2005tutorial}, which
+goes back to \citet{blumer1987occam}, with faithfulness in place of one minus
+the error rate; part~(ii) is its Chernoff--Hoeffding form
+\citep{hoeffding1963probability}; and the last relaxation in~(iv) is the one
+familiar from PAC-Bayesian analysis \citep[compare][]{mcallester2003simplified}.
+
+\paragraph{Preliminaries on binomial tails}
+Throughout, $n\ge1$ is fixed and, for $x\in\{0,1,\dots,n\}$ and $p\in[0,1]$,
+\[
+T_x(p)\;=\;\Prb\big(\Bin(n,p)\ge x\big).
+\]
+We use two elementary facts.
+
+\emph{(T1)} For $1\le x\le n$ the function $T_x$ is continuous and strictly
+increasing on $[0,1]$, with $T_x(0)=0$ and $T_x(1)=1$; it is the distribution
+function of the Beta$(x,\,n-x+1)$ distribution. Indeed, let $U_1,\dots,U_n$ be
+independent and uniformly distributed on $[0,1]$. For every $p$ the number of
+indices $i$ with $U_i\le p$ has the $\Bin(n,p)$ distribution, and it is at
+least $x$ if and only if the $x$-th smallest of the $U_i$ is at most $p$. So
+$T_x$ is the distribution function of the $x$-th order statistic of $n$
+uniform variables, which has the Beta$(x,\,n-x+1)$ distribution, with a density
+proportional to $u^{x-1}(1-u)^{n-x}$ and hence positive on $(0,1)$. In
+particular the equation $T_x(p)=\delta$ has exactly one solution for every
+$\delta\in(0,1)$, which lies in $(0,1)$; this is the number $\LCP(x,n;\delta)$
+of Definition~\ref{def:exact-bounds}, and
+\[
+T_x\big(\LCP(x,n;\delta)\big)\;=\;\delta\qquad(1\le x\le n).
+\]
+
+\emph{(T2)} For fixed $p$, $T_x(p)$ is non-increasing in $x$; and for
+$p\in(0,1)$ and $1\le x<n$,
+$T_x(p)-T_{x+1}(p)=\Prb(\Bin(n,p)=x)>0$.
+
+\begin{lemma}[Elementary properties of the binary relative entropy]
+\label{lem:exact-kl}
+The relative entropy $\kl$ and the bound $\Lkl$ of
+Definition~\ref{def:exact-bounds} have the following properties.
+\begin{enumerate}
+\item[\textup{(a)}] Let $q\in(0,1]$ and $\varepsilon>0$. The map
+$p\mapsto\kl(q\,\|\,p)$ is continuous and strictly decreasing on $(0,q]$,
+vanishes at $p=q$ and tends to $+\infty$ as $p\downarrow0$. Consequently
+$0<\Lkl(q;\varepsilon)<q$, the infimum in Definition~\ref{def:exact-bounds} is
+attained, $\kl\big(q\,\|\,\Lkl(q;\varepsilon)\big)=\varepsilon$, and
+\[
+\text{for } p\in[0,q]:\qquad
+p<\Lkl(q;\varepsilon)\iff\kl(q\,\|\,p)>\varepsilon .
+\]
+Moreover $\Lkl(0;\varepsilon)=0$.
+\item[\textup{(b)}] Let $\theta\in(0,1)$. The map $q\mapsto\kl(q\,\|\,\theta)$
+is continuous and strictly increasing on $[\theta,1]$, from $0$ at $q=\theta$
+to $\log(1/\theta)$ at $q=1$.
+\item[\textup{(c)}] For $0<p<q\le1$,
+\[
+\kl(q\,\|\,p)\;=\;\int_p^q\frac{q-s}{s(1-s)}\,ds ,
+\]
+and therefore
+\begin{equation}
+\label{eq:exact-kllower}
+\kl(q\,\|\,p)\;\ge\;\frac{(q-p)^2}{2\,q\,(1-p)}
+\qquad\text{and}\qquad
+\kl(q\,\|\,p)\;\ge\;2\,(q-p)^2 .
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:exact-kl}}
+\emph{(a)} For $q=1$, $\kl(1\,\|\,p)=\log(1/p)$ and the assertions about the
+map are clear. For $q\in(0,1)$ and $p\in(0,1)$,
+\[
+\frac{\partial}{\partial p}\,\kl(q\,\|\,p)\;=\;-\frac{q}{p}+\frac{1-q}{1-p}
+\;=\;\frac{p-q}{p(1-p)} ,
+\]
+which is negative on $(0,q)$; $\kl(q\,\|\,q)=0$, and
+$\kl(q\,\|\,p)\ge q\log(q/p)+(1-q)\log(1-q)\to\infty$ as $p\downarrow0$. In
+both cases there is a unique $p_\varepsilon\in(0,q)$ with
+$\kl(q\,\|\,p_\varepsilon)=\varepsilon$, and since $\kl(q\,\|\,0)=+\infty$,
+$\{p\in[0,q]:\kl(q\,\|\,p)\le\varepsilon\}=[p_\varepsilon,q]$. Hence
+$\Lkl(q;\varepsilon)=p_\varepsilon$, and all the claims follow. For $q=0$ the
+set $[0,q]$ is $\{0\}$ and $\kl(0\,\|\,0)=0\le\varepsilon$.
+
+\emph{(b)} The map is continuous on $[\theta,1]$, also at $q=1$, where
+$(1-q)\log(1-q)\to0$ and the value is $\kl(1\,\|\,\theta)=\log(1/\theta)$. For
+$q\in(\theta,1)$,
+\[
+\frac{\partial}{\partial q}\,\kl(q\,\|\,\theta)
+\;=\;\log\frac{q\,(1-\theta)}{\theta\,(1-q)}\;>\;0 .
+\]
+
+\emph{(c)} By the derivative computed in (a), which is also valid for $q=1$,
+and $\kl(q\,\|\,q)=0$,
+\[
+\kl(q\,\|\,p)\;=\;-\int_p^q\frac{\partial}{\partial s}\,\kl(q\,\|\,s)\,ds
+\;=\;\int_p^q\frac{q-s}{s(1-s)}\,ds ;
+\]
+for $q=1$ the integrand is $1/s$. For $p\le s\le q$ with $s<1$ we have
+$s\le q$ and $1-s\le1-p$, hence $s(1-s)\le q(1-p)$, and also
+$s(1-s)\le1/4$. Since $\int_p^q(q-s)\,ds=(q-p)^2/2$, the two bounds of
+\eqref{eq:exact-kllower} follow. \hspace*{\fill}$\square$
+
+\begin{lemma}[Chernoff--Hoeffding bound]
+\label{lem:exact-chernoff}
+Let $Y_1,\dots,Y_n$ be independent random variables with values in $[0,1]$ and
+common mean $\theta\in(0,1)$, and let $\bar Y$ be their average. Then, for
+every $q\in(\theta,1]$,
+\[
+\Prb\big(\bar Y\ge q\big)\;\le\;\exp\big(-n\,\kl(q\,\|\,\theta)\big).
+\]
+In particular $T_x(p)\le\exp\big(-n\,\kl(x/n\,\|\,p)\big)$ for $1\le x\le n$
+and $0\le p<x/n$.
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:exact-chernoff}}
+This is Theorem~1 of \citet{hoeffding1963probability}; we recall the argument.
+Let $\lambda>0$. By convexity of the exponential function,
+$e^{\lambda y}\le1-y+ye^{\lambda}$ for $y\in[0,1]$, so
+$\Ex e^{\lambda Y_i}\le1-\theta+\theta e^{\lambda}$, and by Markov's inequality
+and independence
+\[
+\Prb\big(\bar Y\ge q\big)
+\;\le\;e^{-\lambda nq}\prod_{i=1}^{n}\Ex e^{\lambda Y_i}
+\;\le\;\Big(e^{-\lambda q}\big(1-\theta+\theta e^{\lambda}\big)\Big)^{n} .
+\]
+If $q<1$, choose $\lambda$ by $e^{\lambda}=q(1-\theta)/\big(\theta(1-q)\big)$,
+which exceeds $1$ because $q>\theta$. Then
+$1-\theta+\theta e^{\lambda}=(1-\theta)/(1-q)$ and
+$e^{-\lambda q}=\big(\theta(1-q)\big)^{q}\big(q(1-\theta)\big)^{-q}$, so
+\[
+e^{-\lambda q}\big(1-\theta+\theta e^{\lambda}\big)
+\;=\;\Big(\frac{\theta}{q}\Big)^{q}\Big(\frac{1-\theta}{1-q}\Big)^{1-q}
+\;=\;e^{-\kl(q\,\|\,\theta)} .
+\]
+If $q=1$, let $\lambda\to\infty$:
+$e^{-\lambda}(1-\theta+\theta e^{\lambda})\to\theta=e^{-\kl(1\,\|\,\theta)}$.
+For the last assertion, $T_x(p)$ is the probability that the average of $n$
+independent Bernoulli$(p)$ variables is at least $x/n$; apply the bound with
+$\theta=p$ and $q=x/n$ if $p>0$, and note that $T_x(0)=0$.
+\hspace*{\fill}$\square$
+
+\paragraph{Proof of Theorem~\ref{thm:exact-binomial}}
+\emph{Step 1: one hypothesis, binary scores.} Let $X\sim\Bin(n,\theta)$ and
+$\delta\in(0,1)$. We show that
+$\Prb\big(\theta<\LCP(X,n;\delta)\big)<\delta$; this is the classical result
+of \citet{clopper1934use}. For $x=0$ the bound is $0$ and $\theta<0$ is
+impossible. For $x\ge1$, by (T1),
+\[
+\theta<\LCP(x,n;\delta)
+\iff T_x(\theta)<T_x\big(\LCP(x,n;\delta)\big)=\delta .
+\]
+By (T2) the set of $x\in\{1,\dots,n\}$ with $T_x(\theta)<\delta$ is either
+empty, in which case the event $\{\theta<\LCP(X,n;\delta)\}$ is empty, or of
+the form $\{x^\star,x^\star+1,\dots,n\}$, in which case
+\[
+\big\{\theta<\LCP(X,n;\delta)\big\}\;=\;\{X\ge x^\star\},
+\qquad
+\Prb(X\ge x^\star)\;=\;T_{x^\star}(\theta)\;<\;\delta .
+\]
+
+\emph{Step 2: one hypothesis, scores in $[0,1]$.} Let $Y_1,\dots,Y_n$ be
+i.i.d.\ with values in $[0,1]$ and mean $\theta$, let $\bar Y$ be their average
+and $\varepsilon>0$. We show that
+$\Prb\big(\theta<\Lkl(\bar Y;\varepsilon)\big)\le e^{-n\varepsilon}$. Since
+$\Lkl(q;\varepsilon)\le q$, the event requires $\bar Y>\theta$, and then, by
+Lemma~\ref{lem:exact-kl}(a) with $q=\bar Y$ and $p=\theta$,
+\[
+\big\{\theta<\Lkl(\bar Y;\varepsilon)\big\}
+\;=\;\big\{\bar Y>\theta,\ \kl(\bar Y\,\|\,\theta)>\varepsilon\big\}.
+\]
+If $\theta=1$ this event is empty, and if $\theta=0$ it has probability $0$,
+because then $\bar Y=0$ almost surely. Let $\theta\in(0,1)$. If
+$\varepsilon\ge\log(1/\theta)$ the event is empty, because
+$\kl(q\,\|\,\theta)\le\log(1/\theta)$ for all $q\in[\theta,1]$ by
+Lemma~\ref{lem:exact-kl}(b). If $\varepsilon<\log(1/\theta)$, the same lemma
+provides a unique $q^\star\in(\theta,1)$ with
+$\kl(q^\star\,\|\,\theta)=\varepsilon$, the event equals $\{\bar Y>q^\star\}$,
+and by Lemma~\ref{lem:exact-chernoff}
+\[
+\Prb\big(\bar Y>q^\star\big)\;\le\;\Prb\big(\bar Y\ge q^\star\big)
+\;\le\;\exp\big(-n\,\kl(q^\star\,\|\,\theta)\big)\;=\;e^{-n\varepsilon}.
+\]
+
+\emph{Step 3: the union bound; parts \textup{(i)} and \textup{(ii)}.} A
+hypothesis with $\pi(c)=0$ has bound $0$ and is never violated. For $c$ with
+$\pi(c)>0$ we have $\delta_c\in(0,1)$ and $\varepsilon_c>0$. If the scores are
+binary, $X_c\sim\Bin(n,\theta(c))$ and Step~1 gives
+$\Prb\big(\theta(c)<\LCP(X_c,n;\delta_c)\big)<\delta_c$. In general the scores
+$\varphi(c;Z_1),\dots,\varphi(c;Z_n)$ are i.i.d.\ with values in $[0,1]$ and
+mean $\theta(c)$, and Step~2 gives
+$\Prb\big(\theta(c)<\Lkl(\thetahat_n(c);\varepsilon_c)\big)\le e^{-n\varepsilon_c}=\delta_c$.
+In either case the probability that the bound fails for at least one
+hypothesis is at most $\sum_{c}\delta_c=\alpha\sum_c\pi(c)\le\alpha$. Finally,
+for any selection rule $\hchat$, whether or not it is randomised, the event
+that the bound fails at $\hchat$ is contained in the event that it fails for
+at least one hypothesis.
+
+\emph{Step 4: part \textup{(iii)}.} Let the scores be binary, fix $c$ with
+$\pi(c)>0$ and write $x=X_c$, $q=x/n$, $\delta=\delta_c$,
+$\varepsilon=\varepsilon_c$, so that $e^{-n\varepsilon}=\delta$. If $x=0$ both
+bounds are $0$, by Definition~\ref{def:exact-bounds} and
+Lemma~\ref{lem:exact-kl}(a). Let $x\ge1$ and
+$0\le p<\Lkl(q;\varepsilon)$. Then $p<q$ and
+$\kl(q\,\|\,p)>\varepsilon$ by Lemma~\ref{lem:exact-kl}(a), so by
+Lemma~\ref{lem:exact-chernoff}
+\[
+T_x(p)\;\le\;\exp\big(-n\,\kl(q\,\|\,p)\big)\;<\;e^{-n\varepsilon}\;=\;\delta
+\;=\;T_x\big(\LCP(x,n;\delta)\big),
+\]
+and $p<\LCP(x,n;\delta)$ because $T_x$ is strictly increasing. As this holds
+for every $p<\Lkl(q;\varepsilon)$, we conclude that
+$\Lkl(q;\varepsilon)\le\LCP(x,n;\delta)$.
+
+\emph{Step 5: part \textup{(iv)}.} For $q=0$, $\Lkl(0;\varepsilon)=0$ and all
+four right-hand sides are at most $0$. Let $q\in(0,1]$, $p=\Lkl(q;\varepsilon)$
+and $x=q-p$. By Lemma~\ref{lem:exact-kl}(a), $0<p<q$ and
+$\kl(q\,\|\,p)=\varepsilon$, so the first bound of \eqref{eq:exact-kllower}
+reads
+\[
+x^2\;\le\;2\,q\,(1-p)\,\varepsilon\;=\;2\,q\,\varepsilon\,(1-q+x),
+\]
+that is, $x^2-2q\varepsilon\,x-2q(1-q)\varepsilon\le0$. Hence $x$ is at most the
+larger root of this quadratic,
+$x\le q\varepsilon+\sqrt{q^2\varepsilon^2+2q(1-q)\varepsilon}$, which is the
+first inequality of (iv). The second follows from
+$\sqrt{a+b}\le\sqrt a+\sqrt b$, and the third from $q\le1$. The second bound of
+\eqref{eq:exact-kllower} gives $2x^2\le\varepsilon$, that is,
+$x\le\sqrt{\varepsilon/2}$.
+
+\emph{Step 6: part \textup{(v)}.} Since $\kl(1\,\|\,p)=\log(1/p)$,
+$\Lkl(1;\varepsilon)=\inf\{p\in[0,1]:\log(1/p)\le\varepsilon\}=e^{-\varepsilon}$;
+and $T_n(p)=p^n$, so $\LCP(n,n;\delta)=\delta^{1/n}$. With
+$\varepsilon=\varepsilon_c=\ell_c/n$ and $\delta=\delta_c=e^{-\ell_c}$ both
+numbers equal $e^{-\ell_c/n}=(\alpha\pi(c))^{1/n}$, and $e^{-y}\ge1-y$.
+\hspace*{\fill}$\square$

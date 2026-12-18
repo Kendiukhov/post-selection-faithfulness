@@ -1,0 +1,26 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+check against the stored trial: max |dLD| incumbent 0.00e+00, full model 0.00e+00, agreement identical: True
+incumbent 0.8502; gain from adding one substitute:
+        a4.h3  +0.0373
+        a3.h7  +0.0307
+        a3.h6  +0.0291
+        a2.h9  +0.0286
+        a1.h0  +0.0194
+        a3.h3  +0.0194
+        a0.h3  +0.0143
+        a0.h5  +0.0138
+        a6.h0  +0.0118
+        a3.h4  +0.0112
+        a4.h6  +0.0112
+        a0.h4  +0.0097
+        a0.h9  +0.0097
+        a4.h8  +0.0051
+        a0.h2  +0.0041
+       a11.h6  +0.0041
+        a1.h1  +0.0031
+        a1.h3  +0.0031
+        a0.h8  +0.0026
+        a9.h8  +0.0020
+        a0.h0  +0.0005
+wrote results/trials/gpt2/ioi_ioi_published_atp_controls.npz (138s)

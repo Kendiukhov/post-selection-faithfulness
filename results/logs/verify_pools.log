@@ -1,0 +1,11 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+ok        results/pools/gpt2/capital_country/layer_atp.npz: 72 prompts x 12 circuits, max |dLD| 6.87e-05, full model 4.58e-05, KL 1.13e-04, flips {'agree': 0.0, 'top1': 0.0}
+ok        results/pools/gpt2/gender_pronoun/layer_atp.npz: 72 prompts x 12 circuits, max |dLD| 6.87e-05, full model 5.34e-05, KL 8.88e-05, flips {'agree': 0.0, 'top1': 0.0}
+ok        results/pools/gpt2/greater_than/layer_atp.npz: 72 prompts x 12 circuits, max |dLD| 4.58e-05, full model 4.58e-05, KL 4.32e-05, flips {'agree': 0.0, 'top1': 0.0}
+ok        results/pools/gpt2/greater_than/layer_ig.npz: 72 prompts x 12 circuits, max |dLD| 7.63e-05, full model 4.58e-05, KL 3.05e-05, flips {'agree': 0.0, 'top1': 0.0}
+ok        results/pools/gpt2/ioi/layer_atp.npz: 72 prompts x 12 circuits, max |dLD| 6.87e-05, full model 6.87e-05, KL 3.66e-04, flips {'agree': 0.0, 'top1': 0.0}
+ok        results/pools/gpt2/ioi/layer_ig.npz: 72 prompts x 12 circuits, max |dLD| 7.63e-05, full model 6.87e-05, KL 3.11e-04, flips {'agree': 0.0, 'top1': 0.0}
+ok        results/pools/gpt2/sva/layer_atp.npz: 72 prompts x 12 circuits, max |dLD| 5.34e-05, full model 3.05e-05, KL 2.17e-04, flips {'agree': 0.0, 'top1': 0.0}
+ok        results/pools/gpt2/sva/layer_ig.npz: 72 prompts x 12 circuits, max |dLD| 4.58e-05, full model 3.05e-05, KL 1.70e-04, flips {'agree': 0.0, 'top1': 0.0}
+8 files checked, 0 differ; report in /Volumes/Crucial X6/MacBook/Code/ml_papers/post_selection_faithfulness/scripts/../results/provenance/verification.json

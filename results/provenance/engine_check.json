@@ -1,0 +1,4 @@
+{
+ "sentence": "An independent check compared the engine with a reference written from the definitions (hooks on the library's model, float64): on tiny random models the two agree to $5\\times10^{-7}$ in float64, and on GPT-2 small the engine in float32 differs from the reference by at most $1.3\\times10^{-4}$ in a logit difference and $4\\times10^{-4}$ in a divergence, with no disagreement in any binary score; attribution, the mask objective and the mask rule match their definitions, and discovery, fresh and new-template prompts are drawn from separate random streams. On greater-than, whose fill space is small, about $1.5\\%$ of fresh prompts coincide with discovery prompts by chance, which biases the fresh-prompt score of that task slightly upwards. The check is part of the test suite.",
+ "source": "independent check of src/psf/lm.py, 2026-12-18; tests/test_lm_reference.py"
+}

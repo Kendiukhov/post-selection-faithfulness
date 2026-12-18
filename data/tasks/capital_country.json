@@ -1,0 +1,1212 @@
+{
+ "task": "capital_country",
+ "description": "Capital-country. A frame mentions a capital city {CAPITAL} (a single GPT-2 token) and ends where the country it belongs to should be named. The corrupted prompt is the same frame with a different capital (also a single token). CAPITAL and COUNTRY are aligned lists: COUNTRY[i] is the country of CAPITAL[i]. A prompt counts as correct when the logit of the first token of the right country exceeds the logit of the first token of the country of the corrupted prompt's capital.",
+ "answer_rule": "correct = {first token of ' ' + COUNTRY[i]} for the clean capital CAPITAL[i]; incorrect = {first token of ' ' + COUNTRY[j]} for the capital CAPITAL[j] of the corrupted prompt, j != i. Every country of the pool starts with a different token; for 'Saudi Arabia' it is ' Saudi', all other countries are single tokens.",
+ "slots": {
+  "CAPITAL": [
+   "Paris",
+   "London",
+   "Rome",
+   "Berlin",
+   "Madrid",
+   "Lisbon",
+   "Vienna",
+   "Athens",
+   "Dublin",
+   "Moscow",
+   "Warsaw",
+   "Budapest",
+   "Stockholm",
+   "Oslo",
+   "Helsinki",
+   "Copenhagen",
+   "Brussels",
+   "Ottawa",
+   "Havana",
+   "Lima",
+   "Santiago",
+   "Baghdad",
+   "Tehran",
+   "Kabul",
+   "Damascus",
+   "Beirut",
+   "Cairo",
+   "Delhi",
+   "Bangkok",
+   "Jakarta",
+   "Tokyo",
+   "Beijing",
+   "Kiev",
+   "Canberra",
+   "Ankara",
+   "Islamabad",
+   "Riyadh",
+   "Tripoli",
+   "Tunis",
+   "Edinburgh",
+   "Cardiff"
+  ],
+  "COUNTRY": [
+   "France",
+   "England",
+   "Italy",
+   "Germany",
+   "Spain",
+   "Portugal",
+   "Austria",
+   "Greece",
+   "Ireland",
+   "Russia",
+   "Poland",
+   "Hungary",
+   "Sweden",
+   "Norway",
+   "Finland",
+   "Denmark",
+   "Belgium",
+   "Canada",
+   "Cuba",
+   "Peru",
+   "Chile",
+   "Iraq",
+   "Iran",
+   "Afghanistan",
+   "Syria",
+   "Lebanon",
+   "Egypt",
+   "India",
+   "Thailand",
+   "Indonesia",
+   "Japan",
+   "China",
+   "Ukraine",
+   "Australia",
+   "Turkey",
+   "Pakistan",
+   "Saudi Arabia",
+   "Libya",
+   "Tunisia",
+   "Scotland",
+   "Wales"
+  ]
+ },
+ "notes": [
+  "41 capital-country pairs. Candidates were capitals that are a single GPT-2 token after a space and whose country starts with a distinctive token. Left out for reasons unrelated to model behaviour: capitals of countries that take the article 'the' or start with a generic token (Amsterdam, Manila, Prague, Washington, Seoul, Pyongyang, Wellington), city-states and capitals that share the name of their country (Singapore, Luxembourg, Monaco, Kuwait, Mexico, Panama) and Jerusalem (disputed status). Removed because GPT-2 small does not reliably know them: Kingston and Bern (in a pilot with 44 candidate pairs and 46 pilot frames the right country was the top-ranked country of the pool in 24% and 41% of the frames). Among the 41 pairs kept the lowest pilot value is 65% (Brussels); all others are at least 89%.",
+  "London, Edinburgh and Cardiff are paired with England, Scotland and Wales, Delhi with India, and Kiev (this spelling is a single token) with Ukraine.",
+  "Frames are not meant to be true of every capital (for example 'the river that runs through {CAPITAL}'); the country is the well-defined answer in all of them. No frame mentions another city or country.",
+  "Size of the prompt population: a template has only 41 distinct clean prompts (one per capital), each with 40 possible corrupted twins. LMTask.sample draws with replacement, so samples of more than a few dozen prompts per template repeat clean prompts (the 48 screening prompts of a template already do).",
+  "Selection disclosure: a pilot of 46 frames for this task (228 over the five tasks) was scored with GPT-2 small before the pool was written, to see which frame types are feasible and to choose the capitals. Pilot frames that are not in this file verbatim were reworded or left out for linguistic or definitional reasons; all of them had passed the pilot. This file contains every template written for the task: none was removed, replaced or reworded because of its pilot or screening score."
+ ],
+ "templates": [
+  {
+   "id": "capital_country_000",
+   "text": "The city of {CAPITAL} is the capital of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_001",
+   "text": "Yes, {CAPITAL} is the capital city of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_002",
+   "text": "Today {CAPITAL} is the capital and best-known city of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_003",
+   "text": "Officially, {CAPITAL} serves as the seat of government of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_004",
+   "text": "The busy city of {CAPITAL} remains the political heart of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_005",
+   "text": "The name {CAPITAL} refers to the capital of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_006",
+   "text": "On every map, {CAPITAL} is marked as the capital of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_007",
+   "text": "The famous city of {CAPITAL} is the cultural and political centre of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_008",
+   "text": "The proud city of {CAPITAL} has served for generations as the capital of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_009",
+   "text": "As a capital, {CAPITAL} is the most important city in",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_010",
+   "text": "No city but {CAPITAL} could be the capital of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_011",
+   "text": "The metropolis of {CAPITAL} functions as the capital of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_012",
+   "text": "As everyone knows, {CAPITAL} is the capital of",
+   "family": "is_capital"
+  },
+  {
+   "id": "capital_country_013",
+   "text": "The city of {CAPITAL} is located in the country of",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_014",
+   "text": "On the map, {CAPITAL} is a city in",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_015",
+   "text": "As you know, {CAPITAL} lies within the borders of",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_016",
+   "text": "You will find {CAPITAL} on any map of",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_017",
+   "text": "The streets of {CAPITAL} are among the busiest in",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_018",
+   "text": "The airport of {CAPITAL} is one of the busiest in",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_019",
+   "text": "Geographically, {CAPITAL} belongs to",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_020",
+   "text": "The old town of {CAPITAL} is one of the most visited places in",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_021",
+   "text": "The city of {CAPITAL} can be found in",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_022",
+   "text": "Many travellers think {CAPITAL} is the most beautiful city in",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_023",
+   "text": "The weather in {CAPITAL} is often different from the weather in the rest of",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_024",
+   "text": "Everyone agrees that {CAPITAL} is the most expensive place to live in",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_025",
+   "text": "The university in {CAPITAL} is among the oldest in",
+   "family": "located_in"
+  },
+  {
+   "id": "capital_country_026",
+   "text": "She moved to {CAPITAL}, the capital of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_027",
+   "text": "They met in {CAPITAL}, the best-known city in",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_028",
+   "text": "He works in {CAPITAL}, the seat of government of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_029",
+   "text": "We spent a week in {CAPITAL}, the capital and cultural centre of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_030",
+   "text": "The conference was held in {CAPITAL}, capital of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_031",
+   "text": "My aunt lives in {CAPITAL}, the busy capital of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_032",
+   "text": "The train arrived in {CAPITAL}, the capital city of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_033",
+   "text": "The film is set in {CAPITAL}, the historic capital of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_034",
+   "text": "He studied in {CAPITAL}, the main city of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_035",
+   "text": "Their office is in {CAPITAL}, the political centre of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_036",
+   "text": "The festival takes place in {CAPITAL}, the lively capital of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_037",
+   "text": "I was posted to {CAPITAL}, the capital of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_038",
+   "text": "The parade passed through {CAPITAL}, the heart of",
+   "family": "appositive"
+  },
+  {
+   "id": "capital_country_039",
+   "text": "He flew to {CAPITAL} to see more of",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_040",
+   "text": "My flight to {CAPITAL} was my first trip to",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_041",
+   "text": "We landed in {CAPITAL} and spent two weeks touring",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_042",
+   "text": "After a week in {CAPITAL}, we took a train across",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_043",
+   "text": "Our holiday began in {CAPITAL}, and from there we explored the rest of",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_044",
+   "text": "The tour starts in {CAPITAL} and covers the whole of",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_045",
+   "text": "I arrived in {CAPITAL} on my first visit to",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_046",
+   "text": "From {CAPITAL} we drove through the countryside of",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_047",
+   "text": "She took the night train to {CAPITAL} and fell in love with",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_048",
+   "text": "They travelled to {CAPITAL} at the start of their journey around",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_049",
+   "text": "A weekend in {CAPITAL} is the best introduction to",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_050",
+   "text": "When I got off the plane in {CAPITAL}, I knew I would love",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_051",
+   "text": "Tourists who land in {CAPITAL} often stay to see the rest of",
+   "family": "travel"
+  },
+  {
+   "id": "capital_country_052",
+   "text": "The government in {CAPITAL} speaks for all of",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_053",
+   "text": "Ministers met in {CAPITAL} to discuss the future of",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_054",
+   "text": "The parliament in {CAPITAL} passed a law affecting all of",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_055",
+   "text": "The government in {CAPITAL} announced new taxes across",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_056",
+   "text": "Leaders gathered in {CAPITAL} for talks with the government of",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_057",
+   "text": "The protests in {CAPITAL} spread quickly to other cities in",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_058",
+   "text": "Decisions made in {CAPITAL} affect every region of",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_059",
+   "text": "The court in {CAPITAL} is the highest in",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_060",
+   "text": "The central bank in {CAPITAL} sets interest rates for",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_061",
+   "text": "The election results announced in {CAPITAL} surprised the whole of",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_062",
+   "text": "Lawmakers in {CAPITAL} voted to change the constitution of",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_063",
+   "text": "The army headquarters in {CAPITAL} commands all the forces of",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_064",
+   "text": "From the ministry in {CAPITAL}, officials run the schools of",
+   "family": "government"
+  },
+  {
+   "id": "capital_country_065",
+   "text": "Q: Which country has {CAPITAL} as its capital? A:",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_066",
+   "text": "Question: {CAPITAL} is the capital of which country? Answer:",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_067",
+   "text": "What country is {CAPITAL} in? It is in",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_068",
+   "text": "Which country is {CAPITAL} the capital of? It is the capital of",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_069",
+   "text": "Where is {CAPITAL}? It is the capital of",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_070",
+   "text": "Do you know where {CAPITAL} is? Of course, it is in",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_071",
+   "text": "Quiz: the city of {CAPITAL} is the capital of which nation? The answer is",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_072",
+   "text": "In which country would you find {CAPITAL}? You would find it in",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_073",
+   "text": "Is {CAPITAL} a capital city? Yes, it is the capital of",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_074",
+   "text": "Where exactly is {CAPITAL}? In",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_075",
+   "text": "Teacher: Where is {CAPITAL}? Student: It is in",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_076",
+   "text": "Which nation is governed from {CAPITAL}? That would be",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_077",
+   "text": "If someone lives in {CAPITAL}, which country do they live in? They live in",
+   "family": "question_answer"
+  },
+  {
+   "id": "capital_country_078",
+   "text": "The embassy in {CAPITAL} handles visas for",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_079",
+   "text": "The embassy in {CAPITAL} serves citizens living in",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_080",
+   "text": "The ambassador returned from {CAPITAL} with news about the war in",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_081",
+   "text": "Our ambassador in {CAPITAL} represents us in",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_082",
+   "text": "Diplomats in {CAPITAL} are worried about the economy of",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_083",
+   "text": "The consulate in {CAPITAL} issues passports to our citizens in",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_084",
+   "text": "He was appointed ambassador to {CAPITAL}, his first posting in",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_085",
+   "text": "The foreign minister flew to {CAPITAL} to improve relations with",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_086",
+   "text": "The envoy sent to {CAPITAL} negotiated a trade deal with",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_087",
+   "text": "After three years at the embassy in {CAPITAL}, she knew a lot about",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_088",
+   "text": "A delegation went to {CAPITAL} to sign a treaty with",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_089",
+   "text": "The summit in {CAPITAL} was hosted by the government of",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_090",
+   "text": "Talks in {CAPITAL} ended with an agreement between our country and",
+   "family": "diplomatic"
+  },
+  {
+   "id": "capital_country_091",
+   "text": "She was born in {CAPITAL} to a family that had always lived in",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_092",
+   "text": "He grew up in {CAPITAL} and later played football for",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_093",
+   "text": "Born and raised in {CAPITAL}, he was proud to represent",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_094",
+   "text": "The writer spent her childhood in {CAPITAL} before leaving",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_095",
+   "text": "The singer was born in {CAPITAL} and is famous all over",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_096",
+   "text": "After growing up in {CAPITAL}, the scientist never returned to",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_097",
+   "text": "The painter, a native of {CAPITAL}, is the best known artist in",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_098",
+   "text": "He studied law in {CAPITAL} and became a judge in the highest court of",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_099",
+   "text": "Although she was born in {CAPITAL}, she has lived most of her life outside",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_100",
+   "text": "The athlete from {CAPITAL} won a gold medal for",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_101",
+   "text": "The actor, who was born in {CAPITAL}, holds a passport from",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_102",
+   "text": "As a child in {CAPITAL}, she dreamed of becoming president of",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_103",
+   "text": "The young chess champion from {CAPITAL} plays for the national team of",
+   "family": "biography"
+  },
+  {
+   "id": "capital_country_104",
+   "text": "City: {CAPITAL}. Country:",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_105",
+   "text": "Capital: {CAPITAL} | Country:",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_106",
+   "text": "Destination: {CAPITAL} (country:",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_107",
+   "text": "Location: {CAPITAL},",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_108",
+   "text": "Address: 12 Main Street, {CAPITAL},",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_109",
+   "text": "Departure city: {CAPITAL}. Departure country:",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_110",
+   "text": "Place of birth: {CAPITAL}. Nationality: citizen of",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_111",
+   "text": "Venue: National Stadium, {CAPITAL},",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_112",
+   "text": "Postmark: {CAPITAL},",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_113",
+   "text": "Headquarters: {CAPITAL}. Country of registration:",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_114",
+   "text": "Name of capital: {CAPITAL}. Name of nation:",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_115",
+   "text": "Flight 204 to {CAPITAL}. Arrival country:",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_116",
+   "text": "Weather report for {CAPITAL},",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_117",
+   "text": "Item 7: one map of {CAPITAL}, capital of",
+   "family": "structured"
+  },
+  {
+   "id": "capital_country_118",
+   "text": "Visit {CAPITAL} if you want to understand the history of",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_119",
+   "text": "Fly to {CAPITAL}, then take a train across",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_120",
+   "text": "Book a hotel in {CAPITAL} before you travel around",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_121",
+   "text": "Go to {CAPITAL} and you will see the best of",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_122",
+   "text": "Start your trip in {CAPITAL}, the capital of",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_123",
+   "text": "Spend a few days in {CAPITAL} to get a feel for",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_124",
+   "text": "Do not leave {CAPITAL} without trying the national dish of",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_125",
+   "text": "Send the parcel to our office in {CAPITAL}, the capital of",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_126",
+   "text": "Look up {CAPITAL} on the map; it is in",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_127",
+   "text": "Take the train from {CAPITAL} if you want to see rural",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_128",
+   "text": "Ask anyone in {CAPITAL} and they will tell you they love",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_129",
+   "text": "Remember that {CAPITAL} is the capital of",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_130",
+   "text": "Think of {CAPITAL} and you think of",
+   "family": "imperative"
+  },
+  {
+   "id": "capital_country_131",
+   "text": "Everyone knows that {CAPITAL} is the capital of",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_132",
+   "text": "My teacher said {CAPITAL} is the most important city in",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_133",
+   "text": "At school I learned that {CAPITAL} was the capital of a country called",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_134",
+   "text": "The guidebook says that {CAPITAL} is the best place to start a tour of",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_135",
+   "text": "She told me that {CAPITAL} was the most exciting city in",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_136",
+   "text": "He explained that {CAPITAL} had been chosen as the capital of",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_137",
+   "text": "It is well known that {CAPITAL} is the seat of the government of",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_138",
+   "text": "Every child is taught that the city of {CAPITAL} belongs to",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_139",
+   "text": "The article claims that {CAPITAL} is the safest city in",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_140",
+   "text": "I always forget that {CAPITAL} is in",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_141",
+   "text": "They reminded us that {CAPITAL} is where the parliament of",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_142",
+   "text": "Her grandfather used to say that {CAPITAL} was the soul of",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_143",
+   "text": "We read that {CAPITAL} produces a third of the wealth of",
+   "family": "embedded_reported"
+  },
+  {
+   "id": "capital_country_144",
+   "text": "For a long time {CAPITAL} has been the seat of power in",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_145",
+   "text": "By the end of the last century, {CAPITAL} was firmly established as the capital of",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_146",
+   "text": "In the last century {CAPITAL} became the most important city in",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_147",
+   "text": "Long ago, {CAPITAL} was chosen as the capital of",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_148",
+   "text": "During the war, the fall of {CAPITAL} meant the defeat of",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_149",
+   "text": "Throughout its history {CAPITAL} has been the pride of",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_150",
+   "text": "In 1970 {CAPITAL} was already a major city in",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_151",
+   "text": "The siege of {CAPITAL} decided the fate of",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_152",
+   "text": "Over the years {CAPITAL} has grown into the leading city of",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_153",
+   "text": "In those days the rulers who lived in {CAPITAL} controlled most of",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_154",
+   "text": "Back then {CAPITAL} was the richest town in",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_155",
+   "text": "Generations ago, {CAPITAL} was made the capital of",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_156",
+   "text": "Historically, whoever held {CAPITAL} held the whole of",
+   "family": "historical"
+  },
+  {
+   "id": "capital_country_157",
+   "text": "\"I live in {CAPITAL},\" she said. \"It is the capital of",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_158",
+   "text": "\"Where is {CAPITAL}?\" he asked. \"It is in",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_159",
+   "text": "\"Is {CAPITAL} nice?\" \"Yes, it is the most beautiful city in",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_160",
+   "text": "\"We are flying to {CAPITAL} tomorrow,\" he said, \"for our first holiday in",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_161",
+   "text": "\"I grew up in {CAPITAL},\" the driver told us, \"the best city in",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_162",
+   "text": "\"Have you ever been to {CAPITAL}?\" she asked. \"No, I have never been to",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_163",
+   "text": "\"Welcome to {CAPITAL},\" said the guide, \"the capital of",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_164",
+   "text": "\"My parents are from {CAPITAL},\" he explained, \"so I often visit",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_165",
+   "text": "\"The meeting is in {CAPITAL},\" she said, \"so pack for a week in",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_166",
+   "text": "\"I miss {CAPITAL},\" he sighed. \"I miss everything about",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_167",
+   "text": "\"You must see {CAPITAL},\" they told us, \"if you ever go to",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_168",
+   "text": "\"We moved from {CAPITAL} last year,\" she said, \"but we still feel close to",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_169",
+   "text": "\"Next stop, {CAPITAL},\" the captain announced, \"the capital of",
+   "family": "dialogue"
+  },
+  {
+   "id": "capital_country_170",
+   "text": "People in {CAPITAL} speak the official language of",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_171",
+   "text": "The streets of {CAPITAL} show the best of",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_172",
+   "text": "Life in {CAPITAL} is typical of life in",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_173",
+   "text": "The food in {CAPITAL} is the finest in",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_174",
+   "text": "The museums of {CAPITAL} tell the story of",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_175",
+   "text": "The people of {CAPITAL} are proud citizens of",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_176",
+   "text": "The football club from {CAPITAL} is the most popular in",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_177",
+   "text": "The newspapers printed in {CAPITAL} are read all over",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_178",
+   "text": "The accent of {CAPITAL} is understood everywhere in",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_179",
+   "text": "The markets of {CAPITAL} sell goods from every corner of",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_180",
+   "text": "The theatres of {CAPITAL} are the pride of",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_181",
+   "text": "Fashion in {CAPITAL} sets the trend for the rest of",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_182",
+   "text": "The radio station in {CAPITAL} broadcasts to the whole of",
+   "family": "people_culture"
+  },
+  {
+   "id": "capital_country_183",
+   "text": "Reporting from {CAPITAL}, our correspondent describes the mood in",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_184",
+   "text": "Thousands marched through {CAPITAL} today to protest against the government of",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_185",
+   "text": "Heavy rain fell on {CAPITAL} overnight, closing schools across",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_186",
+   "text": "Officials in {CAPITAL} said on Monday that the economy of",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_187",
+   "text": "An earthquake shook {CAPITAL} this morning, the strongest in the history of",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_188",
+   "text": "Prices in {CAPITAL} rose again last month, faster than anywhere else in",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_189",
+   "text": "The stock market in {CAPITAL} fell sharply amid fears about the future of",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_190",
+   "text": "Crowds filled the centre of {CAPITAL} last night to celebrate the national day of",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_191",
+   "text": "A fire in central {CAPITAL} has destroyed one of the oldest buildings in",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_192",
+   "text": "Flights to {CAPITAL} were cancelled as a storm swept across",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_193",
+   "text": "Voters in {CAPITAL} went to the polls today to elect the next leader of",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_194",
+   "text": "Police in {CAPITAL} have arrested the most wanted man in",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_195",
+   "text": "The trial that opened in {CAPITAL} this week has gripped the whole of",
+   "family": "news"
+  },
+  {
+   "id": "capital_country_196",
+   "text": "My hometown is not {CAPITAL}, but it is also in",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_197",
+   "text": "Cities like {CAPITAL} make me want to move to",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_198",
+   "text": "Compared with {CAPITAL}, the other cities of",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_199",
+   "text": "Unlike {CAPITAL}, the small towns of",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_200",
+   "text": "Outside {CAPITAL}, most of the people of",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_201",
+   "text": "Apart from {CAPITAL}, I have seen very little of",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_202",
+   "text": "The road that leads to {CAPITAL} is the longest in",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_203",
+   "text": "The river that runs through {CAPITAL} is the pride of",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_204",
+   "text": "The company, which is based in {CAPITAL}, is the biggest employer in",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_205",
+   "text": "The school, which is in {CAPITAL}, is the best in",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_206",
+   "text": "Besides {CAPITAL}, there are few large cities in",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_207",
+   "text": "Beyond {CAPITAL} lies the quiet countryside of",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_208",
+   "text": "Nowhere but {CAPITAL} could be called the heart of",
+   "family": "contrast_relative"
+  },
+  {
+   "id": "capital_country_209",
+   "text": "If you live in {CAPITAL}, you pay your taxes to the government of",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_210",
+   "text": "If I ever move to {CAPITAL}, I will have to learn the language of",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_211",
+   "text": "Anyone born in {CAPITAL} is automatically a citizen of",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_212",
+   "text": "If the plane lands in {CAPITAL}, we will be in",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_213",
+   "text": "Were I to settle in {CAPITAL}, I would become a resident of",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_214",
+   "text": "Had she stayed in {CAPITAL}, she would still be living in",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_215",
+   "text": "If your letter is posted in {CAPITAL}, it carries a stamp from",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_216",
+   "text": "Whenever I am in {CAPITAL}, I feel at home in",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_217",
+   "text": "Unless you have been to {CAPITAL}, you have not really seen",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_218",
+   "text": "Once you reach {CAPITAL}, you have arrived in",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_219",
+   "text": "If you study in {CAPITAL}, you will get to know",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_220",
+   "text": "When you drive out of {CAPITAL}, you see the real",
+   "family": "conditional"
+  },
+  {
+   "id": "capital_country_221",
+   "text": "Should you get a job in {CAPITAL}, you will need a visa for",
+   "family": "conditional"
+  }
+ ]
+}

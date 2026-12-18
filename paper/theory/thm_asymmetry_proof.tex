@@ -1,0 +1,284 @@
+% ===========================================================================
+% Section J of notes/theory_v3.md: necessity is relative to the rival class;
+% a substitute is a witness for every larger class.
+% PROOFS for the appendix (statements: paper/theory/thm_asymmetry_statement.tex).
+%
+% Contents
+%   1. The claims made after Definition def:asymmetry-setting (the two
+%      monotonicity properties; the boundary case).
+%   2. Remark rem:asymmetry-witness (J.1): proof, the explicit test, the
+%      simulation quoted in its part (ii).
+%   3. Proposition prop:asymmetry-query (J.2): proof in five steps.
+%   4. Remark rem:asymmetry-attribution: what is known and what is added.
+%   5. Remark rem:asymmetry-monotone (J.3): proofs of (a) and (b); how the
+%      counts in (c) were obtained.
+%
+% Source: notes/theory_v3.md, Section J, in the version corrected by the
+% referee. The numbers were recomputed when this file was typeset: M and
+% binom(143,10) exactly; the counts on the IOI lattice from
+% results/ioi/ioi_scores.npz; the simulated error rate of part (ii) with a
+% fresh seed (0.161 +- 0.010 in 1,500 samples; the referee's run gave
+% 0.152 +- 0.009).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   app:asymmetry               (subsection)
+%   rem:asymmetry-attribution   (remark)
+% Labels used from elsewhere:
+%   def:asymmetry-setting, rem:asymmetry-witness, prop:asymmetry-query,
+%   rem:asymmetry-monotone                   (thm_asymmetry_statement.tex)
+%   thm:exact-binomial                       (thm_exact_statement.tex)
+%   lem:ident-paired                         (thm_identification_statement.tex)
+% Citation keys: clopper1934use (used by thm_exact_statement.tex);
+%   cox1975note, berger1982multiparameter, nisan1991crew,
+%   buhrman2002complexity, hadad2026formal  (new entries needed);
+%   adolfi2025complexity, shi2024hypothesis  (already in
+%   paper/references.bib).
+% ===========================================================================
+
+\subsection{Necessity and replaceability: proofs}
+\label{app:asymmetry}
+
+This part of the appendix proves the claims made after
+Definition~\ref{def:asymmetry-setting}, Remark~\ref{rem:asymmetry-witness},
+Proposition~\ref{prop:asymmetry-query} and the claims of
+Remark~\ref{rem:asymmetry-monotone}. The notation is that of
+Definition~\ref{def:asymmetry-setting}; in particular
+$\Delta_c=\theta(c_0)-\theta(c)$ is the gap of a circuit $c$ that avoids $j$.
+
+\paragraph{The claims made after Definition~\ref{def:asymmetry-setting}}
+For a non-empty set $A$ of circuits that avoid $j$ let
+$\gamma(A)=\min_{c\in A}\Delta_c$. Component $j$ is replaceable relative to
+$A$ if and only if $\gamma(A)\le\delta$, and necessary relative to $A$ if and
+only if $\gamma(A)>\delta$; so exactly one of the two holds. If
+$A\subseteq A'$, then $\gamma(A')\le\gamma(A)$. Hence replaceability relative
+to $A$ implies replaceability relative to $A'$, and necessity relative to $A'$
+implies necessity relative to $A$.
+
+\emph{The boundary case.} Suppose that $\gamma(A_j)=\delta$. Then $j$ is
+replaceable, so ``necessary'' is the wrong verdict, and a procedure that
+controls the probability of a wrong verdict at level $\alpha$ issues it with
+probability at most $\alpha$. We show that the same is true of the verdict
+``replaceable'', although it is correct. Let a procedure, which decides after
+looking at finitely many instances, declare ``replaceable'' with probability at
+most $\alpha$ under every law of the score vector under which $j$ is necessary,
+and let $P$ be a law with $\gamma(A_j)=\delta$. Let $Q$ be the point mass at
+the score vector on which a circuit succeeds if and only if it contains $j$,
+and for $\varepsilon\in(0,1]$ let $P_\varepsilon=(1-\varepsilon)P+\varepsilon Q$.
+Under $Q$ the reference $c_0$ succeeds and every member of $A_j$ fails, so the
+gap of $c\in A_j$ under $P_\varepsilon$ is
+\[
+(1-\varepsilon)\,\Delta_c+\varepsilon\;\ge\;(1-\varepsilon)\,\delta+\varepsilon
+\;=\;\delta+\varepsilon\,(1-\delta)\;>\;\delta ,
+\]
+because $\delta<1$: under $P_\varepsilon$, $j$ is necessary. An instance drawn
+from $P_\varepsilon$ can be generated as an instance drawn from $P$ that is
+replaced, with probability $\varepsilon$, by an instance drawn from $Q$; so the
+first $n$ instances under $P_\varepsilon$ coincide with $n$ instances drawn
+from $P$ with probability at least $(1-\varepsilon)^{n}\ge1-n\varepsilon$. Let
+$E_n$ be the event that the procedure declares ``replaceable'' after looking
+at instances among the first $n$ only. Then
+$P(E_n)\le P_\varepsilon(E_n)+n\varepsilon\le\alpha+n\varepsilon$ for every
+$\varepsilon$, hence $P(E_n)\le\alpha$, and letting $n\to\infty$ shows that
+under $P$ the verdict ``replaceable'' is declared with probability at most
+$\alpha$. At the boundary neither verdict can therefore be certified. \hfill$\square$
+
+\paragraph{Proof of Remark~\ref{rem:asymmetry-witness}}
+The family $(T_c)_{c\in A_j}$ is a function of the test sample, and possibly
+of a randomisation that is independent of $\hchat$; it is therefore
+independent of $\hchat$, and
+\[
+\Prb\big(T_{\hchat}=1\big)
+\;=\;\sum_{c\in A_j}\Prb\big(\hchat=c,\ T_c=1\big)
+\;=\;\sum_{c\in A_j}\Prb\big(\hchat=c\big)\,\Prb\big(T_c=1\big).
+\]
+If $j$ is necessary, every $c\in A_j$ satisfies $H_0(c)$, so that
+$\Prb(T_c=1)\le\alpha$ for every $c\in A_j$ and the sum is at most $\alpha$.
+\hfill$\square$
+
+\emph{The explicit test.} Let the scores be binary and fix $c\in A_j$. Put
+$p_{10}=\Prb\big(\varphi(c_0;Z)=1,\ \varphi(c;Z)=0\big)$ and
+$p_{01}=\Prb\big(\varphi(c_0;Z)=0,\ \varphi(c;Z)=1\big)$, so that
+$\Delta_c=p_{10}-p_{01}$, $n_{01}(c)\sim\Bin(n,p_{01})$ and
+$n-n_{10}(c)\sim\Bin(n,1-p_{10})$. The Clopper--Pearson bound
+\citep{clopper1934use} satisfies $\Prb\big(q<\LCP(X,n;\delta')\big)\le\delta'$
+when $X\sim\Bin(n,q)$; this is Theorem~\ref{thm:exact-binomial}(i) for a
+single hypothesis. Applied twice with $\delta'=\alpha/2$ it shows that, except
+on an event of probability at most $\alpha$,
+\[
+p_{01}\;\ge\;\LCP\big(n_{01}(c),n;\alpha/2\big)
+\qquad\text{and}\qquad
+1-p_{10}\;\ge\;\LCP\big(n-n_{10}(c),n;\alpha/2\big),
+\]
+and then $\Delta_c=p_{10}-p_{01}\le\overline\Delta_c$. Hence
+$\Prb(\Delta_c>\overline\Delta_c)\le\alpha$. Under $H_0(c)$ we have
+$\Delta_c\ge\delta$, so the event $\{\overline\Delta_c<\delta\}$ is contained
+in $\{\Delta_c>\overline\Delta_c\}$, and
+$T_c=\ind\{\overline\Delta_c<\delta\}$ has level $\alpha$. No independence
+between the two counts is used. For $\delta=0$ the test is still valid, but it
+can reject only when $c$ is certified to be strictly more faithful than $c_0$.
+
+\emph{The simulation quoted in part \textup{(ii)}.} The reference $c_0$ has
+$\theta(c_0)=0.95$; each of $r=200$ rivals has faithfulness
+$0.95-0.021=0.929$, with scores that are independent of one another and of
+those of $c_0$; $n=2000$, $\delta=0.02$ and $\alpha=0.05$. The witness is the
+rival with the largest sample mean on the test sample, and it is tested on the
+same sample by $T_c=\ind\{\overline\Delta_c<\delta\}$. In $1{,}500$ simulated
+samples a witness was certified with frequency $0.152$ (standard error
+$0.009$), although every rival falls short of $c_0$ by more than $\delta$;
+with $r=20$ rivals the frequency was $0.029$ ($0.003$; $3{,}000$ samples),
+because the conservativeness of the pair of Clopper--Pearson bounds then
+absorbs the selection. When every rival was tested at level $\alpha/(2r)$, no
+witness was certified in any of the $1{,}500$ samples, and when the witness
+was nominated on one half of the sample and tested on the other at level
+$\alpha$ the frequency was $0.0013$ ($0.0009$). That the last two rules have
+level $\alpha$ needs no simulation: the first by the union bound over the $r$
+rivals, the second by the remark itself.
+
+\paragraph{Proof of Proposition~\ref{prop:asymmetry-query}}
+Fix an instance $\theta$ on which $j$ is necessary, and a rival $c'\in A_j$.
+
+\emph{Step 1: a replaceable neighbour.} Let $\theta'$ be the instance that
+agrees with $\theta$ except at $c'$. In the exact-oracle model,
+$\theta'(c')=\theta(c_0)$ and $\theta'(c)=\theta(c)$ for every $c\ne c'$. In
+the sampling model, $\theta'$ is the law of the score vector that is obtained
+from a score vector with law $\theta$ by overwriting its coordinate $c'$ with
+its coordinate $c_0$; in other words, on every instance the score of $c'$ is
+replaced by the score of $c_0$. Since $j\in c_0$ and $j\notin c'$, we have
+$c'\ne c_0$, so that $\theta'(c_0)=\theta(c_0)=\theta'(c')$: under $\theta'$
+the gap of $c'$ is $0\le\delta$, and $j$ is replaceable.
+
+\emph{Step 2: coupling.} Run the procedure on $\theta$ and on $\theta'$ with
+the same internal randomness $U$ and, in the sampling model, with the same
+$Z_1,Z_2,\dots$ Then the two runs receive the same answer to every query that
+does not name $c'$, and each run has the law of the procedure on its instance.
+We claim that, for every $t\ge1$: if neither run names $c'$ in its first $t-1$
+steps, then the two runs receive the same answers in these steps and take the
+same action at step $t$. For $t=1$ the action is a function of $U$ alone.
+Suppose that the claim holds for $t$ and that neither run names $c'$ in its
+first $t$ steps. By the claim the action at step $t$ is the same in the two
+runs. If it is a query, it names a circuit other than $c'$ and receives the
+same answer in both runs; the answers of the first $t$ steps then agree, and
+the action at step $t+1$, which is a function of $U$ and of these answers, is
+the same. If it is a stop, both runs have ended with the same verdict. This
+proves the claim. Consequently, if the run on $\theta$ never names $c'$, the
+run on $\theta'$ takes the same action at every step and never names $c'$
+either, and conversely. So the event
+\[
+G\;=\;\{c'\text{ is never queried}\}
+\]
+is the same event for the two runs. On $G$, either both runs output
+``necessary'' or neither of them does.
+
+\emph{Step 3: the bound.} Since $j$ is replaceable under $\theta'$,
+\begin{align*}
+\alpha\;\ge\;\Prb_{\theta'}(\mathrm{nec})
+&\;\ge\;\Prb\big(G\cap\{\text{the run on }\theta'\text{ outputs ``necessary''}\}\big)\\
+&\;=\;\Prb\big(G\cap\{\text{the run on }\theta\text{ outputs ``necessary''}\}\big)\\
+&\;\ge\;\Prb_\theta(\mathrm{nec})-\Prb_\theta\big(c'\in Q\big),
+\end{align*}
+because the complement of $G$ is, for the run on $\theta$, the event
+$\{c'\in Q\}$. This is the first inequality of the proposition. Summing it
+over the $M$ elements of $A_j$ and using
+$\Ex_\theta|Q|=\sum_{c'\in A_j}\Prb_\theta(c'\in Q)$ gives the second.
+
+\emph{Step 4: the consequences.} If $\Prb_\theta(\mathrm{nec})\ge1-\beta$, the
+second inequality reads $\Ex_\theta|Q|\ge(1-\alpha-\beta)\,M$. If the
+procedure never errs, then $\alpha=0$ and $\Prb_\theta(\mathrm{nec})=1$, so
+that $\Prb_\theta(c'\in Q)=1$ for every $c'\in A_j$ and $Q=A_j$ almost surely.
+
+\emph{Step 5: attainment in the exact-oracle model.} Let
+$\alpha,\beta\ge0$ with $\alpha+\beta\le1$. With probability
+$1-\alpha-\beta$ the procedure queries $c_0$ and every member of $A_j$, which
+reveals whether $j$ is necessary, and reports the truth. Otherwise it queries
+nothing and outputs ``necessary'' with conditional probability
+$\alpha/(\alpha+\beta)$. It outputs ``necessary'' with probability
+$(1-\alpha-\beta)+\alpha=1-\beta$ on every instance on which $j$ is necessary
+and with probability $\alpha$ on every instance on which $j$ is replaceable,
+and $\Ex_\theta|Q|=(1-\alpha-\beta)\,M$ on every instance. On a necessary
+instance the second inequality of the proposition therefore holds with
+equality. \hfill$\square$
+
+\begin{remark}[Attribution]
+\label{rem:asymmetry-attribution}
+Nothing in this section is new as mathematics.
+Remark~\ref{rem:asymmetry-witness} is sample splitting \citep{cox1975note},
+and the opposite costs of the two verdicts are those of a union null, which
+the largest of the p-values tests without correction
+\citep{berger1982multiparameter}, and of an intersection null, for which the
+smallest of the p-values has to be corrected for their number.
+Proposition~\ref{prop:asymmetry-query} is the classical lower bound for the
+randomised query complexity of a conjunction. For a Boolean function $f$ of
+$M$ bits, a set $B$ of coordinates is a \emph{sensitive block} at the input
+$x$ if flipping the bits of $x$ in $B$ changes $f(x)$, and the block
+sensitivity $\mathrm{bs}(f)$ is the largest number of pairwise disjoint
+sensitive blocks at any input. \citet{nisan1991crew} proves that the
+randomised query complexity at error $1/3$ is at least $\mathrm{bs}(f)/3$; his
+argument shows more generally that an algorithm that queries bits adaptively
+and errs with probability at most $\varepsilon$ on every input must, at the
+input $x$, query each sensitive block of $x$ with probability at least
+$1-2\varepsilon$, so that its expected number of queries is at least
+$(1-2\varepsilon)\,\mathrm{bs}(f)$; see also the survey of
+\citet{buhrman2002complexity}. With the bits $x_c=\ind\{\Delta_c>\delta\}$,
+$c\in A_j$, and $f$ their conjunction, every single coordinate is a sensitive
+block at the all-ones input, so that $\mathrm{bs}(f)=M$, and Steps~1--3 above
+are Nisan's argument with $\varepsilon$ split into $\alpha$ and $\beta$ and
+with real-valued answers. What the transcription adds is the form in which
+the bound is needed here: it holds at every necessary instance and not only
+at a worst one, it holds when circuits are scored on sampled instances, and
+it is attained exactly. The statement concerns procedures that only evaluate
+circuits. For procedures that read the weights, the complementary results are
+the hardness theorems of \citet{adolfi2025complexity}. Tests of minimality and
+necessity relative to reference distributions of circuits are due to
+\citet{shi2024hypothesis}, and what monotonicity buys for minimality is
+studied by \citet{hadad2026formal}, under conditions on the input and
+patching domains.
+\end{remark}
+
+\paragraph{Proof of the claims in Remark~\ref{rem:asymmetry-monotone}}
+\emph{Part \textup{(a)}.} Let $c\in A_j$. There are $N-1$ components other
+than $j$ and $|c|\le k\le N-1$, so there is a circuit $c^{+}\supseteq c$ with
+$j\notin c^{+}$ and $|c^{+}|=k$, and $\theta(c)\le\theta(c^{+})$ by
+monotonicity. Hence the maximum of $\theta$ over $A_j$ is attained at a
+circuit of size $k$ that avoids $j$, and $j$ is necessary if and only if all
+of these $\binom{N-1}{k}$ circuits have $\theta(c)<\theta(c_0)-\delta$. If
+$k=N-1$ the only such circuit is $\{1,\dots,N\}\setminus\{j\}$.
+
+\emph{Part \textup{(b)}.} The three sets of circuits $\{c:j\in c\}$,
+$\{c:|c\setminus\{j\}|\ge k+1\}$ and $\{c:c'\subseteq c\}$ are closed under
+taking supersets. The indicator of a union of such sets is monotone, so
+$\theta_0$ and every $\theta_{c'}$ are monotone. Every $c\in A_j$ has
+$j\notin c$ and $|c\setminus\{j\}|=|c|\le k$, so $\theta_0(c)=0$, whereas
+$\theta_0(c_0)=1$ because $j\in c_0$. As $\delta<1$, this gives
+$\theta_0(c)<\theta_0(c_0)-\delta$ for every $c\in A_j$: $j$ is necessary
+under $\theta_0$. Let $c'$ avoid $j$ and have size $k$. Then $c'\in A_j$ and
+$\theta_{c'}(c')=1=\theta_{c'}(c_0)$, so $j$ is replaceable under
+$\theta_{c'}$. Finally, $\theta_{c'}(c)\ne\theta_0(c)$ requires
+$\theta_0(c)=0$ and $c'\subseteq c$, that is, $j\notin c$, $|c|\le k$ and
+$c'\subseteq c$; since $|c'|=k$, this forces $c=c'$. So $\theta_{c'}$ and
+$\theta_0$ differ at $c'$ only, where $\theta_{c'}(c')=1=\theta_0(c_0)$:
+$\theta_{c'}$ is the neighbour of $\theta_0$ constructed in Step~1 of the
+proof of Proposition~\ref{prop:asymmetry-query}. Steps~2 and~3 of that proof
+use the replaceable instances only through $\theta'$, which is monotone here.
+They give $\Prb_{\theta_0}(c'\in Q)\ge\Prb_{\theta_0}(\mathrm{nec})-\alpha\ge1-\alpha-\beta$
+for each of the $\binom{N-1}{k}$ circuits $c'$ of size $k$ that avoid $j$, and
+summing over these circuits gives the claim. The argument does not restrict
+the circuits that may be queried. In the sampling model the same holds with
+the deterministic scores $\varphi(c;z)=\theta_0(c)$ and
+$\varphi(c;z)=\theta_{c'}(c)$. For $N=144$ and $k=10$,
+$M=771{,}237{,}429{,}390{,}715$ and
+$\binom{143}{10}=714{,}168{,}065{,}207{,}883$, which is $92.6\%$ of $M$.
+
+\emph{Part \textup{(c)}.} The lattice consists of the $2^{7}=128$ unions of
+the seven functional groups; it has $7\cdot2^{6}=448$ pairs $a\subset b$ that
+differ by one group and $3^{7}-2^{7}=2{,}059$ pairs with $a\subsetneq b$. For
+each pair, $\theta(a)$ and $\theta(b)$ are the mean scores over the $6{,}000$
+cached prompts, and the pair is counted when $\theta(b)<\theta(a)$. The
+significance of a decrease is assessed by the exact paired test of
+Lemma~\ref{lem:ident-paired} for the hypothesis $\theta(b)\ge\theta(a)$, that
+is, by the sign test on the prompts on which exactly one of $a$ and $b$
+succeeds, at level $0.05$ divided by the number of pairs. The largest decrease is $0.456$ among the pairs that differ by one
+group and $0.480$ among all nested pairs. With agreement with the full model
+in the sign of the logit difference as the score, in place of accuracy, the
+counts are $129$ and $415$, of which $97$ and $359$ are significant.
+\hfill$\square$

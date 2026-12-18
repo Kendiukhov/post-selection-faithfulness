@@ -1,0 +1,10 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+[ioi/neuron/mask] rep 0 n= 384 k=  3439: NLD same-data 1.056 fresh 0.975 new-template 0.927 | agree 0.951 0.939 0.918 (136s + 45s)
+[ioi/neuron/atp] rep 0 n= 384 k=  2048: NLD same-data -0.184 fresh -0.177 new-template -0.174 | agree 0.375 0.451 0.422 (6s + 42s)
+[ioi/neuron/mask] rep 1 n= 384 k=  3613: NLD same-data 1.104 fresh 1.046 new-template 1.063 | agree 0.956 0.949 0.941 (157s + 23s)
+[ioi/neuron/atp] rep 1 n= 384 k=  2048: NLD same-data -0.202 fresh -0.186 new-template -0.128 | agree 0.401 0.346 0.428 (3s + 32s)
+[ioi/neuron/mask] rep 2 n= 384 k=  3624: NLD same-data 1.083 fresh 0.996 new-template 1.024 | agree 0.958 0.932 0.943 (182s + 34s)
+[ioi/neuron/atp] rep 2 n= 384 k=  2048: NLD same-data -0.337 fresh -0.293 new-template -0.248 | agree 0.352 0.336 0.305 (4s + 34s)
+[ioi/neuron/mask] rep 3 n= 384 k=  3646: NLD same-data 1.109 fresh 1.001 new-template 1.046 | agree 0.995 0.941 0.951 (132s + 40s)
+[ioi/neuron/atp] rep 3 n= 384 k=  2048: NLD same-data -0.243 fresh -0.198 new-template -0.173 | agree 0.357 0.348 0.355 (5s + 35s)

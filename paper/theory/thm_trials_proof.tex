@@ -1,0 +1,652 @@
+% ===========================================================================
+% Section N of notes/theory_v3.md: circuit trials.
+% PROOFS, REMARKS AND NUMERICAL CHECKS for the appendix
+% (statements: paper/theory/thm_trials_statement.tex).
+%
+% Contents
+%   1. Facts (F1), (F2) and Lemma lem:trials-margin; Remark rem:trials-margin-notes
+%   2. Proposition prop:trials-verdicts; Remark rem:trials-verdicts-notes
+%   3. The claims of Remark rem:trials-cutsets
+%   4. Lemma lem:trials-betting
+%   5. Proposition prop:trials-leader; Remark rem:trials-leader-notes
+%   6. Lemma lem:trials-mixture
+%   7. The claims of Remark rem:trials-race; Remark rem:trials-race-notes
+%   8. Numerical checks (app:trials-checks)
+%
+% Source: notes/theory_v3.md, Section N, in the version corrected by the
+% referee (revision/theory_checks/refute_N.json: "corrected_text", "issues",
+% "numeric_checks"). The numbers quoted in the remarks and in Section 8 are
+% those of that review (exact computations where stated, otherwise Monte
+% Carlo with the standard error); the following were recomputed for this
+% appendix: the exact size of the paired lower bound for n = 10, 20 at
+% level 0.05, the identities of Lemma lem:trials-mixture(a) in exact
+% rational arithmetic, and the exact crossing probabilities of
+% Remark rem:trials-race-notes(i).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   rem:trials-margin-notes    Remark  (conservativeness; implementation)
+%   rem:trials-verdicts-notes  Remark  (convention; factor 2; eps = 0;
+%                                       what to report; conservativeness)
+%   rem:trials-leader-notes    Remark  (price of the rivals; ties; empty
+%                                       set; processing order)
+%   rem:trials-race-notes      Remark  (ties; binary scores; implementation)
+%   app:trials-checks          Subsection (numerical checks)
+%   eq:trials-cp-events, eq:trials-verdict-event, eq:trials-ville,
+%   eq:trials-mixture-step     (equations)
+% Labels used from elsewhere:
+%   def:trials-setting, lem:trials-margin, prop:trials-verdicts,
+%   rem:trials-cutsets, lem:trials-betting, prop:trials-leader,
+%   lem:trials-mixture, rem:trials-race     (thm_trials_statement.tex)
+%   def:exact-bounds                        (thm_exact_statement.tex)
+%   def:ident-set, lem:ident-paired, prop:ident-validity
+%                                           (thm_identification_statement.tex)
+%   def:resolution-components, prop:resolution-core
+%                                           (thm_resolution_statement.tex)
+%   def:asymmetry-setting, rem:asymmetry-witness
+%                                           (thm_asymmetry_statement.tex)
+%   prop:necessity-margin                   (thm_necessity_statement.tex)
+% Citation keys: clopper1934use, finner2002partitioning, goeman2010three,
+%   arnold2024sequential (agreed list); maurer2009empirical
+%   (paper/references.bib); ville1939etude (paper/bib_parts/related.bib);
+%   lloyd2008more (paper/bib_parts/trials.bib).
+% ===========================================================================
+
+\subsection{Proof of Lemma~\ref{lem:trials-margin}}
+
+\paragraph{The facts (F1) and (F2)}
+The first half of (F1) is the classical property of the Clopper--Pearson
+bound \citep{clopper1934use}; a proof is given with
+Proposition~\ref{prop:necessity-margin}. For the second half, $n-X\sim\Bin(n,1-p)$
+and $\{p>U_{\mathrm{CP}}(X,n;\beta)\}=\{1-p<\LCP(n-X,n;\beta)\}$, an event of
+probability at most $\beta$ by the first half. For (F2), let $x\ge1$. The
+distribution function of the Beta$(x,n-x+1)$ distribution is continuous and
+strictly increasing on $[0,1]$, so its quantile function
+$\beta\mapsto\LCP(x,n;\beta)$ is continuous and strictly increasing on
+$(0,1)$; for $x=0$ the bound is the constant $0$
+(Definition~\ref{def:exact-bounds}). The statement about $U_{\mathrm{CP}}$
+follows from $U_{\mathrm{CP}}(x,n;\beta)=1-\LCP(n-x,n;\beta)$.
+
+\paragraph{Part (a)}
+Write $\underline{\Delta}_{\beta}$ and $\overline{\Delta}_{\beta}$ for
+$\underline{\Delta}_{\beta}(a,b)$ and $\overline{\Delta}_{\beta}(a,b)$, and
+let
+\begin{equation}
+\label{eq:trials-cp-events}
+E=\big\{p_{10}<\LCP(n_{10},n;\beta/2)\big\}\cup\big\{p_{01}>U_{\mathrm{CP}}(n_{01},n;\beta/2)\big\}.
+\end{equation}
+Outside $E$,
+$\Delta=p_{10}-p_{01}\ge\LCP(n_{10},n;\beta/2)-U_{\mathrm{CP}}(n_{01},n;\beta/2)=\underline{\Delta}_{\beta}$.
+Hence $\{\Delta<\underline{\Delta}_{\beta}\}\subseteq E$. Since
+$n_{10}\sim\Bin(n,p_{10})$ and $n_{01}\sim\Bin(n,p_{01})$, each of the two
+events in \eqref{eq:trials-cp-events} has probability at most $\beta/2$ by
+(F1), and Boole's inequality gives $\Prb(E)\le\beta$. Boole's inequality needs
+no independence, and the marginal laws of $n_{10}$ and $n_{01}$ are binomial
+whatever their dependence, so the joint law of the two scores does not enter.
+The bound for $\overline{\Delta}_{\beta}$ follows in the same way from the
+event
+$\{p_{10}>U_{\mathrm{CP}}(n_{10},n;\beta/2)\}\cup\{p_{01}<\LCP(n_{01},n;\beta/2)\}$.
+The union of the two exceptional events has probability at most $2\beta$.
+
+\paragraph{Part (b)}
+For $\beta\in(0,1]$ the level $\beta/2$ lies in $(0,\tfrac12]$. By (F2),
+$\beta\mapsto\LCP(n_{10},n;\beta/2)$ is continuous and non-decreasing and
+$\beta\mapsto U_{\mathrm{CP}}(n_{01},n;\beta/2)$ is continuous and
+non-increasing, so their difference $\underline{\Delta}_{\beta}$ is continuous
+and non-decreasing. The argument for $\overline{\Delta}_{\beta}$ is the same.
+
+\paragraph{Part (c)}
+Fix $\varepsilon$ and let $S=\{\beta\in(0,1]:\ \underline{\Delta}_{\beta}>\varepsilon\}$.
+By (b), $S$ is relatively open in $(0,1]$ and contains every $\beta'\ge\beta$
+whenever it contains $\beta$. Hence $S$ is empty, or $S=(0,1]$, or
+$S=(p,1]$ for some $p\in(0,1)$; in the three cases
+$p^{\mathrm{worse}}_{\varepsilon}$ equals $1$, $0$ and $p$. In each case, for
+$u\in(0,1]$, $u\in S$ if and only if $p^{\mathrm{worse}}_{\varepsilon}<u$,
+which is the identity $\{p^{\mathrm{worse}}_{\varepsilon}<u\}=\{\underline{\Delta}_{u}>\varepsilon\}$.
+Now let $\Delta\le\varepsilon$. There is nothing to prove for $u=1$; let
+$u\in[0,1)$ and $u'\in(u,1]$. Then
+\[
+\big\{p^{\mathrm{worse}}_{\varepsilon}\le u\big\}
+\subseteq\big\{p^{\mathrm{worse}}_{\varepsilon}<u'\big\}
+=\big\{\underline{\Delta}_{u'}>\varepsilon\big\}
+\subseteq\big\{\underline{\Delta}_{u'}>\Delta\big\},
+\]
+an event of probability at most $u'$ by (a). Letting $u'$ decrease to $u$
+gives $\Prb(p^{\mathrm{worse}}_{\varepsilon}\le u)\le u$. The statements about
+$p^{\mathrm{within}}_{\varepsilon}$ follow in the same way from the
+monotonicity of $\overline{\Delta}_{\beta}$ and the second bound of (a).
+
+\paragraph{Part (d)}
+If $\Delta\le0$, then $\theta(b)\ge\theta(a)$, and
+Lemma~\ref{lem:ident-paired}, applied to the ordered pair $(b,a)$, gives
+$\Prb\big(p(b,a)\le u\big)\le u$, where
+$p(b,a)=\bar B(W_{ba};D_{ab},\tfrac12)=\bar B(n_{10};D,\tfrac12)$. If
+$\Delta\ge0$, the same lemma applied to $(a,b)$ gives the claim for
+$p(a,b)=\bar B(n_{01};D,\tfrac12)$, and
+$\bar B(n_{01};D,\tfrac12)=\Prb\big(\Bin(D,\tfrac12)\ge D-n_{10}\big)=\Prb\big(\Bin(D,\tfrac12)\le n_{10}\big)$
+by the symmetry of $\Bin(D,\tfrac12)$.
+
+\paragraph{Part (e)}
+The variables $y_i$ are i.i.d.\ with values in $[0,1]$ and mean
+$\Ex y=(1+\Delta)/2$. By \citet[Theorem~4]{maurer2009empirical}, for i.i.d.\
+variables $X_i\in[0,1]$, $n\ge2$ and $\beta\in(0,1]$, the event
+$\Ex X_1-\bar X>\sqrt{2V_X\log(2/\beta)/n}+7\log(2/\beta)/(3(n-1))$, with $V_X$
+the unbiased sample variance, has probability at most $\beta$. Applied to
+$X_i=y_i$ it gives $\Prb(\Ex y>\bar y+\rho_{\beta})\le\beta$; since
+$\Delta=2\Ex y-1\le1$, the event $\{\Delta>\overline{\Delta}_{\beta}\}$ is
+contained in $\{\Ex y>\bar y+\rho_{\beta}\}$. Applied to $X_i=1-y_i$, whose
+sample variance is also $V$, it gives the lower bound in the same way. This
+is (a). The radius $\rho_{\beta}$ is continuous and strictly decreasing in
+$\beta$, and taking a maximum with $-1$ or a minimum with $1$ preserves
+continuity and monotonicity, which is (b). The proof of (c) uses only (a)
+and (b). \hfill$\square$
+
+\begin{remark}[On Lemma~\ref{lem:trials-margin}: conservativeness and implementation]
+\label{rem:trials-margin-notes}
+Three points on the size of the bounds and on their implementation.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Valid, not exact.} The bounds combine two exact
+binomial statements by a union bound, and the level is not exhausted. By
+exact enumeration of the trinomial law over a $101\times101$ grid of
+$(p_{10},p_{01})$, for $n\in\{5,10,20,40,80\}$ and
+$\beta\in\{0.01,0.05,0.2\}$, the largest value of
+$\Prb(\Delta<\underline{\Delta}_{\beta})$ lies between $0.454\beta$ and
+$0.500\beta$. For discordance $p_{10}+p_{01}$ between $0.1$ and $0.2$, $n=200$
+and $\beta=0.025$, the realised level is $0.0004$ to $0.0009$. Only the case
+$\varepsilon=0$ of Lemma~\ref{lem:trials-margin}(d) is an exact test.
+\item[\textup{(ii)}] \emph{What is not used.} Taking each Clopper--Pearson
+bound at level $\beta$ instead of $\beta/2$ was never anti-conservative on the
+same grids (largest ratio $0.965\beta$ to $1.000\beta$), but it does not follow
+from the union bound and it is not proved; it must not be used. A conditional
+variant, the exact binomial test of $n_{10}$ given $n_{10}+n_{01}$ against
+$\tfrac12+\varepsilon/(2\underline d)$ with $\underline d$ a lower confidence
+bound for the discordance, is valid but not uniformly more powerful (at
+$n=200$, $\alpha=0.05$, $\varepsilon=0.05$, the conditional test has power
+$0.38$ and the bounds of Lemma~\ref{lem:trials-margin} $0.31$ for discordance
+$0.2$ and gap $0.12$, but for the ``within'' test at discordance $0.02$ and
+gap $0$ the powers are $0.56$ and $0.91$), so it is not a replacement. Exact unconditional tests such as that of
+\citet{lloyd2008more} are the sharp alternative.
+\item[\textup{(iii)}] \emph{Implementation of the p-values.} The p-values of
+Lemma~\ref{lem:trials-margin}(c) are computed by bisection on $\log\beta$
+over $[-230,0]$. The routine returns $1$ when the defining condition fails at
+$\beta=1-10^{-12}$, the floor $e^{-230}$ (about $10^{-100}$) when it already
+holds there, and otherwise a level at which the condition holds. The
+returned value is therefore never below the infimum of (c), up to the
+tolerance of the numerical Clopper--Pearson routine, which accepts a quantile
+whose tail exceeds its target by a relative $10^{-6}$ at most.
+\end{enumerate}
+\end{remark}
+
+\subsection{Proof of Proposition~\ref{prop:trials-verdicts}}
+
+\paragraph{Part (a)}
+Fix $j$. Since $R_j$ is fixed in advance and $\theta$ is not random, there
+is a fixed rival $r^{\star}_j\in R_j$ with $\Delta(c_0,r^{\star}_j)=\nu_j$.
+As $A_j\le\underline{\Delta}_{\gamma}(c_0,r^{\star}_j)$,
+\[
+\Prb(A_j>\nu_j)\;\le\;\Prb\big(\underline{\Delta}_{\gamma}(c_0,r^{\star}_j)>\Delta(c_0,r^{\star}_j)\big)\;\le\;\gamma
+\]
+by Lemma~\ref{lem:trials-margin}(a), with no correction for the number of
+rivals: this is the intersection--union step. By the same lemma and Boole's
+inequality,
+\[
+\Prb\big(\Delta(c_0,r)>B_j(r)\ \text{for some}\ r\in R_j\big)\;\le\;|R_j|\cdot\frac{\gamma}{|R_j|}\;=\;\gamma .
+\]
+These are $2K$ events of total probability at most $2K\gamma=\alpha$. Outside
+their union, $A_j\le\nu_j$ and $\Delta(c_0,r)\le B_j(r)$ for every $j$ and
+$r\in R_j$, and then $\nu_j\le\Delta(c_0,r)\le B_j(r)$ for every $r$, so that
+$\nu_j\le B_j$.
+
+\paragraph{Part (b)}
+Let the event of (a) hold, and let $\varepsilon$ be any real number. If
+$A_j>\varepsilon$, then $\nu_j\ge A_j>\varepsilon$, that is,
+$\Delta(c_0,r)>\varepsilon$ for every $r\in R_j$, and the necessary verdict is
+true. If $B_j(r)<\varepsilon$, then $\Delta(c_0,r)\le B_j(r)<\varepsilon$, and
+the verdict ``replaceable by $r$'' is true. The event of (a) does not involve
+$\varepsilon$, so on it no verdict is false for any $\varepsilon$, and the
+probability that some verdict is false for some $\varepsilon$ is at most the
+probability of its complement, which is at most $\alpha$. The argument does
+not use $\varepsilon>0$.
+
+\paragraph{Part (c)}
+Fix $j$. Suppose that some rival has $\Delta(c_0,r)\le\varepsilon$; then
+$r^{\star}_j$ of part (a) is such a rival, and a false necessary verdict
+requires $p^{\mathrm{worse}}_{\varepsilon}(c_0,r^{\star}_j)\le\gamma$, which
+has probability at most $\gamma$ by Lemma~\ref{lem:trials-margin}(c). A false
+verdict ``replaceable by $\hat r_j$'' requires
+$p^{\mathrm{within}}_{\varepsilon}(c_0,\hat r_j)\le\gamma/|R_j|$ and
+$\Delta(c_0,\hat r_j)\ge\varepsilon$, so it lies in
+\begin{equation}
+\label{eq:trials-verdict-event}
+\bigcup_{r\in R_j:\ \Delta(c_0,r)\ge\varepsilon}\big\{p^{\mathrm{within}}_{\varepsilon}(c_0,r)\le\gamma/|R_j|\big\},
+\end{equation}
+a union of at most $|R_j|$ events of probability at most $\gamma/|R_j|$
+each. Only one verdict is issued per component, but both kinds of error can
+be possible in the same configuration (one rival within $\varepsilon$ and
+another at distance at least $\varepsilon$, or one rival at distance exactly
+$\varepsilon$), and the probabilities of disjoint events add. So a component
+contributes at most $2\gamma$, and the $K$ components at most $\alpha$.
+
+For the comparison with (b), take $u=\gamma$ and $u=\gamma/|R_j|$ in the
+identities of Lemma~\ref{lem:trials-margin}(c):
+$\underline{\Delta}_{\gamma}(c_0,r)>\varepsilon$ if and only if
+$p^{\mathrm{worse}}_{\varepsilon}(c_0,r)<\gamma$, and $B_j(r)<\varepsilon$ if
+and only if $p^{\mathrm{within}}_{\varepsilon}(c_0,r)<\gamma/|R_j|$. Hence
+$A_j>\varepsilon$ if and only if
+$\max_rp^{\mathrm{worse}}_{\varepsilon}(c_0,r)<\gamma$, and some rival has
+$B_j(r)<\varepsilon$ if and only if
+$|R_j|\min_rp^{\mathrm{within}}_{\varepsilon}(c_0,r)<\gamma$. Unless
+$\max_rp^{\mathrm{worse}}_{\varepsilon}(c_0,r)=\gamma$ or
+$|R_j|\min_rp^{\mathrm{within}}_{\varepsilon}(c_0,r)=\gamma$, the conditions of
+(b) and (c) therefore coincide, and $\hat r_j$, which attains the minimum, has
+$B_j(\hat r_j)<\varepsilon$. \hfill$\square$
+
+\begin{remark}[On Proposition~\ref{prop:trials-verdicts}]
+\label{rem:trials-verdicts-notes}
+Six points on what the verdicts certify, on their level and on what to
+report.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{The convention at the boundary.} When
+$\Delta(c_0,r)=\varepsilon$ exactly, both verdicts are counted as false here,
+whereas Definition~\ref{def:asymmetry-setting} calls $j$ replaceable in that
+case. The convention used here is the conservative one; no test can certify
+either verdict at the boundary.
+\item[\textup{(ii)}] \emph{The factor $2$ in $\gamma$.} For a tolerance fixed
+in advance and the convention of Definition~\ref{def:asymmetry-setting}
+(``replaceable by $r$'' is false if $\Delta(c_0,r)>\varepsilon$), the error
+probability of a component is at most $\gamma(2-1/|R_j|)$. If no rival is
+within $\varepsilon$, the necessary verdict is true and only a replaceable
+verdict can be false, with probability at most $\gamma$ by
+\eqref{eq:trials-verdict-event}. Otherwise some $r_0$ has
+$\Delta(c_0,r_0)\le\varepsilon$; a false necessary verdict has probability at
+most $\gamma$, and a false replaceable verdict must name one of the at most
+$|R_j|-1$ rivals with $\Delta(c_0,r)>\varepsilon$, which has probability at
+most $\gamma(|R_j|-1)/|R_j|$. So $\gamma=\alpha/(K(2-1/R_{\max}))$ with
+$R_{\max}=\max_j|R_j|$ suffices in (c), and $\gamma=\alpha/K$ when every
+component has a single rival: the nulls $\Delta\le\varepsilon$ and
+$\Delta>\varepsilon$ then partition the parameter space, as in the
+partitioning principle \citep{finner2002partitioning} and in three-sided
+testing \citep{goeman2010three}. These savings do not apply to the
+simultaneous statement (a), and the implementation keeps
+$\gamma=\alpha/(2K)$.
+\item[\textup{(iii)}] \emph{The case $\varepsilon=0$.} The proofs do not use
+$\varepsilon>0$. With $\varepsilon=0$, ``replaceable by $r$'' certifies that
+$r$ is strictly more faithful than $c_0$, and a rival that is exactly as
+faithful can never be certified; this is why a positive tolerance is the
+useful case, and why the implementation requires it. For the necessary
+verdict at $\varepsilon=0$ the p-value of Lemma~\ref{lem:trials-margin}(d) may
+replace $p^{\mathrm{worse}}_{0}$.
+\item[\textup{(iv)}] \emph{What to report.} The interval $[A_j,B_j]$ is a
+confidence interval for $\nu_j$ that is valid jointly over the components and
+agrees with the verdicts of (b): necessary if and only if $A_j>\varepsilon$,
+replaceable if and only if $B_j<\varepsilon$ and $A_j\le\varepsilon$. An
+interval for the drop to the rival with the best trial score, computed at
+level $\gamma$ without the factor $|R_j|$, is not valid, because that rival is
+selected on the trial data (compare
+Remark~\ref{rem:asymmetry-witness}(ii)). An earlier version of the
+implementation reported such an interval. With $K=1$ and $\alpha=0.05$
+(nominal one-sided level $0.025$), the true drop to the reported rival
+exceeded its upper bound in $5.4\%$ ($\pm0.3\%$) of $6000$ samples with
+$n=200$ and an incumbent and $50$ rivals with independent Bernoulli$(\tfrac12)$
+scores, and in $11.0\%$ ($\pm0.6\%$) of $3000$ samples with $n=400$ and $200$
+rivals obtained from the incumbent by symmetric flips with discordance $0.10$.
+In the same configurations the interval $[A_j,B_j]$ missed $\nu_j$ in at most
+$0.02\%$ of samples.
+\item[\textup{(v)}] \emph{Conservativeness.} For one component with one rival
+at $\Delta(c_0,r)=\varepsilon$, where both verdicts are false, the exact
+probability of a false verdict, maximised over the discordance, lies between
+$0.015$ and $0.025$ for $n\in\{50,100,200,400\}$ and
+$\varepsilon\in\{0.02,0.05,0.10\}$ at $\alpha=0.05$; the maximum is attained
+when the two circuits disagree on almost every instance (discordance at least
+$0.99$). For discordance $0.1$ and $0.2$ it is $0.0013$ and $0.0017$ ($n=200$,
+$\varepsilon=0.05$).
+\item[\textup{(vi)}] \emph{Planning.} For an unresolved component the
+implementation reports
+\[
+\frac{2\max(d,1/n)\big(\sqrt{\log(1/\gamma)}+\sqrt{\log5}\,\big)^2}{(\hat\Delta-\varepsilon)^2}
+\]
+instances for a target power of $0.8$, from the plug-in drop $\hat\Delta$ and
+the discordance $d$ of the rival with the best trial score. This is a
+planning figure, not a guarantee. It errs on the safe side: in three
+configurations, the exact power of the necessary test at the suggested
+sample size was $0.94$, $0.99$ and $0.94$.
+\end{enumerate}
+\end{remark}
+
+\subsection{Proof of the claims of Remark~\ref{rem:trials-cutsets}}
+
+\paragraph{Part (a)}
+If $T$ intersects every member of $\Chat$ and
+$\mathcal{M}^{\star}\subseteq\Chat$, then $T$ intersects every member of
+$\mathcal{M}^{\star}$. This holds for all $T$ at once on the event
+$\{\mathcal{M}^{\star}\subseteq\Chat\}$, whatever rule selects the cut sets
+that are reported.
+
+\paragraph{Part (b)}
+Joint coverage of $\Chat_{\mathrm{all}}$ is
+Proposition~\ref{prop:ident-validity}(ii); that of the betting set with
+threshold $m/\alpha$ is Proposition~\ref{prop:trials-leader}(b); that of the
+race with threshold $m(m-1)/\alpha$ is Remark~\ref{rem:trials-race}(b). For a
+set that covers a fixed maximiser $\cstar$ with probability at least
+$1-\alpha$, the argument of (a) with $\{\cstar\}$ in place of
+$\mathcal{M}^{\star}$ gives the weaker statement. When the maximiser is unique
+the two statements coincide.
+
+\paragraph{Part (c)}
+For each set $T\subseteq[N]$ with $1\le|T|\le s$ that is avoided by some
+maximiser, fix one such maximiser $c_T$. The hypotheses $c_T$ are maximisers,
+and there is at most one for each of the $b_s$ sets $T$, so there are at most
+$\min(m,b_s)$ distinct ones. By Proposition~\ref{prop:ident-validity}(i) at
+threshold $t$, each fixed maximiser is missing from $\Chat_t$ with probability
+at most $(m-1)t$; by Boole's inequality all the $c_T$ belong to $\Chat_t$ with
+probability at least $1-\min(m,b_s)(m-1)t=1-\alpha$. On that event, let $T$ be
+a cut set of $\Chat_t$ with at most $s$ components. If some maximiser avoided
+$T$, then $c_T$ would be defined, would belong to $\Chat_t$ and would avoid
+$T$, which contradicts the definition of a cut set. For $s=1$ the cut sets of
+size one are the components $i$ with $i\in a$ for every $a\in\Chat_t$, that
+is, the core, and $b_1=N$. Proposition~\ref{prop:resolution-core}(b) gives the
+same conclusion, since its constant $k_1$ is at most $\min(m,N)$.
+\hfill$\square$
+
+\paragraph{Further points}
+A set $T$ intersects every member of $\Chat$ if and only if it intersects
+every inclusion-minimal member, so the minimal cut sets of $\Chat$ are the
+minimal transversals (minimal hitting sets) of the family of
+inclusion-minimal members of $\Chat$. They re-encode that family; there may
+be exponentially many of them; and there is none when $\Chat$ contains the
+empty circuit. The function \texttt{minimal\_cut\_sets} visits the sets of
+components by increasing size up to \texttt{max\_size} and skips every
+superset of a set already found. A cut set with at most \texttt{max\_size}
+components is minimal if and only if none of its proper subsets is a cut set,
+and all of those have been visited before it, so the function returns exactly
+the minimal cut sets with at most \texttt{max\_size} components.
+
+\subsection{Proof of Lemma~\ref{lem:trials-betting}}
+
+\paragraph{The processed instances}
+For each fixed permutation $\pi$, the vector
+$(Z_{\pi(1)},\dots,Z_{\pi(n)})$ is i.i.d.\ with law $P$. Since $\sigma$ is
+independent of $(Z_1,\dots,Z_n)$, the conditional law of
+$(Z'_1,\dots,Z'_n)$ given $\sigma$ is $P^{\otimes n}$ whatever the value of
+$\sigma$. Hence $\sigma,Z'_1,\dots,Z'_n$ are independent and each $Z'_t$ has
+law $P$; in particular $Z'_t$ is independent of $\mathcal{G}_{t-1}$.
+
+\paragraph{Part (a)}
+Since $\varphi(s;Z'_t)-\varphi(r;Z'_t)\ge-1$, each factor is at least
+$1-\sum_{s\ne r}\lambda_{t,s}\ge0$, and at most $2$; so
+$0\le\mathcal{K}_t\le2^t$. The weights are $\mathcal{G}_{t-1}$-measurable and
+$Z'_t$ is independent of $\mathcal{G}_{t-1}$ with law $P$, so
+\[
+\Ex\big[\mathcal{K}_t\,\big|\,\mathcal{G}_{t-1}\big]
+=\mathcal{K}_{t-1}\Big(1+\sum_{s\ne r}\lambda_{t,s}\big(\theta(s)-\theta(r)\big)\Big)
+\le\mathcal{K}_{t-1},
+\]
+because $\lambda_{t,s}\ge0$ and $\theta(s)\le\theta(r)$. Thus
+$(\mathcal{K}_t)$ is a non-negative supermartingale with $\mathcal{K}_0=1$.
+Ville's inequality \citep{ville1939etude} states that for such a process and
+every $c>0$,
+\begin{equation}
+\label{eq:trials-ville}
+\Prb\big(\mathcal{K}_t\ge c\ \text{for some}\ t\big)\le1/c .
+\end{equation}
+For completeness: if $\tau$ is the first $t\le n$ with $\mathcal{K}_t\ge c$
+($\tau=n$ if there is none), optional stopping gives
+$\Ex\mathcal{K}_{\tau}\le\mathcal{K}_0=1$, and
+$\mathcal{K}_{\tau}\ge c$ on the event in question, so $c$ times its
+probability is at most $1$. The bound does not depend on $n$. Take
+$c=1/\alpha$.
+
+\paragraph{Part (b)}
+Conditionally on $\sigma_i$, which is independent of the instances, part (a)
+applies to the order $\sigma_i$, and iterating the supermartingale inequality
+gives $\Ex\big[\mathcal{K}^{(i)}_n\,\big|\,\sigma_i\big]\le\mathcal{K}_0=1$.
+Taking expectations and averaging over $i$ gives $\Ex\bar{\mathcal{K}}\le1$,
+and Markov's inequality gives $\Prb(\bar{\mathcal{K}}\ge1/\alpha)\le\alpha$.
+The average is not a supermartingale in $t$: at a given time different orders
+have used different instances, so the next instance of one order may already
+have been seen by another, and there is no anytime statement. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:trials-leader}}
+
+\paragraph{Part (a)}
+For every instance $t$ of a batch, the rival $s$ and the number $q$ of that
+batch are functions of $\sigma$ and of the scores of instances processed in
+earlier batches, which are among $Z'_1,\dots,Z'_{t-1}$. So the weights are
+$\mathcal{G}_{t-1}$-measurable, non-negative, and their sum $2q-1$ lies in
+$[0,1)$. The rival and the stake may change from batch to batch: the
+inequality in the proof of Lemma~\ref{lem:trials-betting}(a) is conditional
+on the past and holds for whichever rival was chosen. For binary scores the
+factor $1+(2q-1)\big(\varphi(s;Z'_t)-\varphi(r;Z'_t)\big)$ equals $2q$,
+$2(1-q)$ or $1$ in the three cases listed. Let $\cstar$ be a maximiser. It
+leaves the set only if its wealth reaches $1/\alpha$ at the end of some batch,
+and the maximum over the ends of batches is at most the maximum over all $t$;
+by Lemma~\ref{lem:trials-betting}(a) with $r=\cstar$ this has probability at
+most $\alpha$.
+
+\paragraph{Part (b)}
+By Boole's inequality over the maximisers, the probability that some
+maximiser leaves the set is at most $|\mathcal{M}^{\star}|\alpha$. With
+threshold $m/\alpha$, Lemma~\ref{lem:trials-betting}(a) with $c=m/\alpha$ in
+\eqref{eq:trials-ville} bounds the probability for each maximiser by
+$\alpha/m$, and $|\mathcal{M}^{\star}|\le m$. For the averaged wealths,
+Markov's inequality gives $\Prb(\bar{\mathcal{K}}\ge c)\le1/c$ for each
+maximiser, and the same two steps apply. \hfill$\square$
+
+\begin{remark}[On Proposition~\ref{prop:trials-leader}]
+\label{rem:trials-leader-notes}
+Four points on what the betting set costs and covers.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{What is paid for the rivals.} The uniform average
+over the rivals $s\ne r$ of pairwise wealth processes is a non-negative
+supermartingale under the same hypothesis; it is the construction of
+\citet{arnold2024sequential} for marginal coverage (Supplement~D of
+arXiv:2404.18678). It is at least $1/(m-1)$ times the
+largest pairwise process, so it reaches $1/\alpha$ no later than the best
+pairwise process reaches $(m-1)/\alpha$: a guaranteed price of $\log(m-1)$ in
+log-wealth. Leader bets pay nothing once the leader has settled, and carry no
+guarantee relative to the best rival in hindsight. The absence of a factor in
+the threshold must be read in this sense.
+\item[\textup{(ii)}] \emph{Each maximiser, not all.} With ten exactly tied
+circuits (independent Bernoulli$(0.8)$ scores, $n=2000$, batches of $16$,
+$\alpha=0.05$), each circuit was excluded at threshold $1/\alpha$ in $2.6\%$ of
+$2000$ simulated samples (pooled over the ten) and at least one of them in
+$16.3\%$ ($\pm0.8\%$). Statements about components
+(Remark~\ref{rem:trials-cutsets}, Proposition~\ref{prop:resolution-core})
+need part (b).
+\item[\textup{(iii)}] \emph{An empty set.} The set of part (a) can be empty,
+with probability at most $\alpha$ under the assumptions, since it then
+excludes a maximiser. The implementation then returns the candidate with the
+largest mean; enlarging a set cannot reduce its coverage. The event is not
+impossible: with $m=2$, $n=160$ and batches of $16$, if in the processing
+order candidate $1$ wins the first $32$ instances and candidate $0$ the
+remaining $128$, the largest log-wealths of the two candidates are $10.6$ and
+$26.6$, both above $\log(1/\alpha)=3.0$ at $\alpha=0.05$.
+\item[\textup{(iv)}] \emph{The processing order.} The order, or the seed that
+generates it, must not be chosen after a result has been seen. Averaging over
+several orders, as in Lemma~\ref{lem:trials-betting}(b), removes the
+dependence on one order at the price of the anytime property.
+\end{enumerate}
+\end{remark}
+
+\subsection{Proof of Lemma~\ref{lem:trials-mixture}}
+
+\paragraph{Part (a)}
+Since $(2\pi)^{w}(2(1-\pi))^{l}\cdot2=2^{w+l+1}\pi^{w}(1-\pi)^{l}$ and
+$\int_{1/2}^{1}\pi^{w}(1-\pi)^{l}\,d\pi=\mathrm{B}(w+1,l+1)\,\Prb\big(\mathrm{Beta}(w+1,l+1)>\tfrac12\big)$,
+the first two expressions agree. Further
+$\mathrm{B}(w+1,l+1)=w!\,l!/(w+l+1)!$ and, by the relation between beta and
+binomial tails,
+$\Prb\big(\mathrm{Beta}(w+1,l+1)>\tfrac12\big)=\Prb\big(\Bin(w+l+1,\tfrac12)\le w\big)
+=2^{-(w+l+1)}\sum_{k=0}^{w}\binom{w+l+1}{k}$, which gives the third. The
+values $M(0,0)=1$ and $M(w,0)=\big(\sum_{k=0}^{w}\binom{w+1}{k}\big)/(w+1)=(2^{w+1}-1)/(w+1)$
+follow. If $w\le l$, the integrand equals
+$2\big(4\pi(1-\pi)\big)^{w}\big(2(1-\pi)\big)^{l-w}$, which is at most $2$ on
+$(\tfrac12,1]$; the interval has length $\tfrac12$, so $M(w,l)\le1$. Finally,
+under the integral sign,
+\[
+M(w+1,l)\pm M(w,l+1)=\int_{1/2}^{1}(2\pi)^{w}\big(2(1-\pi)\big)^{l}\big(2\pi\pm2(1-\pi)\big)\,2\,d\pi ,
+\]
+with $2\pi+2(1-\pi)=2$ and $2\pi-2(1-\pi)=4\pi-2>0$ on $(\tfrac12,1)$.
+
+\paragraph{Part (b)}
+Write $M$ for $M(w,l)$. Given $\mathcal{G}_{t-1}$, the instance $Z'_t$ has
+law $P$ (Lemma~\ref{lem:trials-betting}); with probability
+$p_{b>a}=\Prb\big(\varphi(b;Z)=1,\ \varphi(a;Z)=0\big)$ the count $W_{ab}$
+increases by one, with probability $p_{a>b}$ the count $W_{ba}$ increases by
+one, and otherwise neither changes. Hence
+\begin{equation}
+\label{eq:trials-mixture-step}
+\Ex\big[M^{ab}_t\,\big|\,\mathcal{G}_{t-1}\big]-M
+=p_{b>a}\big(M(w+1,l)-M\big)+p_{a>b}\big(M(w,l+1)-M\big).
+\end{equation}
+By the identities of (a),
+$M(w+1,l)-M=M-M(w,l+1)=\big(M(w+1,l)-M(w,l+1)\big)/2$, and
+$p_{b>a}-p_{a>b}=\theta(b)-\theta(a)$, which gives the identity. The process
+is non-negative, $M^{ab}_0=M(0,0)=1$, and $M^{ab}_t\le2^{t}$, since the
+integrand of (a) is at most $2^{w+l+1}$. If $\theta(a)\ge\theta(b)$ the
+right-hand side of the identity is at most $0$, because
+$M(w+1,l)>M(w,l+1)$; it is $0$ if $\theta(a)=\theta(b)$. The last claim is
+Ville's inequality \eqref{eq:trials-ville}. \hfill$\square$
+
+\subsection{Proof of the claims of Remark~\ref{rem:trials-race}}
+
+\paragraph{Parts (a) and (b)}
+Let $T_c$ be the number of instances processed when circuit $c$ is
+eliminated ($T_c=\infty$ if it never is). The end of each batch is a stopping
+time of $(\mathcal{G}_t)$, because the size of a batch is determined by the
+scores of earlier batches, and the decision to eliminate a circuit uses only
+the scores of instances already processed; hence each $T_c$ is a stopping
+time. Let $\cstar$ be a maximiser and $b\ne\cstar$. The counts of the pair
+are updated on a batch if and only if both circuits are in the race at its
+start, so after $t$ instances the race holds
+$M\big(W_{\cstar b}(t\wedge T),W_{b\cstar}(t\wedge T)\big)=M^{\cstar b}_{t\wedge T}$,
+with $T=T_{\cstar}\wedge T_b$: the process of
+Lemma~\ref{lem:trials-mixture}(b) stopped at $T$. Since
+$\theta(\cstar)\ge\theta(b)$, that process is a non-negative supermartingale,
+and so is the stopped process. By \eqref{eq:trials-ville} it ever reaches
+$\tau$ with probability at most $1/\tau$. The circuit $\cstar$ is eliminated
+only if this happens for one of its $m-1$ rivals, so by Boole's inequality
+with probability at most $(m-1)/\tau$, which is $\alpha$ for
+$\tau=(m-1)/\alpha$. For (b), Boole's inequality over the at most
+$|\mathcal{M}^{\star}|(m-1)\le m(m-1)$ pairs $(\cstar,b)$ with
+$\cstar\in\mathcal{M}^{\star}$ gives at most $m(m-1)/\tau=\alpha$.
+
+The argument uses the batch schedule and the rule for stopping the race only
+through the fact that they do not look ahead. It does not require the rival
+that crosses the threshold to be still in the race, and it would remain
+valid if the frozen statistics of eliminated rivals were consulted later,
+since these are values of the same stopped supermartingales. A rule that
+spares a circuit that has crossed only replaces the $T_c$ by other stopping
+times and removes eliminations, so it cannot invalidate the bound. Replacing
+$m$ by the number of circuits still in the race is not covered by this proof.
+
+\paragraph{Part (c)}
+All circuits in the race have been evaluated on the same instances, so for
+two of them $W_{ab}-W_{ba}$ is the number of successes of $b$ minus that of
+$a$. A circuit $a^{\circ}$ in the race with the most successes has
+$W_{a^{\circ}b}\le W_{ba^{\circ}}$ against every other circuit $b$ in the
+race, hence $M(W_{a^{\circ}b},W_{ba^{\circ}})\le1<\tau$ by
+Lemma~\ref{lem:trials-mixture}(a), and $a^{\circ}$ is not eliminated.
+\hfill$\square$
+
+\begin{remark}[On Remark~\ref{rem:trials-race}]
+\label{rem:trials-race-notes}
+Three points on ties, on the scores and on the implementation.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Each maximiser, not all.} For two exactly tied
+circuits that disagree on every instance, with a look after every instance
+and $\alpha=0.05$, a given circuit is eliminated at threshold $(m-1)/\alpha$
+with probability $0.0320$ by $n=200$ and $0.0374$ by $n=2000$ (exact
+computation). The two events are disjoint by part (c), so at least one of the
+two is eliminated with probability $0.064$ and $0.075$, above $\alpha$. With
+the threshold $m(m-1)/\alpha$ of part (b) the probabilities are $0.0154$ and
+$0.0185$ for each circuit, and $0.031$ and $0.037$ for the pair. With ten
+exactly tied circuits (independent Bernoulli$(0.8)$ scores, $n=2000$, batches
+of $16$), some best circuit was eliminated at threshold $(m-1)/\alpha$ in
+$15.7\%$ ($\pm1.4\%$) of $700$ simulated races.
+\item[\textup{(ii)}] \emph{Binary scores.} The statistic tests whether $b$
+wins a disagreement with probability above one half, and is defined for
+binary scores only.
+\item[\textup{(iii)}] \emph{Implementation.} In \texttt{race} the counts are
+updated only for pairs of circuits that are both in the race, the threshold
+uses the number $m$ of circuits at the start, and $\alpha$ must lie in
+$(0,1)$. A guard that would spare one circuit if all were beaten is
+unreachable by part (c). The function \texttt{log\_sign\_evalue} falls back
+on the finite sum of Lemma~\ref{lem:trials-mixture}(a) when the beta tail
+underflows, which happens for very few wins against very many losses (for
+instance $\log M(0,1074)=-\log1075$).
+\end{enumerate}
+\end{remark}
+
+\subsection{Numerical checks}
+\label{app:trials-checks}
+
+The statements of this section were checked numerically in a separate
+checking pass, with fixed seeds; exact computations are marked as such, and Monte
+Carlo frequencies are given with their standard errors.
+\begin{itemize}
+\item \emph{Lemma~\ref{lem:trials-margin}.} Exact size by enumeration of the
+trinomial law (Remark~\ref{rem:trials-margin-notes}(i)): the largest ratio
+$\Prb(\Delta<\underline{\Delta}_{\beta})/\beta$ over a $101\times101$ grid was
+$0.477$, $0.496$, $0.454$ for $n=5$ and $\beta=0.05,0.2,0.01$; $0.489$,
+$0.498$, $0.488$ for $n=10$; $0.494$, $0.497$, $0.497$ for $n=20$; $0.493$,
+$0.500$, $0.499$ for $n=40$; $0.496$, $0.499$, $0.496$ for $n=80$. The values
+$0.489$ ($n=10$) and $0.494$ ($n=20$) at $\beta=0.05$ were recomputed for this
+appendix. Monotonicity (part (b)): over $11$ count configurations with $n$
+from $37$ to $10000$ and $461$ levels from $10^{-100}$ to $1$, no decrease of
+$\underline{\Delta}_{\beta}$ and no increase of $\overline{\Delta}_{\beta}$
+beyond $10^{-12}$; the four Clopper--Pearson pieces were on the conservative
+side at $21$ levels per configuration in $60$-digit arithmetic. Inversion
+(Remark~\ref{rem:trials-margin-notes}(iii)): of $440$ p-values ($n$ from $20$
+to $3000$, $\varepsilon$ from $0.0005$ to $0.3$), none was a level at which its
+own condition fails; in all $179$ interior cases the condition fails at
+$p\,e^{-10^{-6}}$, so the bisection is tight.
+\item \emph{Proposition~\ref{prop:trials-verdicts}.} Exact error
+probabilities for one component and one rival at the boundary:
+Remark~\ref{rem:trials-verdicts-notes}(v). The implementation in the least
+favourable configuration (rival equal to the complement of the incumbent,
+discordance $1$, $\Delta=\varepsilon=0.05$, $n=200$, $\alpha=0.05$): false
+verdicts in $41$ of $1800$ samples, $0.023\pm0.004$, against the exact value
+$0.0192$ and the bound $0.05$. In seven further configurations (up to $K=4$
+components, up to three rivals per component, the nearest rival of each
+component at $\Delta=\varepsilon$, $n=200$, $\alpha=0.05$) the family-wise
+error rate lay between $0.0003$ and $0.020$. The
+implementation and the rule ``necessary if and only if $A_j>\varepsilon$,
+replaceable if and only if $B_j<\varepsilon$'' gave identical verdicts on
+$1710$ of $1710$ data sets. Bounds for a rival selected on the trial data:
+Remark~\ref{rem:trials-verdicts-notes}(iv).
+\item \emph{Remark~\ref{rem:trials-cutsets}.} \texttt{minimal\_cut\_sets}
+agreed with a brute-force list of the minimal hitting sets of at most
+\texttt{max\_size} components in $400$ of $400$ random instances, $176$ of
+which had no cut set.
+\item \emph{Lemma~\ref{lem:trials-mixture}.} The closed form agreed with
+$40$-digit quadrature to $4.7\times10^{-13}$ in $\log M$ over $42$ pairs
+$(w,l)$ up to $(200,300)$; the identity $M(w+1,l)+M(w,l+1)=2M(w,l)$ held to a
+relative $1.2\times10^{-12}$ on $\{0,\dots,299\}^2$, with
+$M(w+1,l)-M(w,l+1)\ge2.2\times10^{-5}$; the largest value of $M$ over
+$w\le l$ was $1$. All identities of part (a) were rechecked for this appendix
+in exact rational arithmetic for $0\le w,l\le24$.
+\item \emph{Remark~\ref{rem:trials-race}.} Exact crossing probabilities by
+dynamic programming for a fair coin (two exactly tied circuits that disagree
+on every instance, $\alpha=0.05$, threshold $1/\alpha$): $0.03195$ ($n=200$)
+and $0.03738$ ($n=2000$) with a look after every instance, recomputed for this
+appendix; $0.01064$ and $0.01535$ with a look every $16$ instances; $0.00875$
+when the rival wins a disagreement with probability $0.45$. With threshold
+$2/\alpha$: $0.01544$ and $0.01849$. Monte Carlo of \texttt{race} for a fixed
+maximiser: $0.032\pm0.006$ ($m=2$, discordance $1$, $n=200$, a look after
+every instance; exact $0.0320$); $0.030\pm0.006$ ($m=10$ independent
+Bernoulli$(0.8)$ circuits, $n=2000$, batches of $16$).
+\item \emph{Proposition~\ref{prop:trials-leader}.} Monte Carlo of
+\texttt{leader\_bet\_set} for a fixed maximiser at threshold $1/\alpha$,
+$\alpha=0.05$: $0.028\pm0.004$ ($m=2$, discordance $1$, $n=1000$, a look after
+every instance); $0.016\pm0.002$ ($m=2$, $n=2000$, batches of $16$);
+$0.031\pm0.004$ ($m=10$ independent circuits); $0.010\pm0.002$ (two tied best
+circuits among ten). With five averaged orders: $0$ and $2$ exclusions in $500$
+samples. The guard of Remark~\ref{rem:trials-leader-notes}(iii) never fired in
+these runs.
+\item \emph{Implementation.} \texttt{race} and \texttt{leader\_bet\_set}
+agreed with explicit re-implementations that use only instances seen by both
+circuits of a pair, and only past batches for the rival and the stake, in
+$60$ of $60$ random cases (identical surviving sets, numbers of evaluations
+and, to $10^{-9}$, largest log-wealths).
+\end{itemize}

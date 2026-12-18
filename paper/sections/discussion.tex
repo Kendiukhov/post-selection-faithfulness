@@ -1,0 +1,118 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What to report.}
+The results translate into a short list of practices, each with its tool.
+Report faithfulness with an exact bound, not a normal-theory interval: near
+one the latter fails for a circuit fixed in advance, before any search
+(Section~\ref{sec:bounds}). When the search covered a path or a few hundred
+overlapping circuits, an exact simultaneous bound certifies the reported
+circuit on the same prompts at little cost; when it covered tens of thousands
+of units, as a learned mask does, report faithfulness on prompts the search
+has not seen (Section~\ref{sec:exp-selection}). Choose the size of a circuit
+with the fixed-sequence rule rather than ``the smallest circuit that reaches
+the target'' (Section~\ref{sec:sizing}). State which question a component
+claim answers: ``removing it hurts'' (a knock-out), ``every good circuit of
+this class contains it'' (the core of a confidence set at the right
+threshold), ``none of these named rivals can replace it'' (a necessity
+verdict), or ``this one can'' (a substitute); the four are different claims
+and only the last is robust to rivals that were not tried
+(Section~\ref{sec:components}). Report how many templates the claims rest on,
+and use template-level bounds for claims about the task
+(Section~\ref{sec:templates}). And when two circuits are compared, report
+their discordance as well as their gap: together they decide how many prompts
+the comparison needs.
+
+\paragraph{The class must be declared.}
+Every statement in this paper is relative to a class of circuits fixed before
+the evaluation prompts are seen: the circuits along a path, the circuits
+returned by twenty discovery runs, the circuits that avoid a component. This
+is not a technicality that more data would remove.
+Proposition~\ref{main:query} concerns procedures that see only the
+faithfulness of the circuits they evaluate and are valid whatever those values
+are. If a component is necessary and such a procedure declares so with
+probability $P_{\mathrm{nec}}$, it evaluates in expectation at least the
+fraction $P_{\mathrm{nec}}-\alpha$ of the rivals, even if every evaluation is
+exact. Only assumptions about how faithfulness depends on the circuit, or
+information about the network beyond such evaluations, can lower that cost;
+the proposition says nothing about procedures that use them. The budget of Proposition~\ref{main:budget} shows
+that a class cannot be searched for free. The practical consequence is that a
+claim about ``the'' circuit of a behaviour is a claim about a class, and the
+class should be named. The rival classes we built from repeated discovery
+runs are one natural choice: they contain what the same pipeline returned on
+twenty disjoint samples of discovery prompts from the same templates.
+Laboratories that also varied the templates, the corruption, the ablation,
+the score or the hyper-parameters would obtain a wider class; for coarse
+claims read off a circuit, \citet{mahale2026explanation} finds that the
+ablation, the corruption and the metric matter far more than the draw of
+prompts.
+
+\paragraph{Designing evaluations.}
+Discordance has two consequences for the design of evaluations. First, an
+evaluation set should be designed for the comparison it serves: prompts on
+which every candidate circuit succeeds say nothing about which is better, and
+more of them do not help. Second, ties in the population and near ties in a
+sample call for different responses (Section~\ref{sec:identification}).
+Circuits that are tied exactly, such as the circuits with zero error that
+\citet{meloux2025everything} enumerate, cannot be separated by any number of
+prompts from the task distribution; the right report is the tied class, and
+only a change of the inputs, the intervention or the score can break the tie,
+as adding interventions does in an example of
+\citet[Appendix~B]{meloux2026dead}. Circuits that differ but rarely disagree
+are separated by the prompts on which they disagree, at the cost given by
+Theorems~\ref{main:power} and~\ref{main:lower}; by the second, a valid
+confidence set that excludes the worse of two such circuits with high
+probability needs of the order of $1/d$ prompts or more, whatever the gap.
+Since a sample cannot show that two circuits are tied, the report is the same
+in both cases: the confidence set for the best circuit lists the circuits that
+the data cannot exclude instead of one diagram, and its core, at the
+threshold of Proposition~\ref{main:core}(b), names components that, with
+probability at least $1-\alpha$, every most faithful circuit contains.
+
+\paragraph{Limitations.}
+The experiments on language models use GPT-2 small and five tasks with
+templates we wrote ourselves; the templates were screened on the model's own
+accuracy, so every claim about new templates is about templates that would
+pass the same screen. A second model, GPT-2 medium, is used only to repeat T1
+and T2 on indirect-object identification, an addition decided after the
+results on GPT-2 small were known (Appendix~\ref{app:protocol}).
+\MediumSentence{} The experiments on GPT-2 run for this version use
+counterfactual patching of nodes (heads, MLP layers, neurons); the tiny
+transformers and the exploratory analyses of score matrices cached by
+\earlierversion{} use mean ablation (interchange interventions for the
+alignment hypotheses of Table~\ref{tab:selection}). An edge-level engine was
+built and checked against the node engine, but no edge-level experiment was
+run, although edges are the unit of much current practice
+\citep{bhaskar2024edgepruning,mueller2025mib}. Of the analyses fixed
+in the protocol, the control on a randomly initialised model was not run; the
+lattice of functional groups was scored only with the MLP layers always kept
+and every other head patched, and used only to check monotonicity
+(Appendix~\ref{app:extra}); and others were reduced for lack of compute
+(Appendix~\ref{app:protocol}). Faithfulness is measured by binary scores, for
+which exact tests exist; the normalised logit difference most often reported
+in the literature is a ratio of means and receives only asymptotic treatment
+here. The prompt-level guarantees assume that evaluation prompts are drawn
+independently from a fixed distribution of templates and fills, and the
+template-level ones that templates are drawn independently from a population
+of templates written and screened as ours were; neither says anything about
+distribution shift beyond that. The near-best sets and the verdicts are
+relative to classes we chose; a different class can give a different answer,
+which is the point of Section~\ref{sec:asymmetry} but also a limit on what any
+single analysis shows. Finally, several analyses were added or changed after
+some results had been seen, and the confirmatory tests are reported as
+registered, except for the deviations listed in Appendix~\ref{app:protocol},
+which gives every amendment with its time. The protocol and its time stamps
+were kept by us and not deposited with a third party, so they cannot be
+checked independently.
+
+\paragraph{Outlook.}
+Two extensions seem most useful. The first is to adaptive evaluation: racing
+(Section~\ref{sec:identification}) already lets an evaluation stop scoring a
+circuit as soon as it is beaten, and the betting construction behind it could
+also choose which prompts to evaluate next, concentrating effort on the
+prompts on which the remaining rivals disagree. The second is to benchmarks. A benchmark
+that ranks discovery methods by the faithfulness of the circuits they return
+is a comparison of algorithms, whose unit of replication is the discovery run
+\citep{dietterich1998approximate}, and whose evaluation prompts come from a
+finite set of templates; both facts limit what a leaderboard can resolve, and
+the template limits of Section~\ref{sec:templates} apply to it directly.

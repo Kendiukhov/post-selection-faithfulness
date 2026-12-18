@@ -1,0 +1,884 @@
+% ===========================================================================
+% Sections G and H: a budget inequality for certificates after search, and
+% what a normal-theory interval cannot do near the boundary.
+% PROOFS for the appendix (statements: paper/theory/thm_budget_statement.tex).
+%
+% Contents
+%   1. The budget for certificates after search (Section G):
+%        Lemma lem:budget-conditional (conditioning on a perfect column);
+%        proof of Proposition prop:budget-needle; comments on it;
+%        proofs of the claims in Remarks rem:budget-uniform, rem:budget-attain,
+%        rem:budget-sharp, rem:budget-scope and rem:budget-holdout;
+%        relation to the literature.
+%   2. Normal-theory bounds near the boundary (Section H):
+%        proof of the claims in Remark rem:budget-boundary;
+%        consequences for the floored bootstrap band and for a t bound on a
+%        held-out set.
+%
+% Source: notes/theory_v3.md, Sections G and H, in the version corrected by
+% the referee. Every number quoted here and in the statements was recomputed
+% when this file was typeset (scripts check_G.py, check_H.py, check_H2.py,
+% check_H3.py, check_misc.py, check_seq.py and check_lp.py in the scratch
+% directory theory3/tex_G_H).
+%
+% Material that is NOT in the referee's corrected text and was added to make
+% a claim of that text precise or checkable (each comes with its proof here):
+%   - the two examples in the proof of rem:budget-scope(c): testing nested
+%     circuits in a fixed sequence (valid under every law, equality in the
+%     budget at tau_c = alpha^(1/n), and alpha^(1/n) for the smallest perfect
+%     circuit of a monotone path whatever its length; checked exactly in
+%     check_seq.py), and the family of monotone laws, which contains no
+%     product law. The referee's own example, the DKW bound of item L.1 of
+%     the notes, is stated in words with a citation, because the label of
+%     L.1 was not known when this file was written (a sibling file
+%     thm_frontier_statement.tex with a lemma lem:frontier-dkw was in
+%     preparation; a cross-reference can be added once it exists);
+%   - rem:budget-floor(a), the cap for a t bound on a held-out set (item 4 of
+%     the referee's list of code defects), and the explicit near-tie
+%     requirement in rem:budget-floor(c), which makes precise the referee's
+%     `only if qhat is about log(m/alpha)';
+%   - the closed form 1-(1-1/m)^m for the power of hold-out at n_h = h* n.
+% The referee's list of code defects (src/psf/bounds.py, evaluate.py,
+% exact.py) is not typeset: it concerns the code. Two sentences elsewhere in
+% the paper have to be reconciled with rem:budget-floor, which states the
+% mathematics: in paper/body.tex (first version), `width qhat/n, the order
+% of the exact rule of three'; and in paper/sections/app_corrections.tex
+% (second version), the statement that the bootstrap band `kept its level in
+% the re-analysis' (by rem:budget-floor(b) the band returns 1 whenever every
+% column is perfect, so for a single circuit fixed in advance its coverage
+% is at most 1 - theta^n; the referee measured 0.423 +- 0.011 at
+% theta = 0.9978, n = 250).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   app:budget              subsection: the budget for certificates
+%   eq:budget-expansion     the law of (S,U) as a finite sum
+%   lem:budget-conditional  Lemma: conditioning on a perfect column
+%   rem:budget-measure      Remark: comments on Proposition prop:budget-needle
+%   eq:budget-ties          E[1/(1+K)] for a binomial K
+%   rem:budget-literature   Remark: relation to the literature
+%   app:budget-boundary     subsection: normal-theory bounds near the boundary
+%   rem:budget-floor        Remark: floored bootstrap band; held-out t bound
+% Labels used from elsewhere:
+%   def:budget-procedure, prop:budget-needle, eq:budget-needle,
+%   eq:budget-power, rem:budget-uniform, eq:budget-uniform, eq:budget-sidak,
+%   rem:budget-attain, eq:budget-attain, rem:budget-sharp, rem:budget-scope,
+%   rem:budget-holdout, eq:budget-threshold, rem:budget-boundary
+%                                               (thm_budget_statement.tex);
+%   def:exact-bounds, thm:exact-binomial, prop:exact-tight
+%                                               (thm_exact_statement.tex);
+%   lem:exact-kl                                (thm_exact_proof.tex);
+%   thm:template-ceiling, thm:template-search   (thm_templates_statement.tex);
+%   prop:selection-validity                     (thm_selection_statement.tex).
+% No label of paper/body.tex or of paper/sections/ is used in this file.
+% Citation keys: langford2005tutorial, blumer1987occam, clopper1934use,
+%   massart1990tight, hanley1983nothing  (in the agreed list);
+%   spjotvoll1972optimality, sidak1967rectangular, mcallester1999some,
+%   langford2004computable, kaariainen2005comparison, wilson1927probable,
+%   agresti1998approximate, cai2005one  (NOT in the agreed list: bibliography
+%   entries must be added).
+% ===========================================================================
+
+\subsection{The budget for certificates after search}
+\label{app:budget}
+
+This part of the appendix proves Proposition~\ref{prop:budget-needle} and the
+claims made in Remarks~\ref{rem:budget-uniform}, \ref{rem:budget-attain},
+\ref{rem:budget-sharp}, \ref{rem:budget-scope} and~\ref{rem:budget-holdout}.
+The notation is that of Definition~\ref{def:budget-procedure}. Throughout,
+$\mu$ is the law of the randomisation variable $U$. For a matrix
+$M\in\{0,1\}^{n\times\Cclass}$ let $k_c(M)$ be the number of ones in column
+$c$ of $M$, and for $\tau\in[0,1]^{\Cclass}$ let
+\[
+w_\tau(M)\;=\;\prod_{c\in\Cclass}\tau_c^{\,k_c(M)}\,(1-\tau_c)^{\,n-k_c(M)},
+\]
+with the convention $0^0=1$; this is the probability of $\{S=M\}$ under
+$\Prb_\tau$. Since $U$ is independent of $S$ and has law $\mu$, for every
+event $E$ of $(S,U)$
+\begin{equation}
+\label{eq:budget-expansion}
+\Prb_\tau(E)\;=\;\sum_{M}w_\tau(M)\,\mu(E_M),
+\qquad E_M=\{u:\ (M,u)\in E\},
+\end{equation}
+where the sum is over the $2^{nm}$ matrices $M\in\{0,1\}^{n\times\Cclass}$.
+
+\begin{lemma}[Conditioning on a perfect column]
+\label{lem:budget-conditional}
+Let $\tau\in[0,1]^{\Cclass}$ and $c\in\Cclass$. For every event $E$ of
+$(S,U)$,
+\[
+\Prb_\tau(A_c\cap E)\;=\;\tau_c^{\,n}\;\Prb_{c,\tau}(E).
+\]
+Consequently, if $\tau_c>0$, then $\Prb_{c,\tau}$ is the conditional law of
+$(S,U)$ under $\Prb_\tau$ given $A_c$. Moreover, for a fixed event $E$, the
+map $\tau\mapsto\Prb_{c,\tau}(E)$ is a polynomial in the coordinates
+$\tau_{c'}$, $c'\ne c$; in particular it is continuous on $[0,1]^{\Cclass}$.
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:budget-conditional}}
+The event $A_c$ is $\{k_c(S)=n\}$. If $k_c(M)=n$, the factor of $w_\tau(M)$
+that belongs to column $c$ is $\tau_c^{\,n}$ and that of
+$w_{\tau^{(c)}}(M)$ is $1$, while the factors of the other columns are the
+same; so $w_\tau(M)=\tau_c^{\,n}\,w_{\tau^{(c)}}(M)$. If $k_c(M)<n$, then
+$w_{\tau^{(c)}}(M)$ contains the factor $(1-1)^{n-k_c(M)}=0$. The section
+$(A_c\cap E)_M$ is $E_M$ if $k_c(M)=n$ and is empty otherwise. Applying
+\eqref{eq:budget-expansion} to $\tau$ and to $\tau^{(c)}$,
+\begin{align*}
+\Prb_\tau(A_c\cap E)
+&=\sum_{M:\,k_c(M)=n}w_\tau(M)\,\mu(E_M)
+=\tau_c^{\,n}\sum_{M:\,k_c(M)=n}w_{\tau^{(c)}}(M)\,\mu(E_M)\\
+&=\tau_c^{\,n}\sum_{M}w_{\tau^{(c)}}(M)\,\mu(E_M)
+=\tau_c^{\,n}\,\Prb_{c,\tau}(E).
+\end{align*}
+With $E$ the sure event this gives $\Prb_\tau(A_c)=\tau_c^{\,n}$, and
+dividing by this number when it is positive gives the statement about the
+conditional law. Finally,
+\[
+\Prb_{c,\tau}(E)\;=\;\sum_{M:\,k_c(M)=n}\ \prod_{c'\ne c}
+\tau_{c'}^{\,k_{c'}(M)}\,(1-\tau_{c'})^{\,n-k_{c'}(M)}\ \mu(E_M)
+\]
+is a finite sum of polynomials in the $\tau_{c'}$, $c'\ne c$, with
+coefficients $\mu(E_M)$ that do not depend on $\tau$. \hfill$\square$
+
+\medskip
+The identification of the conditional law is a statement about the law of the
+data. It holds for every event of $(S,U)$, whatever use a procedure makes of
+the other columns and of its randomisation, and it rests on the independence
+of the columns under $\Prb_\tau$.
+
+\paragraph{Proof of Proposition~\ref{prop:budget-needle}}
+\emph{Part~\textup{(i)}.} Fix $\tau\in(0,1]^{\Cclass}$ and put
+$E_c=\{\hchat=c,\ L\ge\tau_c\}$ for $c\in\Cclass$. For an integer $j\ge2$ let
+$s=(1-1/j)\,\tau$, so that $0<s_c<\tau_c\le1$ for every $c$. Then $Q_s$ is a
+product law with means in $(0,1)$, under which hypothesis $c$ has faithfulness
+$s_c$. The events $\{\hchat=c\}$, $c\in\Cclass$, are disjoint and their union
+is the sure event, so product-validity gives
+\begin{align*}
+\alpha\;\ge\;\Prb_s\big(L>s_{\hchat}\big)
+&\;=\;\sum_{c\in\Cclass}\Prb_s\big(\hchat=c,\ L>s_c\big)\\
+&\;\ge\;\sum_{c\in\Cclass}\Prb_s\big(A_c\cap E_c\big)
+\;=\;\sum_{c\in\Cclass}s_c^{\,n}\;\Prb_{c,s}(E_c).
+\end{align*}
+The second inequality holds because $L\ge\tau_c$ implies $L>s_c$, and the last
+equality is Lemma~\ref{lem:budget-conditional}. The events $E_c$ do not depend
+on $j$. Let $j\to\infty$: then $s\to\tau$, $s_c^{\,n}\to\tau_c^{\,n}$ and
+$\Prb_{c,s}(E_c)\to\Prb_{c,\tau}(E_c)$ by the last assertion of
+Lemma~\ref{lem:budget-conditional}, which gives \eqref{eq:budget-needle}. The
+version with $L>\tau_c$ follows because $\{L>\tau_c\}\subseteq\{L\ge\tau_c\}$.
+
+\emph{Part~\textup{(ii)}.} Under the hypothesis of~(ii), part~(i) gives
+$(1-\beta)\sum_c\tau_c^{\,n}\le\sum_c\tau_c^{\,n}\,\Prb_{c,\tau}(E_c)\le\alpha$.
+For the second bound, Lemma~\ref{lem:budget-conditional} gives
+$\tau_c^{\,n}\,\Prb_{c,\tau}(E_c)=\Prb_\tau(A_c\cap E_c)$. The events
+$A_c\cap E_c$, $c\in\Cclass$, are disjoint, because $E_c\subseteq\{\hchat=c\}$,
+and they are contained in $\bigcup_{c'}A_{c'}$, whose probability under
+$\Prb_\tau$ is $1-\prod_{c'}(1-\tau_{c'}^{\,n})$ because the columns of $S$
+are independent. Therefore
+\[
+(1-\beta)\sum_{c\in\Cclass}\tau_c^{\,n}
+\;\le\;\sum_{c\in\Cclass}\Prb_\tau(A_c\cap E_c)
+\;\le\;1-\prod_{c\in\Cclass}\big(1-\tau_c^{\,n}\big),
+\]
+which completes the proof of \eqref{eq:budget-power}. Finally, enumerate
+$\Cclass$ as $c_1,\dots,c_m$. Then
+\[
+1-\prod_{j=1}^{m}\big(1-\tau_{c_j}^{\,n}\big)
+\;=\;\sum_{j=1}^{m}\tau_{c_j}^{\,n}\prod_{i<j}\big(1-\tau_{c_i}^{\,n}\big),
+\]
+which is smaller than $\sum_j\tau_{c_j}^{\,n}$ when $m\ge2$, because all
+$\tau_c$ are positive. In that case
+$(1-\beta)\sum_c\tau_c^{\,n}<\sum_c\tau_c^{\,n}$, that is, $\beta>0$.
+\hfill$\square$
+
+\medskip
+\emph{The numbers after the proposition.} For $\tau_c^{\,n}=\alpha/m$,
+\eqref{eq:budget-power} reads $1-\beta\le\big(1-(1-\alpha/m)^{m}\big)/\alpha$.
+The right-hand side decreases in $m$, from $1-\alpha/4$ at $m=2$ to the limit
+$(1-e^{-\alpha})/\alpha$; at $\alpha=0.05$ it is $0.9875$ for $m=2$, $0.9754$
+for $m=840$, and the limit is $0.9754$.
+
+\begin{remark}[Comments on Proposition~\ref{prop:budget-needle}]
+\label{rem:budget-measure}
+Four comments on the proposition and on its proof.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{A change of measure.} By
+Lemma~\ref{lem:budget-conditional}, $\Prb_{c,\tau}$ has the density
+$\ind\{A_c\}/\tau_c^{\,n}$ with respect to $\Prb_\tau$. An event of
+probability $a_c$ under $\Prb_\tau$ therefore has probability at most
+$a_c/\tau_c^{\,n}$ under $\Prb_{c,\tau}$, with equality for subsets of $A_c$;
+this is the Neyman--Pearson lemma for $\Prb_\tau$ against $\Prb_{c,\tau}$.
+The claims $E_c$ about different hypotheses are disjoint, and under $\Prb_s$
+with $s$ just below $\tau$ each of them is false, so that their probabilities
+add up to at most $\alpha$. Maximising a sum of powers under a bound on a sum
+of error probabilities, with a likelihood-ratio solution, is the structure of
+the optimality theory of \citet{spjotvoll1972optimality} for multiple tests.
+\item[\textup{(b)}] \emph{One hypothesis.} For $m=1$ the needle configuration
+is the all-success data set, and \eqref{eq:budget-needle} reads
+$\mu\{u:\ L(\mathbf{1},u)\ge\tau\}\le\alpha/\tau^{n}$ for every
+$\tau\in(0,1]$, where $L(\mathbf{1},u)$ is the certificate on all-success
+data. This is Theorem~\ref{thm:template-ceiling}(i) with one intervention per
+template, $G=n$. For a deterministic procedure the left-hand side is $0$ or
+$1$, so $L(\mathbf{1})<\tau$ whenever $\tau^{n}>\alpha$, that is,
+$L(\mathbf{1})\le\alpha^{1/n}$, which is
+Proposition~\ref{prop:exact-tight}(b).
+\item[\textup{(c)}] \emph{What the proof uses.} The proof uses nothing about
+$(\hchat,L)$ but measurability and product-validity; randomised procedures and
+procedures that decline to certify are covered. The independence of the
+columns under the base law is essential to
+Lemma~\ref{lem:budget-conditional}: Proposition~\ref{prop:budget-needle} says
+nothing about a sum $\sum_c\tau_c^{\,n}\,P_c(\hchat=c,\ L\ge\tau_c)$ in which
+the $P_c$ are the conditional laws, given $A_c$, of a base law with dependent
+columns.
+\item[\textup{(d)}] \emph{Scores in $[0,1]$.} A procedure that is valid for
+all laws of scores in $[0,1]$ is in particular valid for binary scores, so
+Proposition~\ref{prop:budget-needle} applies to it.
+\end{enumerate}
+\end{remark}
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-uniform}}
+\emph{Part~\textup{(a)}.} With $\tau_c=\tau_0$ for all $c$,
+\eqref{eq:budget-power} gives $(1-\beta)\,m\,\tau_0^{\,n}\le\alpha$, which is
+\eqref{eq:budget-uniform}, because
+$\big(\alpha/(m(1-\beta))\big)^{1/n}=e^{-x}$ by the definition of $x$. If
+$m(1-\beta)>\alpha$, then $x>0$ and $1-\tau_0\ge1-e^{-x}$. The function
+$r(y)=1-y+y^2/2-e^{-y}$ has $r(0)=0$ and $r'(y)=e^{-y}-(1-y)\ge0$ for
+$y\ge0$, so $e^{-x}\le1-x+x^2/2$, that is, $1-e^{-x}\ge x-x^2/2$.
+
+\emph{Part~\textup{(b)}.} For $j\ge2$ let $s=(1-1/j)\,\tau$. Under $\Prb_s$
+every hypothesis $c$ has faithfulness $s_c<\tau_c$, so on the event
+$\bigcup_cA_c$ we have, almost surely, $L\ge\tau_{\hchat}>s_{\hchat}$: the
+certificate is a false claim. Product-validity and the independence of the
+columns give
+\[
+\alpha\;\ge\;\Prb_s\big(L>s_{\hchat}\big)
+\;\ge\;\Prb_s\Big(\bigcup_{c\in\Cclass}A_c\Big)
+\;=\;1-\prod_{c\in\Cclass}\big(1-s_c^{\,n}\big),
+\]
+and letting $j\to\infty$ gives the first part of \eqref{eq:budget-sidak}. In
+particular $\tau_c^{\,n}\le\alpha<1$ for every $c$. Since $-\log(1-y)\ge y$
+for $y\in[0,1)$,
+\[
+\sum_{c}\tau_c^{\,n}\;\le\;-\sum_{c}\log\big(1-\tau_c^{\,n}\big)
+\;\le\;\log\frac{1}{1-\alpha} ,
+\]
+and $\log\big(1/(1-\alpha)\big)=\log\big(1+\alpha/(1-\alpha)\big)\le\alpha/(1-\alpha)$.
+If all $\tau_c$ are equal to $\tau_0$, the first part of
+\eqref{eq:budget-sidak} reads $(1-\tau_0^{\,n})^{m}\ge1-\alpha$. At
+$\alpha=0.05$, $\log(1/(1-\alpha))=0.05129$ and $\alpha/(1-\alpha)=0.05263$.
+As to the sufficient condition: if the procedure selects a perfect hypothesis
+whenever there is one and reports $L=L(\hchat)$, where $L(c)$ is a function
+of column $c$ alone that takes the value $\tau_c$ on a perfect column, then
+$L=\tau_{\hchat}$ on $\bigcup_cA_c$. \hfill$\square$
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-attain}}
+Since $\tau_c>0$ and $\sum_c\tau_c^{\,n}\le\alpha$, $\pi$ is positive and
+$\sum_c\pi(c)\le1$. Theorem~\ref{thm:exact-binomial}(i), applied with
+$\delta_c=\alpha\pi(c)=\tau_c^{\,n}$ to the scores under an arbitrary law $R$,
+gives $\Prb_R\big(\forall c:\ \theta_R(c)\ge L(c)\big)\ge1-\alpha$. The event
+$\{L(\hchat)>\theta_R(\hchat)\}$ is contained in the complement, whatever the
+rule $\hchat$; hence $(\hchat,L)$ is valid at level $\alpha$. On $A_c$ we have
+$X_c=n$ and $L(c)=\LCP(n,n;\tau_c^{\,n})=\tau_c$ by
+Theorem~\ref{thm:exact-binomial}(v), whatever the other columns are.
+
+Now fix $c$ and work under $\Prb_{c,\tau}$, so that $A_c$ has probability
+one. If no other hypothesis is perfect on the sample, $c$ is the only perfect
+hypothesis, so $\hchat=c$ and $L=L(c)=\tau_c$. The other columns are
+independent and column $c'$ is perfect with probability $\tau_{c'}^{\,n}$.
+Using $\prod_i(1-a_i)\ge1-\sum_ia_i$ for $a_i\in[0,1]$,
+\begin{align*}
+\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)
+&\;\ge\;\prod_{c'\ne c}\big(1-\tau_{c'}^{\,n}\big)
+\;\ge\;1-\sum_{c'\ne c}\tau_{c'}^{\,n}\\
+&\;\ge\;1-\big(\alpha-\tau_c^{\,n}\big)
+\;=\;1-\alpha\big(1-\pi(c)\big),
+\end{align*}
+which is \eqref{eq:budget-attain}; the last term exceeds $1-\alpha$ because
+$\pi(c)>0$.
+
+\emph{Two vectors at once.} If a product-valid procedure selects a perfect
+hypothesis whenever there is one, and its certificate for a perfect hypothesis
+$c$ is surely at least $\max\{\tau_c,\tau'_c\}$, then the hypothesis of
+Remark~\ref{rem:budget-uniform}(b) holds for the vector with coordinates
+$\max\{\tau_c,\tau'_c\}$, and \eqref{eq:budget-sidak} gives the stated product
+condition. It fails when
+$\sum_cy_c>\log\big(1/(1-\alpha)\big)$ for
+$y_c=\max\{\tau_c,\tau'_c\}^{n}$, because
+$\prod_c(1-y_c)\le\exp\big(-\sum_cy_c\big)$.
+
+\emph{Code lengths.} By definition $e^{-\lambda_c}=\tau_c^{\,n}/\alpha$, which
+is $\pi(c)$ in the construction above. Hence
+$\sum_ce^{-\lambda_c}=\sum_c\tau_c^{\,n}/\alpha$; \eqref{eq:budget-power}
+bounds it by $1/(1-\beta)$, and it is at most $1$ exactly when
+$\sum_c\tau_c^{\,n}\le\alpha$. For a vector $\tau$ with
+$\sum_c\tau_c^{\,n}>\alpha$ some $\lambda_c$ may be negative, which is why we
+write `code lengths' in quotation marks. \hfill$\square$
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-sharp}}
+\emph{Part~\textup{(a)}.} The set $J$ is the randomisation variable.
+Conditionally on $J=j$, the bounds $L(c)$, $c\in j$, are those of
+Theorem~\ref{thm:exact-binomial}(i) for the class $j$ with the uniform prior,
+because $J$ is independent of $S$; and $\hchat\in j$. Hence
+$\Prb_R\big(L>\theta_R(\hchat)\mid J=j\big)\le\alpha$ for every law $R$ and
+every $j$, and the procedure is valid at level $\alpha$.
+
+Let $\tau_c=\tau_0=(\alpha/k)^{1/n}$ for all $c$, so that
+$\sum_c\tau_c^{\,n}=m\alpha/k$, fix $c$ and work under $\Prb_{c,\tau}$. Since
+$\hchat\in J$, the event $\{\hchat=c\}$ is contained in $\{c\in J\}$, which
+has probability $k/m$. Conversely, if $c\in J$ and no element of $J$ that
+precedes $c$ in the fixed order is perfect on the sample, then $\hchat=c$,
+because $c$ is perfect, and $L=\LCP(n,n;\alpha/k)=\tau_0$. Given $J=j\ni c$,
+the at most $k-1$ elements of $j$ that precede $c$ are perfect independently
+of one another, each with probability $\tau_0^{\,n}=\alpha/k$. Therefore
+\[
+\frac{k}{m}\Big(1-\frac{\alpha}{k}\Big)^{k-1}
+\;\le\;\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)\;\le\;\frac{k}{m},
+\]
+and $(1-\alpha/k)^{k-1}\ge1-(k-1)\alpha/k\ge1-\alpha$ by Bernoulli's
+inequality. With $1-\beta$ the smallest of these probabilities over $c$ we
+get $(k/m)(1-\alpha)\le1-\beta\le k/m$, and so
+\[
+(1-\alpha)\,\frac{\alpha}{1-\beta}\;\le\;\frac{m\alpha}{k}
+=\sum_{c}\tau_c^{\,n}\;\le\;\frac{\alpha}{1-\beta}.
+\]
+For $k=1$ we have $\hchat=c$ if and only if $J=\{c\}$, and then
+$L=\alpha^{1/n}=\tau_c$; the probability is exactly $1/m$ for every $c$, and
+the left-hand side of \eqref{eq:budget-needle} is
+$m\cdot\alpha\cdot(1/m)=\alpha$.
+
+\emph{Part~\textup{(b)}, $m=2$.} Call the hypotheses $1$ and $2$. Let $R$ be
+a law on $\{0,1\}^2$ with means $\theta_1,\theta_2$ and
+$p_{11}=R\{(1,1)\}$. Then $\Prb_R(A_c)=\theta_c^{\,n}$ and
+$\Prb_R(A_1\cap A_2)=p_{11}^{\,n}$, so
+$\Prb_R(A_1\cup A_2)=\theta_1^{\,n}+\theta_2^{\,n}-p_{11}^{\,n}$. Moreover
+$p_{11}\ge\max\{\theta_1+\theta_2-1,0\}$, with equality for the law that puts
+mass $\max\{\theta_1+\theta_2-1,0\}$ on $(1,1)$,
+$\min\{\theta_1,1-\theta_2\}$ on $(1,0)$, $\min\{\theta_2,1-\theta_1\}$ on
+$(0,1)$ and $\max\{1-\theta_1-\theta_2,0\}$ on $(0,0)$. For $a,b\in[0,1]$ put
+\begin{align*}
+g(a,b)&\;=\;a^{n}+b^{n}-\big(\max\{a+b-1,0\}\big)^{n},\\
+h(l)&\;=\;g(l,l)\;=\;2\,l^{\,n}-\big(\max\{2l-1,0\}\big)^{n}.
+\end{align*}
+The function $g$ is continuous, and it is non-decreasing in each argument.
+Indeed, let $a\le a'$ and put $y=\max\{a+b-1,0\}$ and
+$y'=\max\{a'+b-1,0\}$. Then $y\le a$ and $y\le y'\le y+(a'-a)$, and since
+$v\mapsto(v+\delta)^{n}-v^{n}$ is non-decreasing on $[0,\infty)$ for
+$\delta\ge0$,
+\[
+y'^{\,n}-y^{n}\;\le\;\big(y+(a'-a)\big)^{n}-y^{n}\;\le\;a'^{\,n}-a^{n},
+\]
+that is, $g(a,b)\le g(a',b)$; the same holds in $b$ by symmetry. In
+particular $h$ is continuous and non-decreasing on $[0,1]$, with $h(0)=0$ and
+$h(1)=1$.
+
+The procedure reports $L=l$ if $\hchat$ is perfect on the sample and $L=0$
+otherwise. A false claim, $L>\theta_R(\hchat)$, therefore requires that
+$\hchat$ be perfect and that $\theta_R(\hchat)<l$, and its probability is at
+most $\Prb_R\big(\bigcup_{c:\,\theta_c<l}A_c\big)$. If both $\theta_c$ are
+below $l$, this is
+$\theta_1^{\,n}+\theta_2^{\,n}-p_{11}^{\,n}\le g(\theta_1,\theta_2)\le h(l)$.
+If exactly one is, it is $\theta_c^{\,n}<l^{\,n}\le h(l)$, because
+$l\ge\max\{2l-1,0\}$. If none is, it is $0$. So the procedure is valid at
+level $\alpha$ if $h(l)\le\alpha$. Conversely, under a law with
+$\theta_1=\theta_2=\theta<l$ and $p_{11}=\max\{2\theta-1,0\}$ the selected
+hypothesis is perfect whenever one of the two is, and then
+$L=l>\theta$; so a false claim is made exactly on $A_1\cup A_2$, with
+probability $g(\theta,\theta)=h(\theta)$, which tends to $h(l)$ as
+$\theta\uparrow l$. So the procedure is not valid if $h(l)>\alpha$. This
+proves the criterion, for every rule that selects a perfect hypothesis
+whenever there is one.
+
+The set of $l$ with $h(l)\le\alpha$ is an interval $[0,l^{\star}]$, and
+$h(l^{\star})=\alpha$. At $l_0=(\alpha/2)^{1/n}$ we have
+$h(l_0)=\alpha-(\max\{2l_0-1,0\})^{n}$, which is smaller than $\alpha$ if and
+only if $l_0>1/2$, that is, $2^{n}>2/\alpha$. In that case $l^{\star}>l_0$ and
+$2\,(l^{\star})^{n}=\alpha+(2l^{\star}-1)^{n}>\alpha$. At $\alpha=0.05$,
+$2/\alpha=40$ lies between $2^5$ and $2^6$, so the condition is $n\ge6$; and
+for $n=20$, $l^{\star}=0.831794$, $(l^{\star})^{n}=0.025137$,
+$(2l^{\star}-1)^{n}=0.000274$ and $l_0=0.831567$.
+
+\emph{Part~\textup{(b)}, general $m$.} Let $R$ be a product law with means
+$\theta_c\in(0,1)$. A false claim requires that $\hchat$ be perfect and that
+$\theta_{\hchat}<\tau_{\hchat}$, so by independence its probability is at
+most
+\[
+\Prb_R\Big(\bigcup_{c:\,\theta_c<\tau_c}A_c\Big)
+\;=\;1-\prod_{c:\,\theta_c<\tau_c}\big(1-\theta_c^{\,n}\big)
+\;\le\;1-\prod_{c\in\Cclass}\big(1-\tau_c^{\,n}\big).
+\]
+So $\prod_c(1-\tau_c^{\,n})\ge1-\alpha$ suffices for product-validity. It is
+also necessary, because the procedure satisfies the hypothesis of
+Remark~\ref{rem:budget-uniform}(b). For the last two sentences of the remark:
+if $\sum_c\tau_c^{\,n}\le\alpha$ with $\tau\in(0,1)^{\Cclass}$, the valid
+procedure of Remark~\ref{rem:budget-attain} certifies $\tau_c$ for sure on a
+perfect column; and a valid procedure is product-valid, so that
+\eqref{eq:budget-sidak} is necessary. For $m=840$, $n=250$ and
+$\alpha=0.05$: $(\alpha/m)^{1/n}=0.961831$,
+$\big(1-(1-\alpha)^{1/m}\big)^{1/n}=0.961929$ and
+$\big(\alpha/(m(1-\alpha))\big)^{1/n}=0.962028$. Thus the largest common value
+that a valid procedure can certify for sure is determined to within
+$1.0\times10^{-4}$, and the largest common value that a product-valid
+procedure can certify with power $1-\alpha$ at every needle to within
+$2.0\times10^{-4}$. \hfill$\square$
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-scope}}
+\emph{Part~\textup{(a)}.} We use the following identity: if
+$K\sim\Bin(N,p)$ with $p\in(0,1]$, then
+\begin{equation}
+\label{eq:budget-ties}
+\Ex\Big[\frac{1}{1+K}\Big]
+\;=\;\frac{1}{(N+1)\,p}\sum_{k=0}^{N}\binom{N+1}{k+1}p^{k+1}(1-p)^{N-k}
+\;=\;\frac{1-(1-p)^{N+1}}{(N+1)\,p},
+\end{equation}
+because $\binom{N}{k}/(k+1)=\binom{N+1}{k+1}/(N+1)$ and the sum is the
+probability that a $\Bin(N+1,p)$ variable is at least $1$.
+
+The hold-out procedure searches on the first $n-n_h$ rows of $S$: $\hchat$
+is drawn uniformly at random among the hypotheses with the largest number of
+successes on these rows, and $L=\LCP\big(X^{h}_{\hchat},n_h;\alpha\big)$ is
+computed from the last $n_h$ rows. It is valid at level $\alpha$ (see the
+proof of the claims in Remark~\ref{rem:budget-holdout}). Consider a law under
+which hypothesis $c$ succeeds on every intervention and the other $m-1$
+hypotheses have mutually independent scores with a common faithfulness
+$\vartheta\in(0,1)$. The needle is among the maximisers on the search rows,
+and a rival is a maximiser if and only if it is perfect on these rows, which
+has probability $p=\vartheta^{\,n-n_h}$, independently for the $m-1$ rivals.
+By \eqref{eq:budget-ties} with $N=m-1$,
+\[
+\Prb\big(\hchat=c\big)\;=\;\frac{1-(1-p)^{m}}{m\,p},
+\]
+and on the event $\{\hchat=c\}$ the certificate is
+$\LCP(n_h,n_h;\alpha)=\alpha^{1/n_h}$. Take $m=50$, $n=200$, $n_h=100$ and
+$\alpha=0.05$. For $\vartheta=0.90$, $p=0.9^{100}=2.66\times10^{-5}$ and
+$\Prb(\hchat=c)=0.9993$; the certificate is $\alpha^{1/100}=0.97049$, and the
+uniform prior gives $(\alpha/m)^{1/n}=0.96605$. A prior-weighted bound
+certifies $(\alpha\pi(c))^{1/n}$ for the needle $c$, which is at least
+$\alpha^{1/n_h}$ if and only if $\pi(c)\ge\alpha^{\,n/n_h-1}=0.05$; this can
+hold for at most $20$ of the $50$ hypotheses. For
+$\vartheta=\tau_0=\alpha^{1/n_h}=0.97049$, the near tie at the procedure's own
+value, $p=\tau_0^{\,n-n_h}=\alpha$ and
+$\Prb_{c,\tau}(\hchat=c)=(1-0.95^{50})/2.5=0.3692$; on $\{\hchat=c\}$,
+$L=\tau_0$, so the left-hand side of \eqref{eq:budget-needle} is
+$m\,\tau_0^{\,n}\times0.3692=50\,\alpha^{2}\times0.3692=0.0462$.
+
+\emph{Part~\textup{(b)}.} We say that a prior-weighted bound dominates a
+procedure if it certifies at least as much for every needle. For $m=2$ and
+$n=20$ the procedure of Remark~\ref{rem:budget-sharp}(b) certifies
+$l^{\star}$ for both needles; a prior-weighted bound that does so needs
+$\alpha\pi(c)\ge(l^{\star})^{n}$ for both hypotheses, hence
+$\sum_c\pi(c)\ge2\,(l^{\star})^{n}/\alpha=1.0055>1$, which is impossible. For
+hold-out see part~(a).
+
+\emph{Part~\textup{(c)}.} Two examples make the statement precise. In both,
+the class consists of nested circuits $c_1\subset\dots\subset c_K$, with
+$K=m$.
+
+\emph{A valid procedure that certifies more under dependence.} Go through the
+circuits from the largest to the smallest, stop at the first one that is not
+perfect on the sample, and certify $\alpha^{1/n}$ for the last perfect
+circuit met: $\hchat=c_{\hat k}$, where $\hat k$ is the smallest index such
+that $c_{\hat k},c_{\hat k+1},\dots,c_K$ are all perfect on the sample, and
+$L=\alpha^{1/n}$; if $c_K$ is not perfect, $L=0$. This is testing in a fixed
+sequence, and the argument that follows is that of
+Proposition~\ref{prop:selection-validity}. The procedure is valid at level
+$\alpha$ under every law $R$. Indeed, if no circuit has faithfulness below
+$\alpha^{1/n}$ there is no false claim. Otherwise let $k_0$ be the largest
+index with $\theta_R(c_{k_0})<\alpha^{1/n}$; a false claim requires
+$\theta_R(c_{\hat k})<\alpha^{1/n}$, hence $\hat k\le k_0$, hence that
+$c_{k_0}$ be perfect on the sample, and
+$\Prb_R(A_{c_{k_0}})=\theta_R(c_{k_0})^{n}<\alpha$. In the needle
+configuration with $\tau_c=\alpha^{1/n}$ for all $c$, the procedure selects
+the needle $c_k$ if and only if $c_{k+1},\dots,c_K$ are perfect and, when
+$k\ge2$, $c_{k-1}$ is not; this has probability $\alpha^{K-k}(1-\alpha)$ for
+$k\ge2$ and $\alpha^{K-1}$ for $k=1$. These $K$ probabilities add up to $1$,
+so \eqref{eq:budget-needle} holds with equality: the procedure spends the
+whole budget, and for $K\ge2$ the share $1-\alpha$ of it on the largest
+circuit. Now consider a law under which the scores are monotone along the
+path,
+$x_1\le\dots\le x_K$ almost surely. The circuits that are perfect on the
+sample then form a final segment $c_k,\dots,c_K$ of the path, and the same
+procedure certifies $\alpha^{1/n}$ for the smallest circuit that is perfect
+on the sample, whatever $K$. Theorem~\ref{thm:template-search}(iv) contains
+another example of this kind.
+
+\emph{A family of laws that excludes the product laws.} Let $\mathcal M$ be
+the family of laws on $\{0,1\}^{K}$ under which the scores are monotone along
+the path. For $K\ge2$ it contains no product law with means in $(0,1)$, under
+which the event $\{x_1=1,\ x_2=0\}$ has positive probability, so
+Proposition~\ref{prop:budget-needle} says nothing about a procedure that is
+required to be valid over $\mathcal M$ only. The rule that certifies
+$\alpha^{1/n}$ for the smallest circuit that is perfect on the sample is such
+a procedure. Under a law of $\mathcal M$ it coincides almost surely with the
+procedure above, so it is valid over $\mathcal M$, whatever $K$; but its sure
+certificates $\tau_c=\alpha^{1/n}$ have
+$\prod_c(1-\tau_c^{\,n})=(1-\alpha)^{K}<1-\alpha$ for $K\ge2$, so by
+\eqref{eq:budget-sidak} it is not product-valid. Under $\mathcal M$,
+moreover, $\thetahat_n(c_k)$ and $\theta_R(c_k)$ are the empirical and the
+true distribution function, at $k$, of the index of the smallest successful
+circuit, so that for $\alpha\le1/2$ the one-sided inequality of Dvoretzky,
+Kiefer and Wolfowitz with the constant of \citet{massart1990tight} gives
+\[
+\Prb_R\Big(\exists\,k\le K:\ \theta_R(c_k)<\thetahat_n(c_k)-\sqrt{\log(1/\alpha)/(2n)}\Big)\;\le\;\alpha
+\]
+whatever the length $K$ of the path. \hfill$\square$
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-holdout}}
+\emph{Validity.} Let $S^{(s)}$ and $S^{(h)}$ be the search rows and the
+held-out rows of $S$. The rows of $S$ are i.i.d.\ and the held-out set is
+fixed without reference to the scores, so $S^{(h)}$ is independent of
+$(S^{(s)},U)$, of which $\hchat$ is a function. Conditionally on
+$(S^{(s)},U)$, therefore, $\hchat$ is fixed and $X^{h}_{\hchat}$ has the
+$\Bin\big(n_h,\theta_R(\hchat)\big)$ distribution, so that
+$\Prb_R\big(L>\theta_R(\hchat)\mid S^{(s)},U\big)<\alpha$ by Step~1 of the
+proof of Theorem~\ref{thm:exact-binomial}. Integrating gives validity. The
+class enters only through the range of $\hchat$; the argument is the same for
+a class that cannot be enumerated.
+
+\emph{The threshold.} By Theorem~\ref{thm:exact-binomial}(v),
+$\LCP(n_h,n_h;\alpha)=\alpha^{1/n_h}$ and
+$\LCP(n,n;\alpha\pi(c))=(\alpha\pi(c))^{1/n}$. Taking logarithms,
+$\alpha^{1/n_h}>(\alpha\pi(c))^{1/n}$ if and only if
+$\log(1/\alpha)/n_h<\log\big(1/(\alpha\pi(c))\big)/n$, which is
+\eqref{eq:budget-threshold}.
+
+\emph{Relative-entropy bounds.} For a hypothesis chosen on the search rows
+with observed faithfulness $q$ on the held-out rows, the bound
+$\Lkl\big(q;\log(1/\alpha)/n_h\big)$ is valid by Step~2 of the proof of
+Theorem~\ref{thm:exact-binomial}, applied conditionally as above; the
+same-data bound is $\Lkl\big(q;\log(1/(\alpha\pi(c)))/n\big)$, by
+Theorem~\ref{thm:exact-binomial}(ii). For $q\in(0,1]$ the map
+$\varepsilon\mapsto\Lkl(q;\varepsilon)$ is strictly decreasing on
+$(0,\infty)$, because $\kl\big(q\,\|\,\Lkl(q;\varepsilon)\big)=\varepsilon$
+and $p\mapsto\kl(q\,\|\,p)$ is strictly decreasing on $(0,q]$
+(Lemma~\ref{lem:exact-kl}(a)). So the hold-out bound is the larger of the two
+if and only if $\log(1/\alpha)/n_h<\log\big(1/(\alpha\pi(c))\big)/n$, that
+is, if and only if $n_h/n>h^{\star}(c)$. For the binomial-tail bounds the
+crossover is not at $h^{\star}$ in general. Take $n=2000$, the uniform prior
+over $m=840$ hypotheses ($h^{\star}=0.308$) and $n_h=500$, so that
+$n_h/n=0.25<h^{\star}$, with one failure in a hundred in both samples:
+$\LCP(495,500;\alpha)=0.9791$ exceeds $\LCP(1980,2000;\alpha/m)=0.9784$,
+whereas the relative-entropy bounds are $0.9749$ and $0.9768$, in the order
+predicted.
+
+\emph{The numbers.} At $\alpha=0.05$, $\log(1/\alpha)=2.9957$. For the uniform
+prior over $m=840$ hypotheses,
+$\log\big(1/(\alpha\pi(c))\big)=\log16800=9.7291$ and $h^{\star}=0.3079$. For
+the size-stratified prior with $N=144$ and $|c|=10$,
+$\log\big(1/(\alpha\pi(c))\big)=2.9957+\log145+\log\binom{144}{10}=2.9957+4.9767+34.2741=42.2466$
+and $h^{\star}=0.0709$; $\binom{144}{10}=7.67\times10^{14}$, and for the
+uniform prior over these subsets
+$h^{\star}=2.9957/(2.9957+34.2741)=0.0804$. For $N=37\,008$ and $|c|=1000$,
+$\log\binom{N}{|c|}=4593.14$, $\log(N+1)=10.52$,
+$\log\big(1/(\alpha\pi(c))\big)=4606.66$ and
+$h^{\star}=6.50\times10^{-4}$; the same-data value $\exp(-4606.66/n)$ is
+$9.9\times10^{-9}$, $0.00999$ and $0.0999$ for $n=250$, $1000$ and $2000$,
+while two held-out interventions that are both successes certify
+$\alpha^{1/2}=0.2236$.
+
+\emph{The search.} By \eqref{eq:budget-needle} with
+$\tau_c=\tau_0=\alpha^{1/n_h}$ for all $c$,
+\[
+\frac1m\sum_{c\in\Cclass}\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)
+\;\le\;\frac{\alpha}{m\,\tau_0^{\,n}}\;=\;\frac{\alpha^{1-n/n_h}}{m} ,
+\]
+which is $1/(m\alpha)=0.0238$ for $m=840$, $n_h=n/2$ and $\alpha=0.05$. This
+value is attained, up to the factor $1-(1-\alpha)^{m}$, when the best
+hypothesis on the search rows is selected with ties broken at random: by the
+computation in the proof of Remark~\ref{rem:budget-scope}(a), the needle is
+then selected with probability $\big(1-(1-p)^{m}\big)/(mp)$ with
+$p=\tau_0^{\,n-n_h}=\alpha$, and it is perfect on the held-out rows. Finally
+let $n_h=h^{\star}n$ for the uniform prior (assuming this is an integer), so
+that $\tau_0=\alpha^{1/n_h}=(\alpha/m)^{1/n}$. Then
+$p=\tau_0^{\,n-n_h}=\tau_0^{\,n}/\tau_0^{\,n_h}=(\alpha/m)/\alpha=1/m$, and
+the needle is selected with probability $1-(1-1/m)^{m}$, which is $0.6323$
+for $m=840$ and decreases to $1-e^{-1}=0.6321$ as $m\to\infty$.
+\hfill$\square$
+
+\begin{remark}[Relation to the literature]
+\label{rem:budget-literature}
+The achievable half of this section is known. The prior-weighted
+binomial-tail bound is Theorem~4.1 of \citet{langford2005tutorial}, after
+\citet{blumer1987occam} and \citet{mcallester1999some}; its value
+$(\alpha/m)^{1/n}$ for a hypothesis that is consistent with the sample, under
+the uniform prior, is the Occam bound of \citet{blumer1987occam}; and its
+reading as a description length, with Kraft's inequality in the place of
+$\sum_c\pi(c)\le1$, is Section~4.3 of \citet{langford2005tutorial}. The
+converse is partly known. \citet[Section~4.2,
+Theorem~4.4]{langford2005tutorial} uses exactly the laws $Q_\tau$, independent
+classifiers each of which has its true error at its Occam bound, to show that
+the Occam bound at level $\delta$ fails with probability at least
+$\delta-\delta^2$, and concludes that it cannot be improved without further
+information. Proposition~\ref{prop:budget-needle} extends this argument from
+the Occam bound to an arbitrary certifying procedure, with any selection
+rule, randomised or not and free to use all columns, and it quantifies the
+trade-off with the power $1-\beta$. We have not found
+\eqref{eq:budget-needle} stated for arbitrary pairs of a selection rule and a
+bound; its proof is a two-line change of measure
+(Remark~\ref{rem:budget-measure}(a)) with the structure of the optimality
+theory of \citet{spjotvoll1972optimality}, and the product form
+\eqref{eq:budget-sidak} is the arithmetic of \citet{sidak1967rectangular}. For
+$m=1$ the statement is classical \citep{clopper1934use,hanley1983nothing}. We
+claim no complete-class property: bounds that improve on the union bound
+away from its least favourable law exist, among them the shell bounds of
+\citet{langford2004computable} and hold-out, which
+\citet[Figure~8]{langford2005tutorial} compares with the Occam bound
+empirically; see also \citet{kaariainen2005comparison}.
+\end{remark}
+
+\subsection{Normal-theory bounds near the boundary}
+\label{app:budget-boundary}
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-boundary}}
+For $x$ successes among $n\ge2$ interventions write $\thetahat=x/n$ and let
+$\sigmahat^2=n\,\thetahat(1-\thetahat)/(n-1)$ be the unbiased sample variance
+of the $n$ scores. With $z=z_{1-\alpha}$ and $q=t_{1-\alpha,\,n-1}$, the
+one-sided bounds at level $\alpha$ are defined as follows.
+\begin{itemize}
+\item[--] Wald: $\thetahat-z\sqrt{\thetahat(1-\thetahat)/n}$.
+\item[--] Student: $L_t(x)=\thetahat-q\,\sigmahat/\sqrt n$, and with a floor
+$s_0>0$ on the standard deviation,
+$\thetahat-q\max\{\sigmahat,s_0\}/\sqrt n$.
+\item[--] Wilson \citep{wilson1927probable}: $L_S(x)$ is the smaller root $p$
+of $(\thetahat-p)^2=z^2p(1-p)/n$, that is,
+\[
+L_S(x)\;=\;\frac{\thetahat+\dfrac{z^2}{2n}-z\sqrt{\dfrac{\thetahat(1-\thetahat)}{n}+\dfrac{z^2}{4n^2}}}{1+\dfrac{z^2}{n}} .
+\]
+\item[--] Agresti--Coull \citep{agresti1998approximate}: with
+$\tilde n=n+z^2$ and $\tilde p=(x+z^2/2)/\tilde n$,
+$L_{AC}(x)=\tilde p-z\sqrt{\tilde p(1-\tilde p)/\tilde n}$.
+\item[--] Clopper--Pearson: $\LCP(x,n;\alpha)$
+(Definition~\ref{def:exact-bounds}).
+\end{itemize}
+We write $T_x(\theta)=\Prb_\theta(X\ge x)$; for $1\le x\le n$ this function is
+continuous and strictly increasing on $[0,1]$ and
+$T_x\big(\LCP(x,n;\alpha)\big)=\alpha$ (fact (T1) in the proof of
+Theorem~\ref{thm:exact-binomial}).
+
+\emph{Part~\textup{(a)}.} With probability $\theta^{n}$ all scores are equal
+to $1$, and then $L=l_1>\theta$. Hence
+$\Prb_\theta(L\le\theta)\le1-\theta^{n}$.
+
+\emph{Part~\textup{(b)}.} If $\max_{x<n}L(x)\le\theta<l_1=L(n)$, the event
+$\{L(X)>\theta\}$ is $\{X=n\}$, which has probability $\theta^{n}$. For the
+$t$ bound, let $k=n-x$ be the number of failures. For $1\le k\le n-1$,
+$\sigmahat^2=k(n-k)/(n(n-1))$ and
+\[
+L_t(n-k)\;=\;1-\frac1n\Big(k+q\sqrt{\frac{k(n-k)}{n-1}}\Big)
+\;\le\;1-\frac{k+q}{n}\;\le\;1-\frac{1+q}{n},
+\]
+because $k(n-k)-(n-1)=(k-1)(n-k-1)\ge0$; both inequalities are equalities for
+$k=1$. Moreover $L_t(0)=0$ and $L_t(n)=1$, because $\sigmahat=0$ when all
+scores are equal. Hence $\max_{x<n}L_t(x)=\max\{0,1-(1+q)/n\}$.
+
+\emph{Part~\textup{(c)}.} By~(a), $\theta^{n}\le\Prb_\theta(L>\theta)\le\alpha$
+for every $\theta\in[0,l_1)$; letting $\theta\uparrow l_1$ gives
+$l_1\le\alpha^{1/n}$ (if $l_1\le0$ there is nothing to prove). Now let $L(X)$
+be non-decreasing in $X$ and suppose that $\Prb_\theta(L>\theta)\le\alpha$
+for every $\theta\in[0,1]$. Fix $x$ and let $\theta\in[0,1]$ with
+$\theta<L(x)$. By monotonicity $\{X\ge x\}\subseteq\{L(X)\ge L(x)\}\subseteq\{L(X)>\theta\}$,
+so $T_x(\theta)\le\alpha$. For $x=0$ this is impossible, because
+$T_0(\theta)=1$; hence there is no such $\theta$, that is,
+$L(0)\le0=\LCP(0,n;\alpha)$. For $x\ge1$ it gives
+$T_x(\theta)\le T_x\big(\LCP(x,n;\alpha)\big)$, hence
+$\theta\le\LCP(x,n;\alpha)$, for every $\theta\in[0,1]$ below $L(x)$; so
+$L(x)\le\LCP(x,n;\alpha)$. Conversely, if $L(x)\le\LCP(x,n;\alpha)$ for every
+$x$, then
+$\Prb_\theta(L>\theta)\le\Prb_\theta\big(\LCP(X,n;\alpha)>\theta\big)<\alpha$
+by Step~1 of the proof of Theorem~\ref{thm:exact-binomial}; monotonicity is
+not needed for this direction.
+
+\emph{Part~\textup{(d)}: the values $l_1$.} For $x=n$ we have $\thetahat=1$
+and $\sigmahat=0$, so the Wald and $t$ bounds equal $1$ and the floored bound
+equals $1-q\,s_0/\sqrt n$. For the Wilson bound, the quadratic
+$(1-p)^2=z^2p(1-p)/n$ has the roots $p=1$ and $p=n/(n+z^2)$. For the
+Agresti--Coull bound, $\tilde p=1-u/2$ and $z^2/\tilde n=u$, so
+$z\sqrt{\tilde p(1-\tilde p)/\tilde n}=\sqrt{u\,(1-u/2)\,u/2}=u\sqrt{(1-u/2)/2}$.
+The Clopper--Pearson value is given by Theorem~\ref{thm:exact-binomial}(v).
+The numbers in the table use $z=1.64485$, $q=1.65100$ for $n=250$ and
+$q=1.64638$ for $n=1000$.
+
+\emph{Part~\textup{(d)}: Wald and $t$.} Here $l_1=1$, and~(a) gives the cap
+for every $\theta<1$; it tends to $0$ as $\theta\to1$.
+
+\emph{Part~\textup{(d)}: the floor.} By~(c) the value $1-q\,s_0/\sqrt n$ can
+be the all-success value of a valid bound only if it is at most
+$\alpha^{1/n}$, that is, only if $q\,s_0\sqrt n\ge n(1-\alpha^{1/n})$. With
+$a=\log(1/\alpha)$,
+$n(1-\alpha^{1/n})=a\,(1-e^{-a/n})/(a/n)$ increases to $a$ as $n\to\infty$,
+because $y\mapsto(1-e^{-y})/y$ is decreasing; at $\alpha=0.05$ it is $2.978$
+for $n=250$ and $2.991$ for $n=1000$, whereas for $s_0=n^{-1/2}$ the
+left-hand side is $q$, which is $1.651$ for $n=250$ and $1.646$ for
+$n=1000$. Let now $s_0=n^{-1/2}$ and $n\ge3$, and write $L$ for the floored
+bound. For $1\le k\le n-1$ failures,
+$\sigmahat^2=k(n-k)/(n(n-1))\ge1/n=s_0^2$ by the inequality used in~(b), so
+the floor is not active and $L(n-k)=L_t(n-k)$; in particular
+$L(n-1)=1-(1+q)/n$ and $L(n-k)\le1-(2+q)/n$ for $2\le k\le n-1$. Also
+$L(0)=-q/n$. Hence $\max_{x\le n-2}L(x)<L(n-1)<L(n)=1-q/n$. For
+$L(n-1)\le\theta<L(n)$ the coverage is $1-\theta^{n}$ by~(b); it decreases in
+$\theta$, and its infimum over this range is $1-(1-q/n)^{n}$, which is
+$0.8092$ for $n=250$ and $0.8075$ for $n=1000$. For
+$\max_{x\le n-2}L(x)\le\theta<L(n-1)$ exactly the outcomes $X=n$ and $X=n-1$
+miss, so the coverage is
+$\Prb_\theta(X\le n-2)=1-\theta^{n}-n\theta^{n-1}(1-\theta)$; it decreases in
+$\theta$, and its infimum over this range, the value at $\theta=1-(1+q)/n$,
+is $0.7440$ for $n=250$ and $0.7419$ for $n=1000$. (As $n\to\infty$ the two
+infima tend to $1-e^{-z}=0.807$ and $1-(2+z)e^{-(1+z)}=0.741$.)
+
+\emph{Part~\textup{(d)}: Wilson.} For $p\in[0,1]$ the inequality
+$\thetahat-p\le z\sqrt{p(1-p)/n}$ holds if and only if $p\ge L_S(x)$: it
+holds for $p\ge\thetahat$, and for $p<\thetahat$ it is equivalent to
+$(\thetahat-p)^2\le z^2p(1-p)/n$, that is, to $p$ lying between the two roots.
+Hence $L_S(x)=\min\{p\in[0,1]:\ x/n-p\le z\sqrt{p(1-p)/n}\}$, which is
+non-decreasing in $x$. At $p=l_1=n/(n+z^2)$ we have
+$z\sqrt{p(1-p)/n}=z^2/(n+z^2)=1-p>(n-1)/n-p$, so the inequality for $x=n-1$
+holds strictly at $l_1$ and, by continuity, at some $p<l_1$:
+$L_S(n-1)<l_1$. Next, $n/(n+z^2)>\alpha^{1/n}$ if and only if
+$n\log(1+z^2/n)<\log(1/\alpha)$, and $n\log(1+z^2/n)<z^2$. At $\alpha=0.05$,
+$z^2=2.7055<2.9957=\log(1/\alpha)$, so $l_1>\alpha^{1/n}$ for every $n$. By~(b)
+and monotonicity the coverage is $1-\theta^{n}$ for $L_S(n-1)\le\theta<l_1$;
+its infimum over this range is $1-(1+z^2/n)^{-n}$, which is $0.9322$ for
+$n=250$ and $0.9329$ for $n=1000$, and which increases to
+$1-e^{-z^2}=0.9332$ because $(1+z^2/n)^{n}$ increases to $e^{z^2}$. For other
+levels, $n\log(1+z^2/n)$ increases to $z^2$, so the Wilson value is below
+$\alpha^{1/n}$ for all large $n$ if and only if
+$z_{1-\alpha}^2>\log(1/\alpha)$, which for $\alpha<1/2$ is the case exactly
+when $\alpha<0.0314$. In particular, for the lower end of the usual two-sided
+$95\%$ Wilson interval, $\alpha=0.025$, $z^2=3.8415>3.6889=\log40$ and the
+all-success value is at most $\alpha^{1/n}$ exactly when $n\ge46$.
+
+\emph{Part~\textup{(d)}: Agresti--Coull.} We have
+$n(1-l_1)=n\,u\,\big(\tfrac12+\sqrt{(1-u/2)/2}\big)$, in which
+$n\,u=z^2n/(n+z^2)$ increases and $u$ decreases with $n$; so $n(1-l_1)$
+increases with $n$, to the limit $\big(\tfrac12+\tfrac1{\sqrt2}\big)z^2=1.2071\,z^2$.
+At $\alpha=0.05$ it equals $3.2258$ for $n=250$, which exceeds
+$\log(1/\alpha)=2.9957>n(1-\alpha^{1/n})$; hence $l_1<\alpha^{1/n}$ for every
+$n\ge250$. For $16\le n<250$ the inequality $l_1<\alpha^{1/n}$ holds by direct
+computation, and for $n\le15$ it is reversed. For other levels the
+Agresti--Coull value is below $\alpha^{1/n}$ for all large $n$ if and only if
+$1.2071\,z_{1-\alpha}^2>\log(1/\alpha)$, which for $\alpha<1/2$ is the case
+exactly when $\alpha<0.0676$. The infimum of the coverage was computed by
+exact enumeration. The bound $L_{AC}(x)$ is increasing in $x$, because
+$\tilde p\mapsto\tilde p-z\sqrt{\tilde p(1-\tilde p)/\tilde n}$ has the
+derivative
+$1-z(1-2\tilde p)/\big(2\sqrt{\tilde n\,\tilde p(1-\tilde p)}\big)$, which is
+positive on $[u/2,\,1-u/2]$: for $\tilde p\ge1/2$ this is clear, and
+$4\tilde n\,\tilde p(1-\tilde p)-z^2(1-2\tilde p)^2$ is a concave function of
+$\tilde p$ that is positive at $\tilde p=u/2$, where it equals
+$z^2\big(2-u-(1-u)^2\big)$, and at $\tilde p=1/2$. For a bound that is
+non-decreasing in $x$ the coverage equals $\Prb_\theta(X\le x)$ on
+$[L(x),L(x+1))$, which decreases in $\theta$; its infimum over
+$\theta\in[0.5,1)$ is therefore the smallest of the left limits
+$\Prb_{\theta}(X\le x-1)$ at $\theta=L(x)$ over the $x$ with $0.5<L(x)<1$. For
+the Agresti--Coull bound at $\alpha=0.05$ this is $0.9433$ for $n=250$ (the
+left limit at $L_{AC}(139)=0.5040$) and $0.9467$ for $n=1000$ (the left limit
+at $L_{AC}(527)=0.5010$). One-sided intervals for discrete distributions, and their coverage, are
+studied by \citet{cai2005one}.
+
+\emph{Part~\textup{(d)}: Clopper--Pearson.}
+$\Prb_\theta\big(\LCP(X,n;\alpha)>\theta\big)<\alpha$ for every $\theta$, by
+Step~1 of the proof of Theorem~\ref{thm:exact-binomial}.
+
+\emph{Part~\textup{(e)}.} If all $n$ scores are equal to $v$, then
+$\thetahat=v$ and $\sigmahat=0$, so the $t$ bound equals $v$. With
+probability $\Prb(\varphi=1)^{n}$ all scores equal $1$, and then the bound is
+$1>\theta$. Hence the coverage is at most $1-\Prb(\varphi=1)^{n}$. Since
+$\varphi\ge\ind\{\varphi=1\}$, $\theta\ge\Prb(\varphi=1)$, with equality if
+and only if the score is binary almost surely; so this cap is at least
+$1-\theta^{n}$.
+
+\emph{The numbers after the remark.} For $\theta=0.9978$, $1-\theta^{n}$ is
+$0.4234$, $0.8895$ and $0.9878$ for $n=250$, $1000$ and $2000$. By~(b) it is
+the exact coverage of the $t$ bound when $\theta\ge1-(1+q)/n$, and
+$1-(1+q)/n$ is $0.98940$ for $n=250$ and $0.99735$ for $n=1000$. For $n=2000$,
+$q=1.64562$, $L_t(n-1)=0.99868$ and $L_t(n-2)=0.99784$, which exceed
+$\theta=0.9978$, while $L_t(n-k)\le1-(3+q)/n=0.99768<\theta$ for $k\ge3$
+by the inequality in~(b). So the outcomes with zero, one and two failures
+miss and the others are covered: the coverage is
+$\Prb_\theta(X\le n-3)=0.8152$. \hfill$\square$
+
+\begin{remark}[Consequences for a $t$ bound on a held-out set and for a floored bootstrap band]
+\label{rem:budget-floor}
+Remark~\ref{rem:budget-boundary} and Proposition~\ref{prop:budget-needle} have
+three consequences for two procedures that rest on a normal approximation:
+sample splitting with a $t$ bound on the held-out part, and a studentised
+bootstrap band in which a floor on the standard deviation is meant to protect
+hypotheses that are perfect on the sample.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{A $t$ bound on a held-out set.}
+Remark~\ref{rem:budget-boundary}(a) applies, conditionally on the search, to a
+$t$ bound computed on $n_h$ held-out interventions for a hypothesis $\hchat$
+that was selected on the others: given the selection, its coverage is at
+most $1-\theta(\hchat)^{n_h}$ whenever $\theta(\hchat)<1$, and it is exactly
+that when $\theta(\hchat)$ is at least $1-(1+q_h)/n_h$, where
+$q_h=t_{1-\alpha,\,n_h-1}$. For $\theta(\hchat)=0.9978$ and $n_h=125$ this is
+$0.24$. For binary scores near the boundary, sample splitting therefore has
+to be combined with an exact bound on the held-out part, as in
+Remark~\ref{rem:budget-holdout}.
+\item[\textup{(b)}] \emph{The floor does not act when every hypothesis is
+perfect.} The studentised bootstrap band with the standard deviation floored
+at $n^{-1/2}$, in the observed statistic and in every resample alike, is
+\[
+L(c)\;=\;\thetahat_n(c)-\hat q\;\frac{\max\{\sigmahat(c),\,n^{-1/2}\}}{\sqrt n},
+\]
+where $\hat q$ is a quantile of the bootstrap distribution of the statistic
+\[
+\max_{c\in\Cclass}\frac{\sqrt n\,\big(\thetahat^{*}_n(c)-\thetahat_n(c)\big)}{\max\{\sigmahat^{*}(c),\,n^{-1/2}\}}
+\]
+computed from resamples of the $n$ interventions, with means
+$\thetahat^{*}_n(c)$ and standard deviations $\sigmahat^{*}(c)$;
+on a hypothesis that is perfect on the sample it returns $1-\hat q/n$. If
+every hypothesis of the class is perfect on the sample, in particular for a
+single hypothesis with all-success data, then every resample consists of
+successes only, every bootstrap statistic is $0$, $\hat q=0$ and the band
+returns $1$. For a single hypothesis fixed in advance its coverage therefore
+obeys the cap $1-\theta^{n}$ of Remark~\ref{rem:budget-boundary}(a), as if
+there were no floor.
+\item[\textup{(c)}] \emph{The constant that validity requires.} For a single
+hypothesis fixed in advance and a critical value that is a deterministic
+function of the scores, Remark~\ref{rem:budget-boundary}(c) shows that the
+band can be valid only if its critical value on all-success data satisfies
+$\hat q\ge n(1-\alpha^{1/n})$, which is $2.98$ for $n=250$ and $2.99$ for
+$n=1000$ at $\alpha=0.05$. After a search more is needed at a near tie. Let a
+certifying procedure be product-valid at level $\alpha$ and let
+$\tau_0=1-q_0/n\in(0,1)$. If, in the configuration in which the needle is
+perfect and its $m-1$ rivals have faithfulness $\tau_0$, the procedure
+selects the needle and certifies at least $1-q_0/n$ with probability at least
+$1-\beta$, for every needle, then by \eqref{eq:budget-uniform}
+\[
+q_0\;\ge\;n\Big(1-\Big(\frac{\alpha}{m(1-\beta)}\Big)^{1/n}\Big)
+\;\ge\;\ell-\frac{\ell^2}{2n},
+\qquad \ell=\log\frac{m(1-\beta)}{\alpha} ,
+\]
+whenever $m(1-\beta)>\alpha$. For $m=840$ and $\alpha=\beta=0.05$,
+$\ell=9.68$ and the middle term is $9.49$ for $n=250$ and $9.63$ for
+$n=1000$.
+\end{enumerate}
+So a floor at $n^{-1/2}$ gives a perfect hypothesis an interval of width
+$\hat q/n$, which is of the order of the rule of three
+\citep{hanley1983nothing}, but the guarantee depends on the constant: it must
+be at least $n(1-\alpha^{1/n})$ for one hypothesis and about $\log(m/\alpha)$
+after a uniform search at a near tie, and in the situation of~(b) the
+bootstrap delivers $0$.
+\end{remark}
+
+\paragraph{Proof of the claims in Remark~\ref{rem:budget-floor}}
+\emph{Part~\textup{(a)}.} Conditionally on the search rows and on the
+randomisation, $\hchat$ is fixed and the held-out scores of $\hchat$ are
+i.i.d.\ Bernoulli with mean $\theta(\hchat)$, as in the proof of the claims
+in Remark~\ref{rem:budget-holdout}; apply Remark~\ref{rem:budget-boundary}(a)
+and~(b) with $n_h$ in the place of $n$. Finally $1-0.9978^{125}=0.2407$.
+
+\emph{Part~\textup{(b)}.} If every column of $S$ consists of ones, so does
+every column of every resample. Then
+$\thetahat^{*}_n(c)=\thetahat_n(c)=1$ for every $c$ and every resample, the
+statistic vanishes identically, every quantile of its bootstrap distribution
+is $0$, and $L(c)=1-0=1$.
+
+\emph{Part~\textup{(c)}.} The first statement is
+Remark~\ref{rem:budget-boundary}(c) with $l_1=1-\hat q/n$. For the second, the
+assumption is the hypothesis of Proposition~\ref{prop:budget-needle}(ii) with
+$\tau_c=\tau_0$ for all $c$, so \eqref{eq:budget-uniform} gives
+$1-q_0/n=\tau_0\le\big(\alpha/(m(1-\beta))\big)^{1/n}=e^{-x}$ with
+$x=\ell/n$, and $n(1-e^{-x})\ge n(x-x^2/2)=\ell-\ell^2/(2n)$. For $m=840$ and
+$\alpha=\beta=0.05$, $\ell=\log15960=9.678$,
+$250\,\big(1-e^{-\ell/250}\big)=9.493$ and
+$1000\,\big(1-e^{-\ell/1000}\big)=9.631$. \hfill$\square$

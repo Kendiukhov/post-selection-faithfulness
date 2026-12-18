@@ -1,0 +1,297 @@
+% Learning-theory, conformal / risk-control, bandit and large-deviation
+% (Bahadur slope) references cited in paper/theory and paper/sections.
+% Each entry was checked against a Crossref DOI record, a publisher,
+% proceedings or arXiv abstract page, or library catalogue records;
+% see revision/survey/bibverify_learning.md.
+% Two keys carry the year of the arXiv preprint while the entry gives the
+% later journal version: arnold2024sequential (JRSS-B 2026) and
+% ramdas2023randomized (Statistical Science 2026).
+
+% ---------------------------------------------------------------------
+% Conformal prediction and risk control
+% ---------------------------------------------------------------------
+
+@inproceedings{angelopoulos2024conformal,
+  author    = {Angelopoulos, Anastasios N. and Bates, Stephen and Fisch, Adam and Lei, Lihua and Schuster, Tal},
+  title     = {Conformal Risk Control},
+  booktitle = {The Twelfth International Conference on Learning Representations ({ICLR} 2024)},
+  year      = {2024},
+  publisher = {OpenReview.net},
+  url       = {https://openreview.net/forum?id=33XGfHLtZg},
+  note      = {arXiv:2208.02814}
+}
+
+@article{angelopoulos2025learn,
+  author  = {Angelopoulos, Anastasios N. and Bates, Stephen and Cand{\`e}s, Emmanuel J. and Jordan, Michael I. and Lei, Lihua},
+  title   = {Learn then Test: Calibrating Predictive Algorithms to Achieve Risk Control},
+  journal = {The Annals of Applied Statistics},
+  volume  = {19},
+  number  = {2},
+  pages   = {1641--1662},
+  year    = {2025},
+  doi     = {10.1214/24-AOAS1998},
+  note    = {arXiv:2110.01052}
+}
+
+@article{bates2021distribution,
+  author  = {Bates, Stephen and Angelopoulos, Anastasios and Lei, Lihua and Malik, Jitendra and Jordan, Michael I.},
+  title   = {Distribution-Free, Risk-Controlling Prediction Sets},
+  journal = {Journal of the {ACM}},
+  volume  = {68},
+  number  = {6},
+  pages   = {1--34},
+  year    = {2021},
+  doi     = {10.1145/3478535},
+  note    = {Article 43; arXiv:2101.02703}
+}
+
+@inproceedings{laufergoldshtein2023efficiently,
+  author    = {Laufer-Goldshtein, Bracha and Fisch, Adam and Barzilay, Regina and Jaakkola, Tommi S.},
+  title     = {Efficiently Controlling Multiple Risks with {P}areto Testing},
+  booktitle = {The Eleventh International Conference on Learning Representations ({ICLR} 2023)},
+  year      = {2023},
+  publisher = {OpenReview.net},
+  url       = {https://openreview.net/forum?id=cyg2YXn_BqF},
+  note      = {arXiv:2210.07913}
+}
+
+@book{vovk2005algorithmic,
+  author    = {Vovk, Vladimir and Gammerman, Alexander and Shafer, Glenn},
+  title     = {Algorithmic Learning in a Random World},
+  publisher = {Springer},
+  address   = {New York},
+  year      = {2005},
+  doi       = {10.1007/b106715},
+  isbn      = {978-0-387-00152-4}
+}
+
+@inproceedings{vovk2012conditional,
+  author    = {Vovk, Vladimir},
+  title     = {Conditional Validity of Inductive Conformal Predictors},
+  booktitle = {Proceedings of the Asian Conference on Machine Learning},
+  editor    = {Hoi, Steven C. H. and Buntine, Wray},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {25},
+  pages     = {475--490},
+  publisher = {PMLR},
+  year      = {2012},
+  url       = {https://proceedings.mlr.press/v25/vovk12.html}
+}
+
+% ---------------------------------------------------------------------
+% Occam, PAC-Bayes and generalisation bounds
+% ---------------------------------------------------------------------
+
+@article{blumer1987occam,
+  author  = {Blumer, Anselm and Ehrenfeucht, Andrzej and Haussler, David and Warmuth, Manfred K.},
+  title   = {{O}ccam's Razor},
+  journal = {Information Processing Letters},
+  volume  = {24},
+  number  = {6},
+  pages   = {377--380},
+  year    = {1987},
+  doi     = {10.1016/0020-0190(87)90114-1}
+}
+
+@inproceedings{kaariainen2005comparison,
+  author    = {K{\"a}{\"a}ri{\"a}inen, Matti and Langford, John},
+  title     = {A Comparison of Tight Generalization Error Bounds},
+  booktitle = {Proceedings of the 22nd International Conference on Machine Learning ({ICML} 2005)},
+  pages     = {409--416},
+  publisher = {ACM},
+  year      = {2005},
+  doi       = {10.1145/1102351.1102403}
+}
+
+@article{langford2004computable,
+  author  = {Langford, John and McAllester, David},
+  title   = {Computable Shell Decomposition Bounds},
+  journal = {Journal of Machine Learning Research},
+  volume  = {5},
+  pages   = {529--547},
+  year    = {2004},
+  url     = {https://www.jmlr.org/papers/v5/langford04a.html}
+}
+
+@article{langford2005tutorial,
+  author  = {Langford, John},
+  title   = {Tutorial on Practical Prediction Theory for Classification},
+  journal = {Journal of Machine Learning Research},
+  volume  = {6},
+  number  = {10},
+  pages   = {273--306},
+  year    = {2005},
+  url     = {https://www.jmlr.org/papers/v6/langford05a.html}
+}
+
+@article{mcallester1999some,
+  author  = {McAllester, David A.},
+  title   = {Some {PAC}-{B}ayesian Theorems},
+  journal = {Machine Learning},
+  volume  = {37},
+  number  = {3},
+  pages   = {355--363},
+  year    = {1999},
+  doi     = {10.1023/A:1007618624809}
+}
+
+@inproceedings{mcallester2003simplified,
+  author    = {McAllester, David},
+  title     = {Simplified {PAC}-{B}ayesian Margin Bounds},
+  booktitle = {Learning Theory and Kernel Machines: 16th Annual Conference on Learning Theory and 7th Kernel Workshop, {COLT}/Kernel 2003},
+  editor    = {Sch{\"o}lkopf, Bernhard and Warmuth, Manfred K.},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {2777},
+  pages     = {203--215},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {2003},
+  doi       = {10.1007/978-3-540-45167-9_16}
+}
+
+% ---------------------------------------------------------------------
+% Sequential and betting methods, mean bounds
+% ---------------------------------------------------------------------
+
+@article{arnold2024sequential,
+  author  = {Arnold, Sebastian and Gavrilopoulos, Georgios and Schulz, Benedikt and Ziegel, Johanna},
+  title   = {Sequential Model Confidence Sets},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  volume  = {88},
+  number  = {5},
+  pages   = {1662--1681},
+  year    = {2026},
+  doi     = {10.1093/jrsssb/qkag066},
+  note    = {First posted as arXiv:2404.18678 (2024)}
+}
+
+@article{wasserman2020universal,
+  author  = {Wasserman, Larry and Ramdas, Aaditya and Balakrishnan, Sivaraman},
+  title   = {Universal Inference},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {117},
+  number  = {29},
+  pages   = {16880--16890},
+  year    = {2020},
+  doi     = {10.1073/pnas.1922664117}
+}
+
+@article{ramdas2023randomized,
+  author  = {Ramdas, Aaditya and Manole, Tudor},
+  title   = {Randomized and Exchangeable Improvements of {M}arkov's, {C}hebyshev's and {C}hernoff's Inequalities},
+  journal = {Statistical Science},
+  volume  = {41},
+  number  = {1},
+  pages   = {121--142},
+  year    = {2026},
+  doi     = {10.1214/24-STS952},
+  note    = {First posted as arXiv:2304.02611 (2023)}
+}
+
+@misc{shekhar2023near,
+  author        = {Shekhar, Shubhanshu and Ramdas, Aaditya},
+  title         = {On the Near-Optimality of Betting Confidence Sets for Bounded Means},
+  year          = {2023},
+  eprint        = {2310.01547},
+  archivePrefix = {arXiv},
+  primaryClass  = {math.ST},
+  doi           = {10.48550/arXiv.2310.01547},
+  url           = {https://arxiv.org/abs/2310.01547}
+}
+
+% ---------------------------------------------------------------------
+% Bandits and best-arm identification
+% ---------------------------------------------------------------------
+
+@inproceedings{honda2010asymptotically,
+  author    = {Honda, Junya and Takemura, Akimichi},
+  title     = {An Asymptotically Optimal Bandit Algorithm for Bounded Support Models},
+  booktitle = {Proceedings of the Twenty-Third Conference on Learning Theory ({COLT} 2010)},
+  editor    = {Kalai, Adam Tauman and Mohri, Mehryar},
+  pages     = {67--79},
+  publisher = {Omnipress},
+  year      = {2010}
+}
+
+@article{kaufmann2016complexity,
+  author  = {Kaufmann, Emilie and Capp{\'e}, Olivier and Garivier, Aur{\'e}lien},
+  title   = {On the Complexity of Best-Arm Identification in Multi-Armed Bandit Models},
+  journal = {Journal of Machine Learning Research},
+  volume  = {17},
+  number  = {1},
+  pages   = {1--42},
+  year    = {2016},
+  url     = {https://www.jmlr.org/papers/v17/kaufman16a.html}
+}
+
+@inproceedings{saad2023covariance,
+  author    = {Saad, El Mehdi and Blanchard, Gilles and Verzelen, Nicolas},
+  title     = {Covariance-Adaptive Best Arm Identification},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  pages     = {73287--73298},
+  year      = {2023},
+  doi       = {10.52202/075280-3204},
+  url       = {https://papers.nips.cc/paper_files/paper/2023/hash/e82ef7865f29b40640f486bbbe7959a7-Abstract-Conference.html},
+  note      = {arXiv:2306.02630}
+}
+
+% ---------------------------------------------------------------------
+% Nonexistence results and Bahadur slopes
+% ---------------------------------------------------------------------
+
+@article{bahadur1956nonexistence,
+  author  = {Bahadur, R. R. and Savage, Leonard J.},
+  title   = {The Nonexistence of Certain Statistical Procedures in Nonparametric Problems},
+  journal = {The Annals of Mathematical Statistics},
+  volume  = {27},
+  number  = {4},
+  pages   = {1115--1122},
+  year    = {1956},
+  doi     = {10.1214/aoms/1177728077}
+}
+
+@article{bahadur1960stochastic,
+  author  = {Bahadur, R. R.},
+  title   = {Stochastic Comparison of Tests},
+  journal = {The Annals of Mathematical Statistics},
+  volume  = {31},
+  number  = {2},
+  pages   = {276--295},
+  year    = {1960},
+  doi     = {10.1214/aoms/1177705894}
+}
+
+@article{bahadur1967rates,
+  author  = {Bahadur, R. R.},
+  title   = {Rates of Convergence of Estimates and Test Statistics},
+  journal = {The Annals of Mathematical Statistics},
+  volume  = {38},
+  number  = {2},
+  pages   = {303--324},
+  year    = {1967},
+  doi     = {10.1214/aoms/1177698949}
+}
+
+@book{bahadur1971some,
+  author    = {Bahadur, R. R.},
+  title     = {Some Limit Theorems in Statistics},
+  series    = {CBMS-NSF Regional Conference Series in Applied Mathematics},
+  number    = {4},
+  publisher = {Society for Industrial and Applied Mathematics},
+  address   = {Philadelphia},
+  year      = {1971},
+  doi       = {10.1137/1.9781611970630},
+  isbn      = {978-0-89871-175-2}
+}
+
+@article{raghavachari1970theorem,
+  author  = {Raghavachari, M.},
+  title   = {On a Theorem of {B}ahadur on the Rate of Convergence of Test Statistics},
+  journal = {The Annals of Mathematical Statistics},
+  volume  = {41},
+  number  = {5},
+  pages   = {1695--1699},
+  year    = {1970},
+  doi     = {10.1214/aoms/1177696813}
+}

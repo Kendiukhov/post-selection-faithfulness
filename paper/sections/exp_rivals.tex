@@ -1,0 +1,165 @@
+\paragraph{Design (T2).}
+How different are the circuits that one pipeline returns when only its
+discovery prompts change? We cached per-prompt attribution scores on
+$2{,}048$ discovery prompts of $32$ templates, split them into $20$ disjoint
+samples of $100$, and took from each sample the circuit of $k$ units with the
+largest attribution, at the two calibrated sizes $k=48$ and $k=64$ (where the
+attribution path of the calibration run reached decision agreement $0.83$ and
+$0.91$; on the evaluation pool the $0.90$ crossing lies at about
+\SizeIoiOracleNinety{} units). Templates, corruption, method and size are the
+same for all twenty; laboratories that also varied those would widen the class
+further \citep{mahale2026explanation}. Every circuit was scored on one
+evaluation pool of \RivIoiPool{} prompts, eight from each of
+\RivIoiPoolTemplates{} templates that no discovery run had seen. For the
+separation rates the pool is the population: it gives the gap and the
+discordance of every pair of circuits of equal size, and resampling evaluation
+sets of $100$ and $1{,}000$ prompts from it gives the probability that the
+exact paired test at level $0.05$ separates them. The registered outcome is
+that probability at $n=100$, averaged over the pairs that differ by at least
+$0.01$ (a point); a value below one half was registered as a changed
+conclusion. The same was done with the integrated-gradients variant
+(descriptive). The registered criterion has two sources of uncertainty: the
+evaluation samples (Monte Carlo standard error at most \RivMcSeMax{}) and the
+finite number of discovery samples, which we measure by resampling the twenty
+discovery samples (a post hoc bootstrap).
+
+\paragraph{Result.}
+Table~\ref{tab:rivals} and Figure~\ref{fig:rivals} give the outcome. On IOI
+all \RivIoiDistinct{} circuits returned by attribution patching are distinct;
+two circuits from different samples have a median Jaccard index of
+$\RivIoiJaccard$--$\RivIoiJaccardHi$, that is, they share about
+$\RivIoiShared$--$\RivIoiSharedHi\%$ of their units, and their decision
+agreement on the pool ranges from \RivIoiAgreeLo{} to \RivIoiAgreeHi{} (the
+empty circuit scores \RivEmptyAgree{}). Most pairs differ by more than a
+point, and whether $100$ prompts can tell them apart depends on the size: the
+registered probability is \RivIoiKEightyPrompt{} for circuits of $48$ units
+($95\%$ bootstrap interval over the discovery samples
+$[\RivIoiKEightyBootLo,\RivIoiKEightyBootHi]$) and \RivIoiKNinetyPrompt{} for
+circuits of $64$ units ($[\RivIoiKNinetyBootLo,\RivIoiKNinetyBootHi]$). By the
+registered criterion the conclusion changes at $64$ units and not at $48$, but
+the change at $64$ units is within sampling error of the threshold; the
+protocol did not say how the two sizes were to be combined, and we report
+both. With $1{,}000$ prompts the probabilities rise to \RivIoiKEightyThousand{}
+and \RivIoiKNinetyThousand{}, and with $100$ prompts the sample ranks a pair the
+wrong way round in $\RivIoiKEightyMis$--$\RivIoiKNinetyMis\%$ of cases. The
+integrated-gradients variant is more stable and returns better circuits
+(agreement \RivIoiIgAgreeLo--\RivIoiIgAgreeHi), and its circuits are
+correspondingly harder to tell apart: their gaps are smaller relative to their
+discordance (Figure~\ref{fig:rivals}b), and an exact paired test separates a
+pair at least a point apart with probability at most \RivIoiIgPrompt{} on
+average with $100$ prompts and \RivIoiIgThousand{} with $1{,}000$.
+
+On the two other tasks the picture differs, and in opposite directions. On
+greater-than all \RivGreaterThanDistinct{} attribution circuits are again
+distinct, but every one has agreement between \RivGreaterThanAgreeLo{} and
+\RivGreaterThanAgreeHi{}; only $\RivGreaterThanShareEighty\%$ and
+$\RivGreaterThanShareNinety\%$ of the pairs differ by at least a point, and those few
+are separated with probability \RivGreaterThanKEightyPrompt{} and
+\RivGreaterThanKNinetyPrompt{} with $100$ prompts
+(\RivGreaterThanKEightyThousand{} and \RivGreaterThanKNinetyThousand{} with
+$1{,}000$). On subject--verb agreement attribution patching on $100$ prompts
+sometimes returns a circuit that fails almost completely, next to circuits
+that are nearly perfect (agreement from \RivSvaAgreeLo{} to \RivSvaAgreeHi{});
+the registered probabilities, \RivSvaKEightyPrompt{} and
+\RivSvaKNinetyPrompt{}, sit at the threshold because they average trivially
+separable pairs with near-ties, and their bootstrap intervals
+($[\RivSvaKEightyBootLo,\RivSvaKEightyBootHi]$ and
+$[\RivSvaKNinetyBootLo,\RivSvaKNinetyBootHi]$) are wide. No two
+integrated-gradients circuits of these two tasks differ by at least a point. By the
+registered point criterion the conclusion changes in \RivCellsBelowHalf{} of
+the \RivCells{} combinations of task and size; by the bootstrap over discovery
+samples it is clearly below one half in \RivCellsClearlyBelow{} (both
+greater-than cells) and undecided in \RivCellsStraddle{}.
+
+\paragraph{A second model.}
+On GPT-2 medium (a post hoc replication), with $408$ units and the sizes
+calibrated by the same rule ($k=\RivMedIoiKEighty$ and $k=\RivMedIoiKNinety$),
+the \RivMedIoiDistinct{} attribution circuits for IOI share
+$\RivMedIoiShared$--$\RivMedIoiSharedHi\%$ of their units, range in agreement
+from \RivMedIoiAgreeLo{} to \RivMedIoiAgreeHi{}, and pairs at least a point
+apart are separated with average probability \RivMedIoiKEightyPrompt{} and
+\RivMedIoiKNinetyPrompt{} at the two sizes with $100$ prompts
+($[\RivMedIoiKEightyBootLo,\RivMedIoiKEightyBootHi]$ and
+$[\RivMedIoiKNinetyBootLo,\RivMedIoiKNinetyBootHi]$), and with average probability
+\RivMedIoiKEightyThousand{} and \RivMedIoiKNinetyThousand{} with $1{,}000$. By
+the registered criterion the conclusion \RivMedIoiVerdict{} on this model:
+the attribution circuits differ more than on GPT-2 small, and some samples of
+$100$ prompts return a circuit no better than the empty one (which scores
+\RivMedIoiEmptyAgree{}), so most pairs are easy to separate. The
+integrated-gradients circuits are again all within a few points of each other
+(\RivMedIoiIgAgreeLo--\RivMedIoiIgAgreeHi), and $100$ prompts almost never
+separate them.
+
+\begin{table}[t]
+\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_rivals}}
+\caption{Rival circuits from repeated discovery (T2). For each task, method
+and size $k$: the number of distinct circuits among the $20$ returned by
+independent discovery samples of $100$ prompts; the median Jaccard index of
+two of them; the range of their decision agreement on the evaluation pool;
+the share of pairs whose agreement differs by at least $0.01$ and the median
+discordance $d$ of a pair; among the pairs that differ by at least $0.01$, the
+probability that an exact paired test at level $0.05$ on $n$ evaluation
+prompts separates them (``--'': no such pair), and the probability that
+$n=100$ prompts rank them the wrong way round. Probabilities are computed from
+$200$ evaluation samples drawn from the pool.}
+\label{tab:rivals}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_rivals}
+\caption{Twenty discovery runs on IOI. \textbf{a}: decision agreement on the
+evaluation pool of the circuit returned by each of $20$ independent samples
+of $100$ discovery prompts (vertical jitter for legibility); the dashed line
+is the published circuit (its $26$ heads and the $12$ MLP layers).
+\textbf{b}: every pair of $64$-unit circuits of the same method, by gap and
+discordance. The dashed lines mark where an exact paired test separates a pair
+with probability about one half at $n=100$ and $n=1{,}000$ evaluation prompts
+($d=n\Delta^2/z^2$, $z=1.96$): pairs above a line are separated less often.}
+\label{fig:rivals}
+\end{figure}
+
+\paragraph{What the data can and cannot say about the circuit.}
+The rival circuits form a class to which the confidence sets of
+Section~\ref{sec:identification} apply; here the pool's \RivIoiPool{}
+prompts are treated as a sample from its templates. Among the
+\RivIoiClassSize{} circuits of $64$ units (twenty from each attribution
+method, two from the whole attribution cache and \RivIoiRandomCount{} random
+circuits of the same size as a reference), \RivIoiNearBest{} are within two
+points of the best on the pool, whose agreement is \RivIoiBest{}. The
+confidence set for the best circuit has about \RivIoiSetHundred{} members at
+$n=100$ and \RivIoiSetThousand{} at $n=1{,}000$ (averages over resamples) and
+\RivIoiArgmaxFull{} on the whole pool: with this many near-ties no data set of
+this kind should single one out. What the data do certify is structure. The
+set that contains every circuit within two points of the best, jointly, has
+\RivIoiEpsAll{} members; all of them contain the same \RivIoiCore{} units, and
+together they use \RivIoiHull{} of the $156$. With probability about $0.95$
+(the pool is a stratified sample, so the prompt-level statement is
+approximate), every near-best circuit of $64$ units in this class contains
+those \RivIoiCore{} units. With templates as the unit the set has
+\RivIoiTmplEps{} members, the same core of \RivIoiTmplCore{} units and a hull
+of \RivIoiTmplHull{}, so the statement survives the move to new templates.
+Which other units complete a near-best circuit the data leave open.
+
+\paragraph{The published circuit.}
+The same analysis places the published IOI circuit, an analysis that was not
+registered. At its size ($38$ units: the $26$ heads and the MLP layers) the
+class holds the published circuit, the best $38$-unit circuits from both
+attribution methods, their best $26$ heads with the MLP layers, and five
+decoys in which every published head is replaced by a random head of the same
+layer. Note that the published circuit was defined with position-specific
+heads, path patching and mean ablation \citep{wang2023interpretability},
+whereas the attribution circuits were selected under the intervention used
+here (every other unit patched at every position). Under decision agreement
+the published circuit has agreement \RivPubTheta{} (\RivPubNormalised{} of the
+way from the empty circuit to the model), rank \RivPubRank{} of
+\RivPubClass{}; the decoys reach only \RivDecoyLo--\RivDecoyHi, so the choice
+of heads matters a great deal. The prompt-level confidence set for the best
+circuit of this class \RivPubInArgmax{} the published circuit: the $26$ heads
+chosen by integrated-gradients attribution are better by \RivPubGap{}
+(\RivPubBestTheta{}). With templates as the unit, however, the set
+\RivPubInTmpl{} it, and the published circuit cannot be shown to be more than
+two points worse than the best. Which circuit is best also depends on the
+score: among these ten circuits the published one ranks \RivPubOtherScores{}.
+Under distributional fidelity every circuit of this size is poor.

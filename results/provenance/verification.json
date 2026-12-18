@@ -1,0 +1,110 @@
+{
+ "tolerance": 0.02,
+ "flip_tolerance": 0.005,
+ "files": [
+  {
+   "file": "results/pools/gpt2/capital_country/layer_atp.npz",
+   "status": "ok",
+   "prompts": 72,
+   "circuits": 12,
+   "max_abs_diff_logit_difference": 6.866455078125e-05,
+   "max_abs_diff_full_model": 4.57763671875e-05,
+   "max_abs_diff_kl": 0.00011324882507324219,
+   "share_flipped": {
+    "agree": 0.0,
+    "top1": 0.0
+   }
+  },
+  {
+   "file": "results/pools/gpt2/gender_pronoun/layer_atp.npz",
+   "status": "ok",
+   "prompts": 72,
+   "circuits": 12,
+   "max_abs_diff_logit_difference": 6.866455078125e-05,
+   "max_abs_diff_full_model": 5.340576171875e-05,
+   "max_abs_diff_kl": 8.881092071533203e-05,
+   "share_flipped": {
+    "agree": 0.0,
+    "top1": 0.0
+   }
+  },
+  {
+   "file": "results/pools/gpt2/greater_than/layer_atp.npz",
+   "status": "ok",
+   "prompts": 72,
+   "circuits": 12,
+   "max_abs_diff_logit_difference": 4.57763671875e-05,
+   "max_abs_diff_full_model": 4.57763671875e-05,
+   "max_abs_diff_kl": 4.315376281738281e-05,
+   "share_flipped": {
+    "agree": 0.0,
+    "top1": 0.0
+   }
+  },
+  {
+   "file": "results/pools/gpt2/greater_than/layer_ig.npz",
+   "status": "ok",
+   "prompts": 72,
+   "circuits": 12,
+   "max_abs_diff_logit_difference": 7.62939453125e-05,
+   "max_abs_diff_full_model": 4.57763671875e-05,
+   "max_abs_diff_kl": 3.0517578125e-05,
+   "share_flipped": {
+    "agree": 0.0,
+    "top1": 0.0
+   }
+  },
+  {
+   "file": "results/pools/gpt2/ioi/layer_atp.npz",
+   "status": "ok",
+   "prompts": 72,
+   "circuits": 12,
+   "max_abs_diff_logit_difference": 6.866455078125e-05,
+   "max_abs_diff_full_model": 6.866455078125e-05,
+   "max_abs_diff_kl": 0.0003662109375,
+   "share_flipped": {
+    "agree": 0.0,
+    "top1": 0.0
+   }
+  },
+  {
+   "file": "results/pools/gpt2/ioi/layer_ig.npz",
+   "status": "ok",
+   "prompts": 72,
+   "circuits": 12,
+   "max_abs_diff_logit_difference": 7.62939453125e-05,
+   "max_abs_diff_full_model": 6.866455078125e-05,
+   "max_abs_diff_kl": 0.0003113746643066406,
+   "share_flipped": {
+    "agree": 0.0,
+    "top1": 0.0
+   }
+  },
+  {
+   "file": "results/pools/gpt2/sva/layer_atp.npz",
+   "status": "ok",
+   "prompts": 72,
+   "circuits": 12,
+   "max_abs_diff_logit_difference": 5.340576171875e-05,
+   "max_abs_diff_full_model": 3.0517578125e-05,
+   "max_abs_diff_kl": 0.00021719932556152344,
+   "share_flipped": {
+    "agree": 0.0,
+    "top1": 0.0
+   }
+  },
+  {
+   "file": "results/pools/gpt2/sva/layer_ig.npz",
+   "status": "ok",
+   "prompts": 72,
+   "circuits": 12,
+   "max_abs_diff_logit_difference": 4.57763671875e-05,
+   "max_abs_diff_full_model": 3.0517578125e-05,
+   "max_abs_diff_kl": 0.00016999244689941406,
+   "share_flipped": {
+    "agree": 0.0,
+    "top1": 0.0
+   }
+  }
+ ]
+}

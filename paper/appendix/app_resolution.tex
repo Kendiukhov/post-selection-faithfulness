@@ -1,0 +1,770 @@
+\subsection{Components, splitting and the resolution of the set}
+\label{appc:resolution}
+% Condensed from theory/thm_resolution_{statement,proof}.tex; the full
+% files are the technical supplement.
+
+\begin{definition}[Best circuits; core, hull and excluded components of a confidence set]
+\label{def:resolution-components}
+In the setting of Definition~\ref{def:ident-set}, let every hypothesis be a
+set of components, $c\subseteq[N]=\{1,\dots,N\}$, different hypotheses being
+different sets (the component-subset hypotheses of Section~\ref{sec:setup}).
+Let $\mathcal{M}^{\star}$ be the set of maximisers of $\theta$ over $\Cclass$,
+the \emph{best circuits}, and let
+\[
+K^{\star}=\bigcap_{g\in\mathcal{M}^{\star}}g,
+\qquad
+H^{\star}=\bigcup_{g\in\mathcal{M}^{\star}}g,
+\qquad
+s^{\star}=\big|H^{\star}\setminus K^{\star}\big| .
+\]
+A component is \emph{necessary within the class} if it belongs to $K^{\star}$,
+that is, to every best circuit; $H^{\star}$ is the set of components that
+belong to at least one best circuit; and $s^{\star}=0$ exactly when the best
+circuit is unique. Let $N_0$ be the number of components that belong to at
+least one hypothesis of $\Cclass$ but not to every hypothesis of $\Cclass$, so
+that $s^{\star}\le N_0\le N$, and let
+\[
+q=\min\big\{m,\ \max(2,N_0)\big\}.
+\]
+For a threshold $t\in(0,\tfrac12]$, for which $\Chat_t$ is not empty
+(Proposition~\ref{prop:ident-validity}(iii)), let
+\[
+\widehat K_t=\bigcap_{a\in\Chat_t}a,
+\qquad
+\widehat H_t=\bigcup_{a\in\Chat_t}a,
+\qquad
+\widehat E_t=[N]\setminus\widehat H_t
+\]
+be the \emph{core}, the \emph{hull} and the set of \emph{excluded components}
+of the confidence set.
+\end{definition}
+
+\begin{lemma}[Number of witnesses]
+\label{lem:resolution-witness}
+Let $\mathcal{G}$ be a non-empty finite family of subsets of $[N]$, with
+intersection $K$ and union $H$, and let $s=|H\setminus K|$. If $s=0$, then
+$\mathcal{G}=\{K\}$. If $s\ge1$:
+\begin{enumerate}
+\item[\textup{(i)}] there is $\mathcal{F}_1\subseteq\mathcal{G}$ with at most
+$\min\{|\mathcal{G}|,s\}$ members whose intersection is $K$;
+\item[\textup{(ii)}] there is $\mathcal{F}_2\subseteq\mathcal{G}$ with at most
+$\min\{|\mathcal{G}|,s\}$ members whose union is $H$;
+\item[\textup{(iii)}] there is $\mathcal{F}\subseteq\mathcal{G}$ with at most
+$\min\{|\mathcal{G}|,\max(2,s)\}$ members whose intersection is $K$ and whose
+union is $H$.
+\end{enumerate}
+The bound in \textup{(iii)} is attained by
+$\mathcal{G}=\{\emptyset,\{1\}\}$, for which $s=1$ and both members are
+needed.
+\end{lemma}
+
+\begin{proposition}[What the confidence set certifies about components]
+\label{prop:resolution-core}
+In the setting of Definition~\ref{def:resolution-components}, let
+$t\in(0,\tfrac12]$, and let
+\[
+k_1=\min\big\{|\mathcal{M}^{\star}|,\ \max(1,s^{\star})\big\},
+\qquad
+k_2=
+\begin{cases}
+1&\text{if }s^{\star}=0,\\
+\min\big\{|\mathcal{M}^{\star}|,\ \max(2,s^{\star})\big\}&\text{otherwise.}
+\end{cases}
+\]
+Whatever the dependence between the scores of different hypotheses:
+\begin{enumerate}
+\item[\textup{(a)}] \emph{One best circuit at a time.} For every
+$\cstar\in\mathcal{M}^{\star}$,
+\[
+\Prb\big(\widehat K_t\subseteq\cstar\subseteq\widehat H_t\big)\ \ge\ 1-(m-1)\,t .
+\]
+Consequently
+$\Prb\big(\widehat K_t\subseteq H^{\star}\ \text{and}\ \widehat E_t\cap K^{\star}=\emptyset\big)\ge 1-(m-1)\,t$.
+\item[\textup{(b)}] \emph{Core alone; excluded components alone.}
+\begin{align*}
+\Prb\big(\widehat K_t\subseteq K^{\star}\big)&\ \ge\ 1-k_1(m-1)\,t,\\
+\Prb\big(\widehat E_t\cap H^{\star}=\emptyset\big)&\ \ge\ 1-k_1(m-1)\,t .
+\end{align*}
+\item[\textup{(c)}] \emph{Core and excluded components jointly.}
+\[
+\Prb\big(\widehat K_t\subseteq K^{\star}\ \text{and}\ \widehat E_t\cap H^{\star}=\emptyset\big)\ \ge\ 1-k_2(m-1)\,t .
+\]
+\item[\textup{(d)}] \emph{All best circuits.}
+$\Prb\big(\mathcal{M}^{\star}\subseteq\Chat_t\big)\ge 1-|\mathcal{M}^{\star}|\,(m-1)\,t$,
+and on the event $\{\mathcal{M}^{\star}\subseteq\Chat_t\}$ the events of
+\textup{(a)}--\textup{(c)} occur.
+\end{enumerate}
+Here $k_1\le k_2\le q$ and $|\mathcal{M}^{\star}|\le m$. Hence, for every level
+$\alpha\in(0,1)$, with $\alpha\le\tfrac12$ if $m=2$, each of the following
+three statements holds with probability at least $1-\alpha$, simultaneously
+for all components:
+\begin{enumerate}
+\item[\textup{(1)}] \emph{at the threshold $t=\alpha/(m-1)$} (the set
+$\Chat$): every component of the core belongs to at least one best circuit,
+and every excluded component is missing from at least one best circuit, that
+is, it is not necessary;
+\item[\textup{(2)}] \emph{at the threshold $t=\alpha/(q(m-1))$}: every
+component of the core is necessary, and every excluded component belongs to
+no best circuit;
+\item[\textup{(3)}] \emph{at the threshold $t=\alpha/(m(m-1))$} (the set
+$\Chat_{\mathrm{all}}$): every best circuit belongs to the set, and therefore
+the conclusions of \textup{(1)} and \textup{(2)} hold as well.
+\end{enumerate}
+If $N\ge2$, then $q\le N$, and \textup{(2)} also holds at the smaller
+threshold $\alpha/(N(m-1))$. For every $N\ge1$, each of the two halves of
+\textup{(2)}, taken separately, holds at the threshold $\alpha/(N(m-1))$;
+for $N=1$ the two halves need not hold jointly at that threshold.
+\end{proposition}
+
+Its ingredients are classical: declaring a component necessary when every
+hypothesis that lacks it has been excluded is an intersection--union test
+\citep{berger1982multiparameter}, the factor $q$ is a Bonferroni correction
+over components, and the count $m-1$ is that of
+Proposition~\ref{prop:ident-validity}
+\citep{gupta1965multiple,hsu1981simultaneous,hsu1984constrained}; sets that
+cover all best indices at once, as in \textup{(3)}, are in
+\citet{futschik1995confidence}, \citet{hansen2011model} and
+\citet{kim2025locally}.
+
+The setting is that of Definitions~\ref{def:ident-set}
+and~\ref{def:resolution-components}. This part of the appendix uses the
+paired $p$-values through two facts only. The first is
+Lemma~\ref{lem:ident-paired}: for fixed hypotheses $a\neq b$,
+\begin{equation}
+\label{eq:resolution-V}
+\theta(a)\ge\theta(b)
+\qquad\Longrightarrow\qquad
+\Prb\big(p(a,b)\le u\big)\le u\quad\text{for every }u\in[0,1].
+\end{equation}
+The second follows from it. A hypothesis $g$ is missing from $\Chat_t$
+exactly when $p(g,b)\le t$ for some $b\neq g$. If $g$ is a best circuit, then
+$\theta(g)\ge\theta(b)$ for each of the $m-1$ hypotheses $b\neq g$, so that,
+by \eqref{eq:resolution-V} and the union bound,
+\begin{equation}
+\label{eq:resolution-D1}
+\Prb\big(g\notin\Chat_t\big)\ \le\ (m-1)\,t
+\qquad\text{for every }g\in\mathcal{M}^{\star}\text{ and every }t\in(0,1).
+\end{equation}
+
+\paragraph{Proof of Lemma~\ref{lem:resolution-witness} (number of witnesses)}
+Every $g\in\mathcal{G}$ satisfies $K\subseteq g\subseteq H$. If $s=0$ this
+forces $g=K$, so that $\mathcal{G}=\{K\}$. Let $s\ge1$.
+
+\emph{(i)} For each $j\in H\setminus K$ choose $g_j\in\mathcal{G}$ with
+$j\notin g_j$, which is possible because $j\notin K$, and let
+$\mathcal{F}_1=\{g_j:\ j\in H\setminus K\}$. It is a non-empty subfamily of
+$\mathcal{G}$ with at most $s$ members, hence with at most
+$\min\{|\mathcal{G}|,s\}$ members. Its intersection contains $K$, because
+every member of $\mathcal{G}$ does. Conversely, a component that lies in
+every member of $\mathcal{F}_1$ lies in $H$, and it is not in $H\setminus K$,
+because $j\notin g_j$; so it lies in $K$.
+
+\emph{(ii)} Symmetrically, for each $j\in H\setminus K$ choose
+$g_j'\in\mathcal{G}$ with $j\in g_j'$, which is possible because $j\in H$, and
+let $\mathcal{F}_2=\{g_j':\ j\in H\setminus K\}$. Its union is contained in
+$H$; it contains $K$, because every member does, and it contains each
+$j\in H\setminus K$, because $j\in g_j'$.
+
+\emph{(iii)} Among the subfamilies of $\mathcal{G}$ whose intersection is $K$
+and whose union is $H$, of which $\mathcal{G}$ is one, let $\mathcal{F}$ be
+minimal under inclusion. Since $\mathcal{F}\subseteq\mathcal{G}$, it suffices
+to show that $|\mathcal{F}|\le s$ whenever $|\mathcal{F}|\ge3$. So let
+$|\mathcal{F}|\ge3$ and let $g\in\mathcal{F}$. By minimality, the family
+$\mathcal{F}\setminus\{g\}$ has an intersection that is strictly larger than
+$K$ or a union that is strictly smaller than $H$. In the first case there is
+a component $j\notin K$ that lies in every member of $\mathcal{F}$ other
+than $g$; since the intersection of $\mathcal{F}$ is $K$, $j\notin g$, so
+that $g$ is the only member of $\mathcal{F}$ that lacks $j$. In the second
+case there is a component $j\in H$ that lies in no member of $\mathcal{F}$
+other than $g$; since the union of $\mathcal{F}$ is $H$, $j\in g$, so that
+$g$ is the only member of $\mathcal{F}$ that contains $j$. In both cases
+$j\in H\setminus K$, because some member of $\mathcal{F}$ contains $j$ and
+some member lacks it. Choose one such component $j(g)$ for each
+$g\in\mathcal{F}$. The map $g\mapsto j(g)$ is injective. Indeed, suppose that
+$j(g)=j(g')=j$ with $g\neq g'$. The two members cannot both be the only
+member that lacks $j$, nor both be the only member that contains $j$. And if
+$g$ is the only member that lacks $j$ while $g'$ is the only member that
+contains $j$, then a third member of $\mathcal{F}$, which exists, would both
+contain and lack $j$. Hence $|\mathcal{F}|\le|H\setminus K|=s$.
+
+Finally, for $\mathcal{G}=\{\emptyset,\{1\}\}$ we have $K=\emptyset$,
+$H=\{1\}$ and $s=1$, and neither member alone has intersection $\emptyset$
+and union $\{1\}$. \hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:resolution-core} (what the confidence set certifies about components)}
+Fix $t\in(0,\tfrac12]$; then $\Chat_t$ is not empty, by
+Proposition~\ref{prop:ident-validity}(iii).
+
+\emph{(a)} Let $\cstar\in\mathcal{M}^{\star}$. On the event
+$\{\cstar\in\Chat_t\}$, which has probability at least $1-(m-1)t$ by
+\eqref{eq:resolution-D1}, the definitions of the core and of the hull give
+$\widehat K_t\subseteq\cstar\subseteq\widehat H_t$. Since
+$K^{\star}\subseteq\cstar\subseteq H^{\star}$, on the same event
+$\widehat K_t\subseteq H^{\star}$ and $K^{\star}\subseteq\widehat H_t$, that
+is, $\widehat E_t\cap K^{\star}=\emptyset$.
+
+\emph{(b)} Apply Lemma~\ref{lem:resolution-witness} to
+$\mathcal{G}=\mathcal{M}^{\star}$, for which $K=K^{\star}$, $H=H^{\star}$ and
+$s=s^{\star}$. It gives a family
+$\mathcal{F}_1\subseteq\mathcal{M}^{\star}$ with intersection $K^{\star}$ and
+at most $k_1$ members (if $s^{\star}=0$, then
+$\mathcal{F}_1=\mathcal{M}^{\star}=\{K^{\star}\}$). This family is determined
+by $\theta$ and by $\Cclass$; it does not depend on the sample. Suppose that
+$\widehat K_t\not\subseteq K^{\star}$ and let
+$j\in\widehat K_t\setminus K^{\star}$. Since $j$ is not in the intersection
+of $\mathcal{F}_1$, some $g\in\mathcal{F}_1$ lacks $j$; since
+$j\in\widehat K_t$, every member of $\Chat_t$ contains $j$; hence
+$g\notin\Chat_t$. Therefore
+\[
+\big\{\widehat K_t\not\subseteq K^{\star}\big\}\ \subseteq\
+\bigcup_{g\in\mathcal{F}_1}\big\{g\notin\Chat_t\big\},
+\]
+and by \eqref{eq:resolution-D1} and the union bound the event on the left
+has probability at most $|\mathcal{F}_1|\,(m-1)\,t\le k_1(m-1)\,t$. For the
+excluded components take, by Lemma~\ref{lem:resolution-witness}(ii), a
+family $\mathcal{F}_2\subseteq\mathcal{M}^{\star}$ with union $H^{\star}$
+and at most $k_1$ members. If $j\in\widehat E_t\cap H^{\star}$, some
+$g\in\mathcal{F}_2$ contains $j$, while no member of $\Chat_t$ does; hence
+$g\notin\Chat_t$, and the same bound follows.
+
+\emph{(c)} By Lemma~\ref{lem:resolution-witness}(iii) there is a family
+$\mathcal{F}\subseteq\mathcal{M}^{\star}$ with intersection $K^{\star}$,
+union $H^{\star}$ and at most $k_2$ members (again
+$\mathcal{F}=\{K^{\star}\}$ if $s^{\star}=0$). The two arguments of (b), with
+$\mathcal{F}$ in place of $\mathcal{F}_1$ and of $\mathcal{F}_2$, show that
+\[
+\big\{\widehat K_t\not\subseteq K^{\star}\big\}\cup
+\big\{\widehat E_t\cap H^{\star}\neq\emptyset\big\}\ \subseteq\
+\bigcup_{g\in\mathcal{F}}\big\{g\notin\Chat_t\big\},
+\]
+an event of probability at most $k_2(m-1)\,t$.
+
+\emph{(d)} The first claim is the union bound over
+$g\in\mathcal{M}^{\star}$ in \eqref{eq:resolution-D1}. If
+$\mathcal{M}^{\star}\subseteq\Chat_t$, then $\widehat K_t$ is contained in
+the intersection $K^{\star}$ of $\mathcal{M}^{\star}$ and $\widehat H_t$
+contains its union $H^{\star}$; these are the events of (c), which imply
+those of (b), and the event of (a) occurs for every
+$\cstar\in\mathcal{M}^{\star}$.
+
+\emph{The three statements.} If $s^{\star}=0$, then $k_1=k_2=1$. Otherwise
+$k_1=\min\{|\mathcal{M}^{\star}|,s^{\star}\}\le k_2$. In both cases
+$k_2\le\min\{m,\max(2,N_0)\}=q$, because $|\mathcal{M}^{\star}|\le m$,
+$s^{\star}\le N_0$ and $q\ge2$. Let $\alpha\in(0,1)$, with
+$\alpha\le\tfrac12$ if $m=2$; then each of the thresholds $\alpha/(m-1)$,
+$\alpha/(q(m-1))$ and $\alpha/(m(m-1))$ is at most $\tfrac12$. Statement (1)
+is (a) with $t=\alpha/(m-1)$. Statement (2) is (c) with
+$t=\alpha/(q(m-1))$, for which $k_2(m-1)\,t=k_2\alpha/q\le\alpha$.
+Statement (3) is (d) with $t=\alpha/(m(m-1))$, for which
+$|\mathcal{M}^{\star}|\,(m-1)\,t\le\alpha$. If $N\ge2$ then
+$q\le\max(2,N_0)\le N$, and (c) with $t=\alpha/(N(m-1))$ gives the bound
+$k_2\alpha/N\le\alpha$. For every $N\ge1$ we have
+$k_1\le\max(1,s^{\star})\le N$, so that (b) with $t=\alpha/(N(m-1))$ gives
+each half of statement (2) separately. Finally, let $N=1$, so that
+$\Cclass=\{\emptyset,\{1\}\}$ and $m=2$, and consider the example of
+Proposition~\ref{prop:ident-validity}(iv) with $a=\emptyset$ and
+$b=\{1\}$: both hypotheses are best circuits, $K^{\star}=\emptyset$ and
+$H^{\star}=\{1\}$. The core is $\{1\}$ exactly when $\emptyset$ is
+excluded, and the component $1$ is excluded exactly when $\{1\}$ is
+excluded. These two events are disjoint and each has probability
+$\alpha=2^{-n}$, so that at the threshold $\alpha/(N(m-1))=\alpha$ one of
+the two halves of statement (2) fails with probability $2\alpha$.
+\hfill$\square$
+
+\begin{definition}[Discordance information]
+\label{def:resolution-info}
+In the setting of Definition~\ref{def:ident-set}, let $b,c\in\Cclass$ with
+$\theta(b)>\theta(c)$, and write
+\begin{gather*}
+d(c,b)=\Prb\big(\varphi(c;Z)\neq\varphi(b;Z)\big),
+\qquad
+\Delta(c,b)=\theta(b)-\theta(c),\\
+r(c,b)=\frac{\Delta(c,b)}{d(c,b)}\in(0,1],
+\end{gather*}
+so that an instance on which the two hypotheses disagree is won by $b$ with
+probability $(1+r(c,b))/2$. The \emph{discordance information} of $b$ against
+$c$, in nats per instance, is
+\begin{equation}
+\label{eq:resolution-info}
+I(c;b)=d(c,b)\,\kl\Big(\frac{1+r(c,b)}{2}\,\Big\|\,\frac12\Big)
+=I\big(\Delta(c,b),d(c,b)\big),
+\end{equation}
+where the right-hand side is the function of \eqref{eq:ident-info}. For a
+hypothesis $c$ that is not a maximiser of $\theta$ let
+\[
+I^{\star}(c)=\max\big\{I(c;b):\ b\in\Cclass,\ \theta(b)>\theta(c)\big\},
+\qquad
+m_c=\#\big\{b\in\Cclass:\ \theta(b)>\theta(c)\big\}
+\]
+be the largest information against $c$ and the number of hypotheses that are
+better than $c$. By \eqref{eq:ident-info}, with $d=d(c,b)$,
+$\Delta=\Delta(c,b)$ and $r=r(c,b)$,
+\begin{equation}
+\label{eq:resolution-sandwich}
+\begin{gathered}
+\frac{\Delta^{2}}{2d}\ \le\ I(c;b)\ \le\ \log 2\,\frac{\Delta^{2}}{d},
+\qquad\text{that is,}\\
+\frac{1}{I(c;b)}=\kappa(r)\,\frac{d}{\Delta^{2}}
+\quad\text{with}\quad
+\frac{1}{\log 2}\le\kappa(r)\le 2,
+\end{gathered}
+\end{equation}
+where $\kappa(r)=r^{2}\big/\kl\big(\tfrac{1+r}{2}\,\big\|\,\tfrac12\big)$
+decreases from $2$, as $r\to0$, to $1/\log 2<1.443$ at $r=1$.
+\end{definition}
+
+Throughout this part, $h(x)=-x\log x-(1-x)\log(1-x)$ is the binary entropy
+in nats, with $h(0)=h(1)=0$, so that for $x\in[0,1]$
+\begin{equation}
+\label{eq:resolution-entropy}
+\kl\big(x\,\big\|\,\tfrac12\big)=\log 2-h(x) .
+\end{equation}
+
+\paragraph{The claims made with Definition~\ref{def:resolution-info}}
+Let $\theta(b)>\theta(c)$ and write $d$, $\Delta$ and $r$ for $d(c,b)$,
+$\Delta(c,b)$ and $r(c,b)$. In the notation of
+Definition~\ref{def:ident-set}, $p_{b>c}+p_{c>b}=d$ and
+$p_{b>c}-p_{c>b}=\Delta$, so that $p_{b>c}=d(1+r)/2$ and $p_{c>b}=d(1-r)/2$:
+given that an instance is discordant, $b$ wins it with probability
+$(1+r)/2$. Since $(1+r)/2=\tfrac12+\Delta/(2d)$, the two expressions in
+\eqref{eq:resolution-info} agree. The inequalities in
+\eqref{eq:resolution-sandwich} are those of \eqref{eq:ident-info} with
+$c=2\log 2$. By \eqref{eq:ident-kl-series} with $2\eta=r$,
+\[
+\frac{1}{\kappa(r)}=\frac{1}{r^{2}}\,\kl\Big(\frac{1+r}{2}\,\Big\|\,\frac12\Big)
+=\sum_{k\ge1}\frac{r^{2k-2}}{2k(2k-1)} ,
+\]
+which is non-decreasing in $r$, tends to $\tfrac12$ as $r\to0$ and equals
+$\kl(1\,\|\,\tfrac12)=\log 2$ at $r=1$. Under dominance, $r=1$ and
+$I(c;b)=d\log 2$ with $d=\Delta$.
+
+\begin{lemma}[{Two-sided bound for the paired $p$-value; classical, see \citet{hoeffding1963probability}, \citet{cover2006elements} and \citet{macwilliams1977theory}}]
+\label{lem:resolution-tail}
+Let $D\ge1$ and $0\le W\le D$ be integers, let
+$T=D\,\kl\big(W/D\,\big\|\,\tfrac12\big)$, and let
+$p=\bar B\big(W;D,\tfrac12\big)$.
+\begin{enumerate}
+\item[\textup{(i)}] $p\ge e^{-T}/(D+1)$ and $p\ge e^{-T}/\sqrt{2D}$, whatever
+$W$.
+\item[\textup{(ii)}] $p\le e^{-T}$ if $W\ge D/2$.
+\item[\textup{(iii)}] $p>\tfrac12$ if $W<D/2$, and \textup{(ii)} can fail
+then: for $D=20$ and $W=0$, $p=1$ and $e^{-T}=2^{-20}$.
+\end{enumerate}
+Consequently, for hypotheses $b\neq c$, if
+\[
+T^{+}_{cb}=
+\begin{cases}
+D_{cb}\,\kl\big(W_{cb}/D_{cb}\,\big\|\,\tfrac12\big)&\text{if }W_{cb}>D_{cb}/2,\\[2pt]
+0&\text{otherwise (in particular if $D_{cb}=0$),}
+\end{cases}
+\]
+then
+\begin{equation}
+\label{eq:resolution-pvalue}
+\frac{e^{-T^{+}_{cb}}}{\sqrt{2\max(D_{cb},1)}}\ \le\ p(c,b)\ \le\ e^{-T^{+}_{cb}} .
+\end{equation}
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:resolution-tail} (two-sided bound for the paired $p$-value)}
+By \eqref{eq:resolution-entropy},
+\[
+e^{-T}=2^{-D}\,e^{D\,h(W/D)} .
+\]
+
+\emph{(ii)} If $D/2<W<D$, the Chernoff--Hoeffding bound
+\citep[Theorem~1]{hoeffding1963probability} for the mean of $D$ independent
+Bernoulli$(\tfrac12)$ variables gives
+$\bar B(W;D,\tfrac12)\le\exp\{-D\,\kl(W/D\,\|\,\tfrac12)\}=e^{-T}$. If $W=D$,
+then $p=2^{-D}=e^{-T}$, because $\kl(1\,\|\,\tfrac12)=\log 2$. If $W=D/2$,
+then $T=0$ and the bound is trivial.
+
+\emph{(i)} Since $p\ge\Prb\big(\Bin(D,\tfrac12)=W\big)=\binom{D}{W}2^{-D}$, it
+suffices to show that
+\[
+\binom{D}{W}\ \ge\ \frac{e^{D\,h(W/D)}}{D+1}
+\qquad\text{and}\qquad
+\binom{D}{W}\ \ge\ \frac{e^{D\,h(W/D)}}{\sqrt{2D}} .
+\]
+For $W\in\{0,D\}$ both hold, because $\binom{D}{W}=1=e^{D\,h(W/D)}$. Let
+$0<W<D$, put $V=D-W$ and $x=W/D$, and note that
+$x^{W}(1-x)^{V}=e^{-D\,h(x)}$. For the first inequality, the numbers
+$f_k=\binom{D}{k}x^{k}(1-x)^{D-k}$, $k=0,\dots,D$, are the probabilities
+of the $\Bin(D,x)$ distribution, and
+$f_{k+1}/f_k=(D-k)\,W\big/\big((k+1)\,V\big)$ is larger than $1$ for
+$k\le W-1$ and smaller than $1$ for $k\ge W$. So $f_W$ is the largest of
+$D+1$ numbers that add up to one, and
+$\binom{D}{W}e^{-D\,h(x)}=f_W\ge1/(D+1)$; this is the argument of
+\citet[Section~11.1]{cover2006elements}. For the second inequality we use
+the form of Stirling's formula due to \citet{robbins1955remark}: for every
+integer $k\ge1$, $k!=\sqrt{2\pi k}\,(k/e)^{k}e^{\rho_k}$ with
+$1/(12k+1)<\rho_k<1/(12k)$. Since $D^{D}/(W^{W}V^{V})=e^{D\,h(x)}$, it gives
+\[
+\binom{D}{W}e^{-D\,h(x)}=\sqrt{\frac{D}{2\pi WV}}\;e^{\rho_D-\rho_W-\rho_V}
+\ >\ \sqrt{\frac{D}{2\pi WV}}\,\exp\Big(-\frac{1}{12W}-\frac{1}{12V}\Big),
+\]
+and the right-hand side is at least $1/\sqrt{2D}$ if and only if
+$D^{2}/(\pi WV)\ge\exp\{1/(6W)+1/(6V)\}$. If $W\ge2$ and $V\ge2$, this holds
+because $WV\le D^{2}/4$, so that the left-hand side is at least
+$4/\pi>1.27$, while the right-hand side is at most $e^{1/6}<1.19$. If one of
+$W$, $V$ equals $1$ and the other is at least $2$, then $D\ge3$, the
+left-hand side is $D^{2}/(\pi(D-1))\ge9/(2\pi)>1.43$, and the right-hand
+side is at most $e^{1/4}<1.29$. In the remaining case $W=V=1$, directly
+$\binom{2}{1}e^{-2h(1/2)}=\tfrac12=1/\sqrt{2D}$. (The sharper inequality
+$\binom{D}{W}\ge\sqrt{D/(8WV)}\;e^{D\,h(x)}$, of which the second inequality
+is a consequence, is \citet[Chapter~10, Lemma~7]{macwilliams1977theory}; see
+also \citet[Lemma~17.5.1]{cover2006elements}.)
+
+\emph{(iii)} Let $X\sim\Bin(D,\tfrac12)$. By symmetry
+$\Prb(X<D/2)=\Prb(X>D/2)\le\tfrac12$. If $W<D/2$, the event $\{X\le W-1\}$ is
+contained in $\{X<D/2\}$ and disjoint from $\{X=W\}$, which is also contained
+in $\{X<D/2\}$ and has positive probability; so
+$1-p=\Prb(X\le W-1)<\tfrac12$. For $D=20$ and $W=0$, $p=1$ and
+$T=20\,\kl(0\,\|\,\tfrac12)=20\log 2$.
+
+\emph{The bound \eqref{eq:resolution-pvalue}.} Write $W=W_{cb}$ and
+$D=D_{cb}$. If $D=0$, then $p(c,b)=1$ and $T^{+}_{cb}=0$. If $D\ge1$ and
+$W>D/2$, then $T^{+}_{cb}=T$ and \eqref{eq:resolution-pvalue} is (i) and
+(ii). If $D\ge1$ and $W\le D/2$, then $T^{+}_{cb}=0$, the upper bound is
+trivial, and $p(c,b)\ge\Prb(X\ge D/2)\ge\tfrac12$ by symmetry; this is at
+least $1/\sqrt{2D}$ when $D\ge2$, and for $D=1$ we have $W=0$ and
+$p(c,b)=1$. \hfill$\square$
+
+\begin{proposition}[{Finite-sample resolution of the paired test; a finite-sample form of the exact slope of \citet{bahadur1967rates}}]
+\label{prop:resolution-finite}
+In the setting of Definition~\ref{def:resolution-info}, let $t\in(0,1)$ be
+the threshold of the set and $\ell=\log(1/t)$, so that
+$\ell=\log((m-1)/\alpha)$ for $\Chat$; let $\beta\in(0,1)$, and write
+$I=I(c;b)$ and $r=r(c,b)$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Exclusion.} If $nI\ge\ell$, then
+\begin{equation}
+\label{eq:resolution-exclusion}
+\Prb\big(c\in\Chat_t\big)\ \le\ \Prb\big(p(c,b)>t\big)\ \le\
+\exp\Big(-\frac{(nI-\ell)^{2}}{4nI}\Big).
+\end{equation}
+The right-hand side is at most $\beta$ as soon as
+$\sqrt{nI}\ge\sqrt{\log(1/\beta)}+\sqrt{\ell+\log(1/\beta)}$, in particular
+as soon as
+\begin{equation}
+\label{eq:resolution-n}
+n\ \ge\ \frac{\big(\sqrt{\ell}+2\sqrt{\log(1/\beta)}\,\big)^{2}}{I(c;b)} .
+\end{equation}
+The best choice of $b$ gives \eqref{eq:resolution-exclusion} and
+\eqref{eq:resolution-n} with $I=I^{\star}(c)$.
+\item[\textup{(b)}] \emph{No early exclusion by a given rival.} Let
+$\Lambda_n=W_{cb}\log(1+r)+(D_{cb}-W_{cb})\log(1-r)$, with
+$0\cdot\log 0=0$, be the logarithm of the likelihood ratio of the sample
+under the law of the scores against the law that differs from it only in
+that each discordant instance of the pair is won by either hypothesis with
+probability $\tfrac12$. For every $x>0$,
+\begin{equation}
+\label{eq:resolution-change}
+\Prb\big(p(c,b)\le t\big)\ \le\ e^{-x}+\Prb\big(\Lambda_n\ge\ell-x\big).
+\end{equation}
+Consequently $\Prb\big(p(c,b)\le t\big)\le\beta$ whenever
+\begin{equation}
+\label{eq:resolution-survival}
+nI+2\sqrt{nI\,\log(2/\beta)}+2\log(2/\beta)\ \le\ \ell ,
+\end{equation}
+in particular whenever $\sqrt{nI}\le\sqrt{\ell}-\sqrt{2\log(2/\beta)}$; and,
+for every $n$, $\Prb\big(p(c,b)\le t\big)\le(nI+\log 2)/\ell$. All these
+bounds hold, with the rejection event in place of $\{p(c,b)\le t\}$, for
+every test of the hypothesis $\theta(c)\ge\theta(b)$ that has level $t$
+under every law of the scores, not only for the exact paired test.
+\item[\textup{(c)}] \emph{No early exit from the set.} Let
+$\ell_c=\log(2m_c/\beta)$. If
+$nI^{\star}(c)+2\sqrt{nI^{\star}(c)\,\ell_c}+2\ell_c\le\ell$, then
+\[
+\Prb\big(c\notin\Chat_t\big)\ \le\ (m-1-m_c)\,t+\beta ,
+\]
+which is at most $\alpha+\beta$ for $\Chat$.
+\end{enumerate}
+\end{proposition}
+
+For a fixed law of the scores, $-n^{-1}\log p(c,b)\to I(c;b)$ almost surely
+as $n\to\infty$: $I(c;b)$ is half the exact slope, in the sense of
+\citet{bahadur1967rates,bahadur1971some}, of the sign test applied to the
+discordant instances, so that Proposition~\ref{prop:resolution-finite} is a
+finite-sample form of the results of \citet{bahadur1967rates} and
+\citet{raghavachari1970theorem}, and the change of measure behind part~(b)
+is the standard one \citep{kaufmann2016complexity} (see the technical
+supplement).
+
+\paragraph{A lemma on the log-likelihood ratio}
+The proof of Proposition~\ref{prop:resolution-finite} rests on the following
+bounds.
+
+\begin{lemma}[Moment generating function of the log-likelihood ratio]
+\label{lem:resolution-llr}
+Let $0<d\le1$ and $0<r\le1$, and let
+$I=d\,\kl\big(\tfrac{1+r}{2}\,\big\|\,\tfrac12\big)$. Let $Y$ take the value
+$\log(1+r)$ with probability $d(1+r)/2$, the value $\log(1-r)$ with
+probability $d(1-r)/2$, and the value $0$ otherwise. Then $\Ex Y=I$ and, for
+$0\le\lambda\le1$,
+\begin{equation}
+\label{eq:resolution-mgf}
+\Ex e^{-\lambda Y}\ \le\ 1-\lambda(1-\lambda)\,I,
+\qquad
+\Ex e^{\lambda Y}\ \le\ 1+\lambda(1+\lambda)\,I .
+\end{equation}
+Consequently, if $\Lambda_n$ is the sum of $n$ independent copies of $Y$,
+then
+\begin{align}
+\label{eq:resolution-lower-tail}
+\Prb\big(\Lambda_n\le x\big)&\ \le\ \exp\Big(-\frac{(nI-x)^{2}}{4nI}\Big)
+&&\text{for }0\le x\le nI,\\
+\label{eq:resolution-upper-tail}
+\Prb\big(\Lambda_n\ge x\big)&\ \le\ \delta
+&&\text{for }\delta\in(0,1)\text{ and }x\ge\big(\sqrt{nI}+\sqrt{\log(1/\delta)}\,\big)^{2}.
+\end{align}
+\end{lemma}
+
+\paragraph{Proof of Lemma~\ref{lem:resolution-llr}}
+Write $\kappa_0=\kl\big(\tfrac{1+r}{2}\,\big\|\,\tfrac12\big)
+=\tfrac{1+r}{2}\log(1+r)+\tfrac{1-r}{2}\log(1-r)$, with $0\log0=0$, so that
+$I=d\,\kappa_0$ and $\Ex Y=d\,\kappa_0=I$. The event $\{Y\neq0\}$ has
+probability $d$; given this event, $Y$ equals $\log(1+r)$ with probability
+$(1+r)/2$ and $\log(1-r)$ with probability $(1-r)/2$. It suffices to prove
+that, for $0\le\lambda\le1$,
+\begin{align*}
+1-\Ex\big[e^{-\lambda Y}\,\big|\,Y\neq0\big]&\ \ge\ \lambda(1-\lambda)\,\kappa_0,\\
+\Ex\big[e^{\lambda Y}\,\big|\,Y\neq0\big]-1&\ \le\ \lambda(1+\lambda)\,\kappa_0,
+\end{align*}
+because
+$\Ex e^{\mp\lambda Y}=1+d\,\big(\Ex[e^{\mp\lambda Y}\mid Y\neq0]-1\big)$.
+
+\emph{The case $r<1$.} For a real number $\nu$ and an integer $j\ge0$ let
+$\binom{\nu}{j}=\nu(\nu-1)\cdots(\nu-j+1)/j!$. The binomial series gives
+$(1+r)^{\nu}+(1-r)^{\nu}=2\sum_{k\ge0}\binom{\nu}{2k}r^{2k}$ for $0\le r<1$.
+Hence
+\[
+\Ex\big[e^{-\lambda Y}\,\big|\,Y\neq0\big]
+=\frac{(1+r)^{1-\lambda}+(1-r)^{1-\lambda}}{2}
+=\sum_{k\ge0}\binom{1-\lambda}{2k}r^{2k} .
+\]
+For $k\ge1$ the $2k$ factors of the numerator of $\binom{1-\lambda}{2k}$ are
+$1-\lambda$, $-\lambda$ and $-(i+\lambda)$ for $i=1,\dots,2k-2$, so that
+\[
+-\binom{1-\lambda}{2k}
+=\frac{\lambda(1-\lambda)\prod_{i=1}^{2k-2}(i+\lambda)}{(2k)!}
+\ \ge\ \frac{\lambda(1-\lambda)\,(2k-2)!}{(2k)!}
+=\frac{\lambda(1-\lambda)}{2k(2k-1)} .
+\]
+By \eqref{eq:ident-kl-series} with $2\eta=r$,
+$\kappa_0=\sum_{k\ge1}r^{2k}/(2k(2k-1))$, and therefore
+$1-\Ex[e^{-\lambda Y}\mid Y\neq0]
+=-\sum_{k\ge1}\binom{1-\lambda}{2k}r^{2k}\ge\lambda(1-\lambda)\,\kappa_0$.
+In the same way
+$\Ex[e^{\lambda Y}\mid Y\neq0]=\sum_{k\ge0}\binom{1+\lambda}{2k}r^{2k}$, and
+for $k\ge1$ the factors of the numerator of $\binom{1+\lambda}{2k}$ are
+$1+\lambda$, $\lambda$ and $-(i-\lambda)$ for $i=1,\dots,2k-2$, with
+$0\le i-\lambda\le i$; so
+\[
+0\ \le\ \binom{1+\lambda}{2k}
+=\frac{\lambda(1+\lambda)\prod_{i=1}^{2k-2}(i-\lambda)}{(2k)!}
+\ \le\ \frac{\lambda(1+\lambda)}{2k(2k-1)},
+\]
+and $\Ex[e^{\lambda Y}\mid Y\neq0]-1\le\lambda(1+\lambda)\,\kappa_0$.
+
+\emph{The case $r=1$.} Here $Y=\log 2$ on $\{Y\neq0\}$ and
+$\kappa_0=\log 2$, so the two inequalities read
+$f_1(\lambda)=1-2^{-\lambda}-\lambda(1-\lambda)\log 2\ge0$ and
+$f_2(\lambda)=\lambda(1+\lambda)\log 2-2^{\lambda}+1\ge0$ for
+$0\le\lambda\le1$. Both functions vanish at $\lambda=0$. Moreover
+$f_1'(\lambda)=(\log 2)\,(2^{-\lambda}-1+2\lambda)\ge0$, because
+$2^{-\lambda}-1+2\lambda$ vanishes at $0$ and has the derivative
+$2-2^{-\lambda}\log 2>0$; and
+$f_2'(\lambda)=(\log 2)\,(1+2\lambda-2^{\lambda})\ge0$, because
+$1+2\lambda-2^{\lambda}$ vanishes at $0$ and has the derivative
+$2-2^{\lambda}\log 2\ge2-2\log 2>0$ on $[0,1]$.
+
+\emph{The tail bounds.} Let $0\le x\le nI$ and $0\le\lambda\le1$. By
+Markov's inequality, independence, \eqref{eq:resolution-mgf} and
+$1-y\le e^{-y}$,
+\[
+\Prb(\Lambda_n\le x)\ \le\ e^{\lambda x}\big(\Ex e^{-\lambda Y}\big)^{n}
+\ \le\ \exp\big\{\lambda x-n\lambda(1-\lambda)\,I\big\} .
+\]
+The choice $\lambda=(nI-x)/(2nI)\in[0,\tfrac12]$ makes the exponent equal to
+$-(nI-x)^{2}/(4nI)$, which is \eqref{eq:resolution-lower-tail}. Similarly,
+for every real $x'$ and $0\le\lambda\le1$,
+\[
+\Prb(\Lambda_n\ge x')\ \le\ e^{-\lambda x'}\big(\Ex e^{\lambda Y}\big)^{n}
+\ \le\ \exp\big\{-\lambda x'+n\lambda(1+\lambda)\,I\big\} .
+\]
+Let $u=\log(1/\delta)$ and $x\ge(\sqrt{nI}+\sqrt{u}\,)^{2}=nI+2\sqrt{nIu}+u$.
+If $u\le nI$, take $x'=nI+2\sqrt{nIu}\le x$ and
+$\lambda=\sqrt{u/(nI)}\le1$; the exponent is
+$-\lambda(x'-nI)+nI\lambda^{2}=-2u+u=-u$, so that
+$\Prb(\Lambda_n\ge x)\le\Prb(\Lambda_n\ge x')\le\delta$. If $u>nI$, take
+$x'=x$ and $\lambda=1$; the exponent is
+$2nI-x\le nI-2\sqrt{nIu}-u\le-u$, because $\sqrt{nI}\le2\sqrt{u}$. This is
+\eqref{eq:resolution-upper-tail}. \hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:resolution-finite} (finite-sample resolution)}
+Let $\theta(b)>\theta(c)$, and write $d$, $\Delta$, $r$ and $I$ for $d(c,b)$,
+$\Delta(c,b)$, $r(c,b)$ and $I(c;b)$, and $W$ and $D$ for $W_{cb}$ and
+$D_{cb}$. Each instance is, independently of the others, won by $b$
+(probability $d(1+r)/2$), won by $c$ (probability $d(1-r)/2$), or a tie. Let
+$Y_i$ be $\log(1+r)$, $\log(1-r)$ or $0$ accordingly. The $Y_i$ are
+independent copies of the variable $Y$ of Lemma~\ref{lem:resolution-llr},
+and
+\[
+\Lambda_n=\sum_{i=1}^{n}Y_i=W\log(1+r)+(D-W)\log(1-r) .
+\]
+If $r=1$, then $c$ wins no instance, almost surely, and $\Lambda_n=W\log 2$.
+
+\emph{(a)} We first show that, almost surely,
+\begin{equation}
+\label{eq:resolution-dominated}
+\Lambda_n\ \le\ T^{+}_{cb} .
+\end{equation}
+If $D=0$ both sides vanish. Let $D\ge1$ and $x=W/D$. If $r=1$, then $W=D$
+almost surely, so that $\Lambda_n=D\log 2=D\,\kl(1\,\|\,\tfrac12)=T^{+}_{cb}$.
+If $r<1$, then
+\[
+\frac{\Lambda_n}{D}=x\log(1+r)+(1-x)\log(1-r)
+=\kl\big(x\,\big\|\,\tfrac12\big)-\kl\big(x\,\big\|\,\tfrac{1+r}{2}\big),
+\]
+as one sees by writing out the two relative entropies. For $x>\tfrac12$ this
+is at most $\kl(x\,\|\,\tfrac12)=T^{+}_{cb}/D$. For $x\le\tfrac12$, the
+left-hand side is non-decreasing in $x$, so it is at most its value
+$\tfrac12\log(1-r^{2})\le0=T^{+}_{cb}/D$ at $x=\tfrac12$. This proves
+\eqref{eq:resolution-dominated}. By \eqref{eq:resolution-pvalue} and
+\eqref{eq:resolution-dominated}, $p(c,b)\le e^{-T^{+}_{cb}}\le e^{-\Lambda_n}$,
+so that $\{p(c,b)>t\}\subseteq\{\Lambda_n<\ell\}$. If $nI\ge\ell$,
+\eqref{eq:resolution-lower-tail} with $x=\ell$ gives
+$\Prb(p(c,b)>t)\le\exp\{-(nI-\ell)^{2}/(4nI)\}$. Membership of $c$ in
+$\Chat_t$ requires $p(c,b)>t$; this is the first inequality of
+\eqref{eq:resolution-exclusion}. Next, let $u=\log(1/\beta)$ and
+$y=\sqrt{nI}$. For $nI\ge\ell$, the bound is at most $\beta$ if and only if
+$nI-\ell\ge2\sqrt{nIu}$, that is, $y^{2}-2\sqrt{u}\,y-\ell\ge0$, that is,
+$y\ge\sqrt{u}+\sqrt{\ell+u}$; and this condition implies $nI\ge\ell$. Since
+$\sqrt{\ell+u}\le\sqrt{\ell}+\sqrt{u}$, it holds when
+$y\ge\sqrt{\ell}+2\sqrt{u}$, which is \eqref{eq:resolution-n}. Finally, all
+of this holds for every $b$ with $\theta(b)>\theta(c)$, in particular for one
+that attains $I^{\star}(c)$.
+
+\emph{(b)} Let $\xi=(\xi_h)_{h\in\Cclass}\in\{0,1\}^{\Cclass}$ denote a
+vector of scores, and let $P_S$ be the law of
+$\big(\varphi(h;Z)\big)_{h\in\Cclass}$. Put $L(\xi)=1+r$ if
+$(\xi_c,\xi_b)=(0,1)$, $L(\xi)=1-r$ if $(\xi_c,\xi_b)=(1,0)$, and
+$L(\xi)=1$ otherwise. Define a law $Q$ on $\{0,1\}^{\Cclass}$ by
+$Q(\xi)=P_S(\xi)/L(\xi)$ when $L(\xi)>0$; when $r=1$ and
+$(\xi_c,\xi_b)=(1,0)$, put $Q(\xi)=\tfrac12P_S(\tilde\xi)$, where
+$\tilde\xi$ is $\xi$ with the coordinates $c$ and $b$ exchanged. The total
+mass of $Q$ is $(1-d)+\tfrac{d}{2}+\tfrac{d}{2}=1$, and in all cases
+\begin{equation}
+\label{eq:resolution-ratio}
+P_S(\xi)=L(\xi)\,Q(\xi)\qquad\text{for every }\xi\in\{0,1\}^{\Cclass} .
+\end{equation}
+Under $Q$ each of the two discordant cells of the pair has probability
+$d/2$, so that $c$ and $b$ are equally faithful under $Q$. For a sample
+$\xi^{n}=(\xi^{(1)},\dots,\xi^{(n)})$ of $n$ score vectors,
+\eqref{eq:resolution-ratio} gives
+$P_S^{n}(\xi^{n})=e^{\Lambda_n(\xi^{n})}\,Q^{n}(\xi^{n})$ with
+$\Lambda_n(\xi^{n})=\sum_{i}\log L(\xi^{(i)})$, the quantity defined in the
+statement (with $e^{-\infty}=0$).
+
+Consider a test of $\theta(c)\ge\theta(b)$, possibly randomised, let $E$ be
+its rejection event and $g(\xi^{n})$ the conditional probability of $E$
+given the data. If the test has level $t$, that is, if it rejects with
+probability at most $t$ under every law of the scores for which
+$\theta(c)\ge\theta(b)$, then $Q^{n}g\le t$, in the notation of
+Lemma~\ref{lem:ident-change}, because $c$ and $b$ are equally faithful under
+$Q$. For the
+exact paired test, $E=\{p(c,b)\le t\}$ and $Q^{n}g\le t$ by
+\eqref{eq:resolution-V}. For every $x>0$,
+\begin{align*}
+\Prb\big(E\cap\{\Lambda_n<\ell-x\}\big)
+&=\sum_{\xi^{n}:\ \Lambda_n(\xi^{n})<\ell-x}g(\xi^{n})\,e^{\Lambda_n(\xi^{n})}\,Q^{n}(\xi^{n})\\
+&\le\ e^{\ell-x}\,Q^{n}g\ \le\ e^{\ell-x}\,t=e^{-x},
+\end{align*}
+and therefore $\Prb(E)\le e^{-x}+\Prb(\Lambda_n\ge\ell-x)$, which is
+\eqref{eq:resolution-change}. Take $x=\log(2/\beta)$, so that
+$e^{-x}=\beta/2$. By \eqref{eq:resolution-upper-tail} with $\delta=\beta/2$,
+$\Prb(\Lambda_n\ge\ell-x)\le\beta/2$ as soon as
+$\ell-x\ge(\sqrt{nI}+\sqrt{x}\,)^{2}$, that is, as soon as
+$nI+2\sqrt{nIx}+2x\le\ell$, which is \eqref{eq:resolution-survival}. If
+$\sqrt{nI}\le\sqrt{\ell}-\sqrt{2x}$, then
+$nI+2\sqrt{2nIx}+2x\le\ell$, which implies \eqref{eq:resolution-survival}.
+
+For the last bound, \eqref{eq:resolution-ratio} gives
+\[
+\KL(P_S\,\|\,Q)=\sum_{\xi}P_S(\xi)\log L(\xi)=\Ex Y=I ,
+\]
+so that $\kl\big(P_S^{n}g\,\big\|\,Q^{n}g\big)\le nI$ by
+Lemma~\ref{lem:ident-change}. Write $\pi=P_S^{n}g=\Prb(E)$ and
+$\pi_0=Q^{n}g\le t$. If $\pi_0=0$, then $\pi=0$, by
+\eqref{eq:resolution-ratio}. Otherwise
+\[
+\kl(\pi\,\|\,\pi_0)=\pi\log\frac{1}{\pi_0}+(1-\pi)\log\frac{1}{1-\pi_0}-h(\pi)
+\ \ge\ \pi\,\ell-\log 2 ,
+\]
+and hence $\Prb(E)\le(nI+\log 2)/\ell$.
+
+\emph{(c)} The hypothesis $c$ is missing from $\Chat_t$ only if
+$p(c,b)\le t$ for some $b\neq c$. For each of the $m-1-m_c$ hypotheses
+$b\neq c$ with $\theta(b)\le\theta(c)$ this has probability at most $t$, by
+\eqref{eq:resolution-V}. For each of the $m_c$ hypotheses $b$ with
+$\theta(b)>\theta(c)$ it has probability at most $\beta/m_c$, by (b) with
+$\beta/m_c$ in place of $\beta$: the condition \eqref{eq:resolution-survival}
+then reads $nI(c;b)+2\sqrt{nI(c;b)\,\ell_c}+2\ell_c\le\ell$, its left-hand
+side is non-decreasing in $I(c;b)$, and $I(c;b)\le I^{\star}(c)$. The union
+bound gives $\Prb(c\notin\Chat_t)\le(m-1-m_c)\,t+\beta$, and
+$(m-1-m_c)\,t\le\alpha$ when $t=\alpha/(m-1)$. \hfill$\square$
+
+\begin{remark}[{A split-sample test that needs no enumeration; data splitting, see \citet{cox1975note} and \citet{kim2025locally}}]
+\label{rem:resolution-split}
+Let all hypotheses under consideration belong to a countable set, each with
+a binary score $\varphi(\cdot\,;Z)$, and let $Z_1,\dots,Z_n$ be i.i.d.\ from
+$P$. Let $\{1,\dots,n\}$ be split into two non-empty parts $J_1$ and $J_2$
+by a rule that does not depend on the instances, and let $U$ be a
+randomisation variable that is independent of the instances. Let the
+\emph{candidate} $a$ and the \emph{rival} $\hat s$ be hypotheses that are
+functions of $(Z_i)_{i\in J_1}$ and $U$ only. Thus $a$ may be fixed in
+advance or be the output of a discovery run on the first part, and
+$\hat s=R\big(a,(Z_i)_{i\in J_1},U\big)$ for an arbitrary \emph{rival finder}
+$R$, for instance a discovery algorithm run on the first part with the size
+budget of $a$; the finder may search a class that is far too large to
+enumerate. On the second part let
+\begin{align*}
+W&=\#\big\{i\in J_2:\ \varphi(\hat s;Z_i)=1,\ \varphi(a;Z_i)=0\big\},\\
+V&=\#\big\{i\in J_2:\ \varphi(\hat s;Z_i)=0,\ \varphi(a;Z_i)=1\big\}
+\end{align*}
+be the numbers of instances won by the rival and by the candidate, and let
+$p=\bar B\big(W;W+V,\tfrac12\big)$ be the paired $p$-value of
+Definition~\ref{def:ident-set} for the hypothesis
+$\theta(a)\ge\theta(\hat s)$; thus $p=1$ when $W+V=0$, in particular when
+$\hat s=a$. Then, for every $u\in[0,1]$:
+\begin{enumerate}
+\item[\textup{(a)}]
+$\Prb\big(p\le u\,\big|\,(Z_i)_{i\in J_1},U\big)\le u$ almost surely on the
+event $\{\theta(a)\ge\theta(\hat s)\}$; hence
+$\Prb\big(p\le u\ \text{and}\ \theta(a)\ge\theta(\hat s)\big)\le u$.
+\item[\textup{(b)}] For a class $\mathcal{A}$ of hypotheses let
+$p_{\mathcal{A}}=p$ if $\hat s\in\mathcal{A}$ and $p_{\mathcal{A}}=1$
+otherwise, and call $a$ \emph{optimal in $\mathcal{A}$} if
+$\theta(a)\ge\theta(c)$ for every $c\in\mathcal{A}$. Then
+$\Prb\big(p_{\mathcal{A}}\le u\ \text{and $a$ is optimal in $\mathcal{A}$}\big)\le u$;
+in particular $\Prb(p_{\mathcal{A}}\le u)\le u$ for a fixed candidate that is
+optimal in $\mathcal{A}$.
+\item[\textup{(c)}] \emph{Margin.} Let $n_2=|J_2|$, let $\varepsilon>0$ and,
+for $\gamma\in(0,1)$, let
+\[
+\underline\Delta_\gamma=\LCP\big(W,n_2;\gamma/2\big)-\Big(1-\LCP\big(n_2-V,n_2;\gamma/2\big)\Big)
+\]
+be the difference of a lower bound for the probability that the rival wins
+an instance and an upper bound for the probability that the candidate wins
+one, both of \citet{clopper1934use} (Definition~\ref{def:exact-bounds}). Let
+$p_\varepsilon=\inf\{\gamma\in(0,1):\ \underline\Delta_\gamma>\varepsilon\}$,
+with $\inf\emptyset=1$. Then
+$\Prb\big(p_\varepsilon\le u\ \text{and}\ \theta(a)\ge\theta(\hat s)-\varepsilon\big)\le u$.
+\end{enumerate}
+\end{remark}
+
+This is data splitting \citep{cox1975note} with the exact form of McNemar's
+test \citep{mcnemar1947note} at the second stage, which, applied to a list of
+candidates, is the construction of \citet{kim2025locally}; we do not claim
+the test as new, and the proofs of \textup{(a)}--\textup{(c)} are in the
+technical supplement.

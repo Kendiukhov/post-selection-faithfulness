@@ -1,0 +1,64 @@
+Before turning to GPT-2 we checked the procedures where the truth is known
+for every circuit. We trained six attention-only transformers of two layers
+and five heads each on synthetic sequence tasks, aiming at different
+structures, and enumerated all $1{,}024$ subsets of their ten heads on a pool
+of $20{,}000$ inputs (mean ablation; binary score: the ablated model
+reproduces the intact model's prediction at every evaluated position). With
+the pool as the population, the faithfulness of every circuit, every best
+circuit, the necessity of every head and every cut set are known exactly.
+The enumeration, not the training objective, says what each model is
+(Appendix~\ref{app:extra}): one model has two heads that no other head can
+replace; one has three pairs of heads that are jointly but not singly
+necessary; one solves two sub-tasks with partly different heads; two (two
+seeds) are heavily redundant, each of the five first-layer heads doing the
+task alone; and one, trained as a single-mechanism control, turned out
+distributed: three heads suffice, but each of them can be replaced by others.
+The first two were added to the suite after the first four failed to show
+indispensable heads and necessary pairs.
+
+For classes of all circuits of at most $k=3$, $5$ and $10$ heads and
+evaluation samples of $300$ to $3{,}000$ inputs (\GtRepSets{} samples per cell
+for the confidence sets and \GtRepVerdicts{} for the verdicts), every
+confidence set contained a fixed best circuit \GtCovPhrase{}, against a
+nominal $0.95$, and so did the split-sample and leader-bet sets. Component
+statements read off the sets at the core threshold, cut sets of one or two
+heads read off the near-best set, and the verdicts of
+Proposition~\ref{main:verdicts} for each of three rival classes (the
+knock-out alone, the knock-out and every swap of the head for one other head,
+and every circuit of the
+class that avoids the head) \GtErrPhrase{}
+(Table~\ref{tab:groundtruth}). These models do not stress the procedures:
+their best circuits are either well ahead of the rest or tied in large
+numbers, so that the sets are either small or contain nearly everything. The
+hard cases, near ties with low discordance, are the synthetic checks of
+Appendix~\ref{app:checks}, where the error rates of the valid procedures come
+close to their nominal level and those of the invalid ones exceed it.
+
+The same models show why the rival class must be named. A circuit chosen on a
+separate discovery sample is put on trial head by head. Relative to the
+knock-out alone, almost every head of such a circuit is necessary, and
+correctly so: removing it hurts. Relative to the whole class the answer can
+reverse. In the redundant models a knock-out calls every head of the reported
+circuit necessary, and every one of them is replaceable by another circuit of
+the class; across models, the share of the heads that the knock-out calls
+necessary but that are replaceable relative to the class reaches
+\GtKoMislead{}. Both verdicts are
+correct; they answer different questions.
+
+\begin{table}[t]
+\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_groundtruth}}
+\caption{Validation on tiny transformers with every circuit enumerated, for
+classes of all circuits of at most $k$ heads ($m$ circuits) and evaluation
+samples of $1{,}000$ inputs. Truth: faithfulness $\theta^\star$ of the best
+circuit of the class, number of best circuits and of circuits within $0.02$ of
+the best (at $k=3$ the class of the first model contains no faithful
+circuit). Cover: share of samples in which the set at the all-maximisers
+threshold contains every best circuit; mean sizes of three sets. False core:
+share of samples in which a component read off the set as ``in every best
+circuit'' is not, at the plain threshold and at the core threshold. Verdicts:
+share of the heads of the reported circuit declared necessary relative to the
+knock-out and relative to the whole class (with the share declared
+replaceable), and the share that is truly necessary relative to the class.}
+\label{tab:groundtruth}
+\end{table}

@@ -1,0 +1,15 @@
+% Appendix: the protocol.
+The protocol is reproduced as it stands at the end of the study: its body
+incorporates the amendments, each of which is listed in its last part with its
+time and what had been seen by then. Section numbers inside it (``Section 3'')
+refer to its own parts, D.1--D.7, not to the sections of the article. The
+``design panel'', the ``internal review'', the ``independent review'' of the
+engine and the ``independent checks'' that it mentions were separate passes of
+a language model used as a reviewer, not human reviewers. The size grid to
+which D.3, D.5 and the amendment of 04:36 refer is not written out in the
+protocol; it is the grid of the code (\texttt{experiments/lm\_common.py}):
+$k\in\{2,4,6,8,10,12,16,20,24,32,40,48,64,80,100,128\}$ units and the full
+model at the coarse granularity, refined for GPT-2 medium to every four units
+between $100$ and $128$, as recorded in the amendment of 06:10.
+
+\input{generated/protocol}

@@ -1,0 +1,162 @@
+\subsection{Necessity and replaceability}
+\label{app:asymmetry}
+% Condensed from theory/thm_asymmetry_statement.tex and thm_asymmetry_proof.tex
+% by deletion only; the full text is the technical supplement.
+
+\begin{definition}[Necessary and replaceable components]
+\label{def:asymmetry-setting}
+Let the components of the model be $1,\dots,N$. A circuit is a subset of them,
+and $\theta(c)$ is the faithfulness of the circuit $c$
+(Section~\ref{sec:setup}). Fix a component $j$, a \emph{reference circuit}
+$c_0$ that contains $j$, a \emph{size budget} $k\in\{0,1,\dots,N-1\}$ and a
+\emph{tolerance} $\delta\in[0,1)$. The \emph{rival class} is
+\[
+A_j\;=\;\big\{c\subseteq\{1,\dots,N\}:\ j\notin c,\ |c|\le k\big\},
+\qquad
+M\;=\;|A_j|\;=\;\sum_{i=0}^{k}\binom{N-1}{i}.
+\]
+For a circuit $c$ that avoids $j$ write $\Delta_c=\theta(c_0)-\theta(c)$ for
+its \emph{gap}. Component $j$ is \emph{replaceable} if some $c\in A_j$ has
+$\Delta_c\le\delta$, that is, $\theta(c)\ge\theta(c_0)-\delta$, and it is
+\emph{necessary} if every $c\in A_j$ has $\Delta_c>\delta$. For any other
+non-empty set $A$ of circuits that avoid $j$, \emph{replaceable relative to
+$A$} and \emph{necessary relative to $A$} are defined in the same way, with
+$A$ in place of $A_j$.
+\end{definition}
+
+Exactly one of the two holds. If $j$ is replaceable relative to a class $A$,
+it is replaceable relative to every class that contains $A$: a substitute is a
+witness for every larger class. If $j$ is necessary relative to $A$, it is
+necessary relative to every subclass of $A$, and it may cease to be necessary
+when $A$ grows. That is the whole asymmetry between the two verdicts. Neither
+of them is absolute: both depend on $c_0$, on $\delta$, on the budget $k$, on
+the score, on the ablation scheme and on the distribution of prompts.
+
+\paragraph{The claims made after Definition~\ref{def:asymmetry-setting}}
+For a non-empty set $A$ of circuits that avoid $j$ let
+$\gamma(A)=\min_{c\in A}\Delta_c$. Component $j$ is replaceable relative to
+$A$ if and only if $\gamma(A)\le\delta$, and necessary relative to $A$ if and
+only if $\gamma(A)>\delta$; so exactly one of the two holds. If
+$A\subseteq A'$, then $\gamma(A')\le\gamma(A)$. Hence replaceability relative
+to $A$ implies replaceability relative to $A'$, and necessity relative to $A'$
+implies necessity relative to $A$.
+
+\begin{proposition}[Certifying necessity means evaluating every rival; the query bound of \citet{nisan1991crew}, transcribed]
+\label{prop:asymmetry-query}
+In the setting of Definition~\ref{def:asymmetry-setting}, consider two query
+models. In the \emph{exact-oracle model} an \emph{instance} is a function
+$\theta$ from the set of all circuits to $[0,1]$. In the \emph{sampling model}
+an instance is a joint law of the score vector $(\varphi(c;Z))_{c}$ of all
+circuits, from which $Z_1,Z_2,\dots$ are drawn independently, and
+$\theta(c)=\Ex\varphi(c;Z)$. A \emph{procedure} has internal randomness $U$,
+independent of $Z_1,Z_2,\dots$ At each step, as a function of $U$ and of the
+answers received so far, it either stops and outputs a verdict, one of the
+possible verdicts being ``necessary'', or it names a circuit $c$ (in the
+sampling model: a circuit $c$ and an index $i$) and receives $\theta(c)$ (in
+the sampling model: the score $\varphi(c;Z_i)$). Any circuit may be queried,
+$c_0$ and the circuits outside $A_j$ included, and the number of queries is
+not limited. Let $Q$ be the set of members of $A_j$ that are queried at least
+once, and let $\{\mathrm{nec}\}$ be the event that the procedure outputs
+``necessary''.
+
+Let $\alpha\in[0,1)$ and suppose that $\Prb_{\theta'}(\mathrm{nec})\le\alpha$
+for every instance $\theta'$ on which $j$ is replaceable. Then, in either
+model, on \emph{every} instance $\theta$ on which $j$ is necessary and for
+every $c'\in A_j$,
+\[
+\Prb_\theta\big(c'\in Q\big)\;\ge\;\Prb_\theta(\mathrm{nec})-\alpha ,
+\qquad\text{and hence}\qquad
+\Ex_\theta|Q|\;\ge\;M\,\big(\Prb_\theta(\mathrm{nec})-\alpha\big).
+\]
+In particular, a procedure that certifies necessity with probability at least
+$1-\beta$ on a necessary instance evaluates at least $(1-\alpha-\beta)\,M$
+rivals in expectation on that instance, $(1-2\alpha)\,M$ when $\beta=\alpha$,
+and a procedure that never errs evaluates all $M$ of them with probability
+one. In the exact-oracle model the bound is attained: for all
+$\alpha,\beta\ge0$ with $\alpha+\beta\le1$ there is a procedure with
+$\Prb_\theta(\mathrm{nec})=\alpha$ on every replaceable instance,
+$\Prb_\theta(\mathrm{nec})=1-\beta$ on every necessary instance, and
+$\Ex_\theta|Q|=(1-\alpha-\beta)\,M$ on every instance.
+\end{proposition}
+
+This is the argument by which \citet{nisan1991crew} bounds the randomised
+query complexity of a Boolean function from below by its block sensitivity
+(he states $R(f)\ge\mathrm{bs}(f)/3$ at error $1/3$; the same argument gives
+$R_\varepsilon(f)\ge(1-2\varepsilon)\,\mathrm{bs}(f)$,
+\citealp[see the survey of][]{buhrman2002complexity}): ``$j$ is necessary'' is
+the conjunction, over the $M$ rivals, of ``this rival falls short'', every
+rival is a sensitive coordinate at every necessary instance, and the statement
+is the lower bound for unstructured search. The proposition is a black-box statement:
+validity is demanded for every function $\theta$, so procedures that read the
+weights are not ruled out. For those, \citet{adolfi2025complexity} show that
+the corresponding exact problems, among them finding a small set of neurons
+that meets every sufficient circuit, are NP-hard; their results involve no
+query or sampling model and are complementary to this one.
+
+\paragraph{Proof of Proposition~\ref{prop:asymmetry-query}}
+Fix an instance $\theta$ on which $j$ is necessary, and a rival $c'\in A_j$.
+
+\emph{Step 1: a replaceable neighbour.} Let $\theta'$ be the instance that
+agrees with $\theta$ except at $c'$. In the exact-oracle model,
+$\theta'(c')=\theta(c_0)$ and $\theta'(c)=\theta(c)$ for every $c\ne c'$. In
+the sampling model, $\theta'$ is the law of the score vector that is obtained
+from a score vector with law $\theta$ by overwriting its coordinate $c'$ with
+its coordinate $c_0$; in other words, on every instance the score of $c'$ is
+replaced by the score of $c_0$. Since $j\in c_0$ and $j\notin c'$, we have
+$c'\ne c_0$, so that $\theta'(c_0)=\theta(c_0)=\theta'(c')$: under $\theta'$
+the gap of $c'$ is $0\le\delta$, and $j$ is replaceable.
+
+\emph{Step 2: coupling.} Run the procedure on $\theta$ and on $\theta'$ with
+the same internal randomness $U$ and, in the sampling model, with the same
+$Z_1,Z_2,\dots$ Then the two runs receive the same answer to every query that
+does not name $c'$, and each run has the law of the procedure on its instance.
+We claim that, for every $t\ge1$: if neither run names $c'$ in its first $t-1$
+steps, then the two runs receive the same answers in these steps and take the
+same action at step $t$. For $t=1$ the action is a function of $U$ alone.
+Suppose that the claim holds for $t$ and that neither run names $c'$ in its
+first $t$ steps. By the claim the action at step $t$ is the same in the two
+runs. If it is a query, it names a circuit other than $c'$ and receives the
+same answer in both runs; the answers of the first $t$ steps then agree, and
+the action at step $t+1$, which is a function of $U$ and of these answers, is
+the same. If it is a stop, both runs have ended with the same verdict. This
+proves the claim. Consequently, if the run on $\theta$ never names $c'$, the
+run on $\theta'$ takes the same action at every step and never names $c'$
+either, and conversely. So the event
+\[
+G\;=\;\{c'\text{ is never queried}\}
+\]
+is the same event for the two runs. On $G$, either both runs output
+``necessary'' or neither of them does.
+
+\emph{Step 3: the bound.} Since $j$ is replaceable under $\theta'$,
+\begin{align*}
+\alpha\;\ge\;\Prb_{\theta'}(\mathrm{nec})
+&\;\ge\;\Prb\big(G\cap\{\text{the run on }\theta'\text{ outputs ``necessary''}\}\big)\\
+&\;=\;\Prb\big(G\cap\{\text{the run on }\theta\text{ outputs ``necessary''}\}\big)\\
+&\;\ge\;\Prb_\theta(\mathrm{nec})-\Prb_\theta\big(c'\in Q\big),
+\end{align*}
+because the complement of $G$ is, for the run on $\theta$, the event
+$\{c'\in Q\}$. This is the first inequality of the proposition. Summing it
+over the $M$ elements of $A_j$ and using
+$\Ex_\theta|Q|=\sum_{c'\in A_j}\Prb_\theta(c'\in Q)$ gives the second.
+
+\emph{Step 4: the consequences.} If $\Prb_\theta(\mathrm{nec})\ge1-\beta$, the
+second inequality reads $\Ex_\theta|Q|\ge(1-\alpha-\beta)\,M$. If the
+procedure never errs, then $\alpha=0$ and $\Prb_\theta(\mathrm{nec})=1$, so
+that $\Prb_\theta(c'\in Q)=1$ for every $c'\in A_j$ and $Q=A_j$ almost surely.
+
+\emph{Step 5: attainment in the exact-oracle model.} Let
+$\alpha,\beta\ge0$ with $\alpha+\beta\le1$. With probability
+$1-\alpha-\beta$ the procedure queries $c_0$ and every member of $A_j$, which
+reveals whether $j$ is necessary, and reports the truth. Otherwise it queries
+nothing and outputs ``necessary'' with conditional probability
+$\alpha/(\alpha+\beta)$. It outputs ``necessary'' with probability
+$(1-\alpha-\beta)+\alpha=1-\beta$ on every instance on which $j$ is necessary
+and with probability $\alpha$ on every instance on which $j$ is replaceable,
+and $\Ex_\theta|Q|=(1-\alpha-\beta)\,M$ on every instance. On a necessary
+instance the second inequality of the proposition therefore holds with
+equality. \hfill$\square$
+
+The use of a witness found on other data (sample splitting), the boundary
+case of the definition and the case of monotone faithfulness are treated, with
+proofs, in the technical supplement.

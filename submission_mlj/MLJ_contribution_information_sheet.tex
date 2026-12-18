@@ -1,0 +1,200 @@
+% Contribution Information Sheet for the submission to Machine Learning.
+% Built by scripts/build_mlj_submission.py after the manuscript, whose result
+% numbers it reads (xr; starred references, so no links to a missing file)
+% together with the generated numbers of the paper.
+\documentclass[10pt]{article}
+
+\usepackage[a4paper,margin=0.68in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{xr-hyper}
+\externaldocument[ms-]{build/manuscript}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\hypersetup{
+  pdftitle={MLJ Contribution Information Sheet: Which Circuits Can the Data Tell Apart?},
+  pdfauthor={Ihor Kendiukhov}
+}
+\setlist{leftmargin=1.2em,topsep=1pt,itemsep=1pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{plain}
+\input{../paper/generated/numbers_v2}
+\newcommand{\R}[1]{\ref*{ms-#1}}
+
+\begin{document}
+
+\begin{center}
+  {\large\bfseries Machine Learning: Contribution Information Sheet}\par
+  \vspace{3pt}
+  {\bfseries Which Circuits Can the Data Tell Apart? Confidence Sets, Component
+  Verdicts and the Limits of Certification in Circuit Discovery}\par
+  \vspace{2pt}
+  Ihor Kendiukhov, Institute of Medical Genetics and Applied Genomics,
+  University of T\"ubingen\quad
+  \href{mailto:ihor.kendiukhov@student.uni-tuebingen.de}{ihor.kendiukhov@student.uni-tuebingen.de}
+\end{center}
+
+\textbf{1. What is the main claim, and why is it important to machine learning?}
+
+Circuit discovery explains a trained network by a small subgraph, a circuit,
+reports how faithfully the circuit reproduces the model, and reads it component
+by component. Each of these reports is an inference from a finite set of
+prompts, made after a search over many candidate circuits. The main claim is
+that each kind of claim has a limit that binds in practice: claims made after a
+search are limited by the capacity of the search relative to the discovery
+sample, claims of necessity by the number of rivals that must be evaluated,
+claims about a task by the number of prompt templates, and comparisons between
+circuits by their \emph{discordance} on shared prompts (the probability that
+two of them disagree on a prompt; the rates are the known ones of
+covariance-adaptive best-arm identification). Once these limits are accounted
+for, the data support less than is usually reported: selected
+circuits can fit their own discovery prompts, repeated discovery returns rivals
+that a hundred prompts often cannot tell apart, a knock-out does not show that
+a component is needed, and prompt-level error bars do not hold for new
+templates. The paper proves the first three limits as new results
+(Propositions~\R{main:budget} and~\R{main:query}, Theorem~\R{main:ceiling}),
+gives procedures with finite-sample guarantees for each kind of claim, and measures how the claims
+fare for circuits returned by real discovery pipelines.
+
+This matters to machine learning in two ways. Circuit discovery is itself a
+learning procedure: a learned mask fits \TOneUnitsTotal{} gates to $96$ prompts,
+and the faithfulness it reports is a training-set estimate whose
+generalisation gap Section~\R{sec:experiments} measures. And the questions it
+raises are machine learning's own (generalisation of a selected hypothesis,
+selection among nearly equivalent hypotheses, evaluation on test items drawn
+from a few templates), answered with learning-theoretic tools: Occam bounds and
+their tightness, lower bounds from best-arm identification, fixed-sequence
+testing and conformal risk control. The results bear on how interpretability
+claims are reported and how discovery methods are ranked on benchmarks;
+Section~\R{sec:discussion} states the resulting practices.
+
+\needspace{5\baselineskip}\textbf{2. What precise evidence supports the claim, and what are its implications?}
+
+\emph{New results} (Sections~\R{sec:methods}--\R{sec:sizing}; proofs in Online
+Resource~1, full versions in Online Resource~2; the classical tools they rest
+on are credited where they are used and listed in Appendix~C):
+\begin{itemize}
+\item verdicts for components (necessary relative to named rivals, replaceable
+  by a named substitute, or unresolved) with family-wise error control
+  (Proposition~\R{main:verdicts}); and a query lower bound, from the argument
+  of Nisan (1991) transcribed to the rivals of a component: a procedure that
+  evaluates rivals as black boxes cannot certify necessity without evaluating
+  a constant fraction of them, whereas one substitute witnesses
+  replaceability (Proposition~\R{main:query});
+\item with templates as the unit of replication, the ceiling $\alpha^{1/G}$,
+  which no deterministic procedure that is valid whatever the template effects
+  can exceed for a circuit that succeeds on every prompt of $G$ templates (the
+  rule of three in another guise), and a limit on ordering two circuits from
+  $G$ templates by the mixture construction of Bahadur and Savage (1956)
+  (Theorem~\R{main:ceiling}, Proposition~\R{main:template-order});
+  a valid certificate for new templates is Hoeffding's inequality with
+  templates as the unit (Proposition~\R{main:template-bound});
+\item a budget inequality: at near ties no valid procedure that selects a
+  circuit and certifies it beats the exact simultaneous bound, which extends
+  Langford's tightness argument for the Occam bound to any selection rule
+  (Proposition~\R{main:budget}); and a bound on selection optimism through the
+  variance of the differences among near-best circuits
+  (Theorem~\R{main:optimism});
+\item what the common rule ``the smallest circuit that reaches the target''
+  guarantees: a candidate at the target is reported as meeting it about half
+  the time (Theorem~\R{main:usual}).
+\end{itemize}
+\emph{Classical constructions with explicit finite-sample constants} for the
+design in which every circuit is scored on every prompt: the confidence set for
+the best circuit of Gupta (1965) and Hsu (1984), built from exact McNemar tests
+and valid at every sample size and with ties (Proposition~\R{main:set}), with
+sample sizes of order $(d/\Delta^2)\log(1/\alpha)$ and $(d/\Delta^2)\log m$ and
+lower bounds that hold near faithfulness one (Theorems~\R{main:power}
+and~\R{main:lower}); the rates are those of covariance-adaptive best-arm
+identification. The fixed-sequence size rule (Proposition~\R{main:certified})
+is classical too.
+
+\emph{Experiments} (Section~\R{sec:experiments}) under an analysis protocol
+that the author wrote before the confirmatory runs and kept with time-stamped
+amendments (not deposited with a third party; Appendix~D): GPT-2 small (five
+tasks, four discovery methods), a post hoc replication on GPT-2 medium, and six
+tiny transformers in which every circuit is enumerated.
+\begin{itemize}
+\item Masks learned over \TOneUnitsTotal{} units of GPT-2 small ($98{,}688$ of
+  GPT-2 medium) fit their $96$ discovery prompts: the pre-specified test of the
+  same-data gap rejects on both models, and in a post hoc reading distributional
+  fidelity is $\TOneSmallKlSamePct\%$ on the discovery prompts against
+  $\TOneSmallKlFreshPct\%$ on fresh prompts (GPT-2 medium: \TOneMedKlSame{}
+  against \TOneMedKlFresh{}); attribution patching over the same units shows no
+  such gap.
+\item Twenty discovery runs on indirect-object identification return twenty
+  different circuits. The pre-specified criterion (that $100$ prompts separate
+  two circuits at least a point apart with average probability below one half)
+  is met at one of two sizes on GPT-2 small (\RivIoiKNinetyPrompt, within
+  sampling error of one half; \RivIoiKEightyPrompt{} at the other size), at
+  neither size on GPT-2 medium
+  (\RivMedIoiKNinetyPrompt--\RivMedIoiKEightyPrompt), at the threshold on
+  subject--verb agreement (\RivSvaKEightyPrompt{} and
+  \RivSvaKNinetyPrompt), and clearly on greater-than, where such pairs
+  are almost never separated.
+\item Of \TrialStable{} stably selected heads of the published indirect-object
+  circuit, \TrialStableDisp{} pass the pre-specified replaceability test, but
+  only \TrialStableStrictDisp{} survive a post hoc control for substitutes that
+  help on their own; with templates as the unit, no head is shown replaceable.
+\item In the tiny transformers no error rate was exceeded; the hard regime
+  (near ties with low discordance) is covered by the synthetic checks of
+  Appendix~G.
+\end{itemize}
+Negative and null results are reported alongside the positive ones.
+\emph{Implications:} report faithfulness with exact bounds, simultaneous over
+the searched class for small searches and on prompts not used for discovery for
+large ones; when comparing circuits against a declared class, report their
+discordance as well as their gap; state necessity only relative to named
+rivals; treat templates as the unit for claims about a task; and choose the
+size of a circuit with a rule that has a guarantee.
+
+\needspace{5\baselineskip}\textbf{3. Which papers are closest, and how does this paper differ?}
+\begin{itemize}
+\item Shi et al.\ (2024), ``Hypothesis testing the circuit hypothesis in
+  LLMs'', \emph{NeurIPS}~37, test one circuit against idealised criteria,
+  with faithfulness values treated as known. We compare named rival circuits on
+  shared prompts and give bounds that hold after a search.
+\item Asiaee (2026), ``Certified interventional fidelity'', \emph{UAI}, PMLR~337,
+  gives confidence sequences for one estimand fixed in advance and notes, but
+  does not carry out, the correction needed when candidates are scanned. Our
+  bounds hold for the circuit a search returns.
+\item Anani et al.\ (2026), ``Certified Circuits'', \emph{ICML}, PMLR~306,
+  certify the stability of a smoothed discovery algorithm's selection on
+  perturbed data sets. Our verdicts concern faithfulness on new prompts,
+  relative to declared rivals.
+\item M\'eloux et al.\ (2025, \emph{ICLR}) find, in small multilayer
+  perceptrons, many circuits that explain a behaviour equally well; M\'eloux et
+  al.\ (2026, \emph{NeurIPS}) define identifiability and argue that without it
+  the right output is an equivalence class or confidence set, without
+  constructing one. We construct such a set for an enumerated class and
+  quantify when the data separate its members.
+\item Saad, Blanchard and Verzelen (2023), \emph{NeurIPS}~36, and Kim and Ramdas
+  (2025), arXiv:2503.21639, give the rates of covariance-adaptive best-arm
+  identification and of locally minimax confidence sets for the best model. We
+  add explicit finite-sample constants for exact paired tests in the
+  shared-prompt design, valid with ties, together with the component verdicts,
+  the black-box query bound and the template limits.
+\end{itemize}
+
+\needspace{5\baselineskip}\textbf{4. Has any part been published previously?}
+
+No part of this work has appeared in a peer-reviewed journal or conference, and
+the manuscript is not under consideration elsewhere. A first version of this
+work (paper, code and cached score matrices) is archived at Zenodo
+(\href{https://doi.org/10.5281/zenodo.21891261}{doi:10.5281/zenodo.21891261});
+it was not peer reviewed. From that version, the estimand, the small optimism
+measured on indirect-object identification and the idea of a bound that holds
+simultaneously over a declared class carry over; the other theoretical results,
+the confirmatory experiments and the replication are new, and analyses that
+reuse score matrices cached by the first version are labelled exploratory.
+Appendix~B states what was wrong in the first version: its headline
+under-coverage after a search came largely from a normal-theory interval that
+fails near one, in interaction with the search. Code and results:
+\url{https://github.com/Kendiukhov/post-selection-faithfulness}.
+
+\end{document}

@@ -1,0 +1,127 @@
+% ===========================================================================
+% Theorem A: selection optimism and the dispersion of the class.
+% STATEMENTS for the main text (Section "The problem").
+%
+% Proofs, the three classical lemmas they rest on, remarks and refinements are
+% in paper/theory/thm_optimism_proof.tex.
+%
+% Source: notes/theory_v2.md, Theorem A (A.1 and A.2), in the version corrected
+% by the referee: hypotheses made explicit, the scale b_0 stated, A.3 added as
+% a corollary, and the "Reading" paragraphs rewritten (the original ones
+% over-claimed).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   thm:optimism-global   Theorem   (A.1, any selection rule)
+%   thm:optimism-local    Theorem   (A.2, the arg-max)
+%   cor:optimism-binary   Corollary (A.3, binary scores)
+% Labels used from elsewhere:
+%   prop:upper                                   (paper/body.tex)
+%   prop:optimism-radius, rem:optimism-oracle,
+%   rem:optimism-t                               (thm_optimism_proof.tex)
+% ===========================================================================
+
+\begin{theorem}[Optimism of any selection rule: dispersion around a fixed reference]
+\label{thm:optimism-global}
+Let the class $\Cclass$, $|\Cclass|=m$, be fixed without reference to the
+interventions $Z_1,\dots,Z_n$, and write $D_c=\thetahat_n(c)-\theta(c)$. Let
+$c_0\in\Cclass$ be a \emph{non-random} reference hypothesis and put
+\[
+v_0\;=\;\max_{c\in\Cclass}\Var\big(\varphi(c;Z)-\varphi(c_0;Z)\big),
+\qquad
+b_0\;=\;1+\theta(c_0)-\min_{c\in\Cclass}\theta(c)\ \in[1,2].
+\]
+Then, for every selection rule $\hchat$ (it may use the data in any way, and
+may be randomised),
+\begin{align*}
+\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]
+&\;\le\;\Ex\max_{c\in\Cclass}\big(D_c-D_{c_0}\big)\\
+&\;\le\;\sqrt{\frac{2v_0\log m}{n}}+\frac{b_0\log m}{3n}
+\;\le\;\sqrt{\frac{2v_0\log m}{n}}+\frac{2\log m}{3n}.
+\end{align*}
+For binary scores, let
+$d(a,b)=\Prb\big(\varphi(a;Z)\ne\varphi(b;Z)\big)$ denote the \emph{discordance}
+of two hypotheses; then
+$v_0=\max_{c\in\Cclass}\big[d(c,c_0)-(\theta(c)-\theta(c_0))^2\big]\le\max_{c\in\Cclass}d(c,c_0)$.
+\end{theorem}
+
+Proposition~\ref{prop:upper} charges the search the largest \emph{marginal}
+variance $\sigma^2_{\max}$; Theorem~\ref{thm:optimism-global} charges it the
+largest variance of a \emph{difference} from a fixed reference. The exchange
+pays when the hypotheses are positively correlated with the reference, and for
+binary scores $v_0$ is at most the largest probability of disagreeing with it.
+It costs otherwise: $v_0=2\sigma^2_{\max}$ for independent hypotheses of equal
+variance, and $v_0$ can reach $4\sigma^2_{\max}$ (a hypothesis and its
+complement). The theorem is therefore not uniformly sharper than
+Proposition~\ref{prop:upper}. Since both hold, so does the smaller of the two
+bounds, and Proposition~\ref{prop:optimism-radius} in the appendix replaces
+$\sigma^2_{\max}$ and $v_0$ by a single quantity that is never larger than
+either. Two cautions apply to this theorem and to the next one. Their
+right-hand sides depend on the unknown distribution $P$, so they explain the
+optimism and certify nothing. And the reference must be fixed in advance: for a
+reference chosen from the data the statement is false
+(Remark~\ref{rem:optimism-oracle}).
+
+\begin{theorem}[Optimism of the arg-max: localised form]
+\label{thm:optimism-local}
+In the setting of Theorem~\ref{thm:optimism-global}, let $\cstar$ be a
+non-random maximiser of $\theta$ over $\Cclass$ and, for $c\in\Cclass$, let
+\[
+\Delta_c\;=\;\theta(\cstar)-\theta(c)\;\ge\;0,
+\qquad
+v_c\;=\;\Var\big(\varphi(c;Z)-\varphi(\cstar;Z)\big).
+\]
+Let $\hchat$ be a selection rule such that
+$\thetahat_n(\hchat)\ge\thetahat_n(\cstar)$ almost surely; every maximiser of
+$\thetahat_n$ over $\Cclass$ has this property, whatever the tie-breaking. For
+$t\ge0$ let $N_t=\{c\in\Cclass:\Delta_c\le t\}$ be the set of hypotheses within
+$t$ of the best, and $V(t)=\max_{c\in N_t}v_c$. Then, for every $t\ge0$,
+\[
+\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]
+\;\le\;\sqrt{\frac{2\,V(t)\log|N_t|}{n}}+\frac{2\log|N_t|}{3n}
++\sum_{c\notin N_t}r_n(c),
+\]
+where
+\[
+r_n(c)\;=\;\Big(\Delta_c+\frac{B_c}{n\Delta_c}\Big)\exp\Big(-\frac{n\Delta_c^2}{B_c}\Big),
+\qquad
+B_c\;=\;2v_c+\tfrac43\Delta_c .
+\]
+The remainder $r_n(c)$ is non-decreasing in $v_c$, so $v_c$ may be replaced in
+it by any upper bound.
+\end{theorem}
+
+\begin{corollary}[Binary scores: a near-perfect best circuit]
+\label{cor:optimism-binary}
+In the setting of Theorem~\ref{thm:optimism-local} let the scores be binary.
+Then $v_c\le d(c,\cstar)\le2(1-\theta(\cstar))+\Delta_c$ for every
+$c\in\Cclass$, hence $V(t)\le2(1-\theta(\cstar))+t$, and for every $t\ge0$
+\[
+\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]
+\;\le\;\sqrt{\frac{2\,\big(2(1-\theta(\cstar))+t\big)\log|N_t|}{n}}+\frac{2\log|N_t|}{3n}
++\sum_{c\notin N_t}\bar r_n(c),
+\]
+where $\bar r_n(c)$ is $r_n(c)$ with $v_c$ replaced by
+$2(1-\theta(\cstar))+\Delta_c$, so that the bound depends on the distribution
+only through $\theta(\cstar)$ and the gaps $\Delta_c$.
+\end{corollary}
+
+In Theorem~\ref{thm:optimism-local} only the hypotheses within $t$ of the best
+pay for the search, and they pay on the variance of their difference from the
+best; every other hypothesis contributes a remainder that is exponentially
+small in $n\Delta_c^2/B_c$. The threshold $t$ is free and the bound may be
+minimised over it (Remark~\ref{rem:optimism-t}).
+Corollary~\ref{cor:optimism-binary} says when the leading term is small: when
+the best circuit is near-perfect and few hypotheses are within $t$ of it,
+whether or not the hypotheses overlap. Overlap by itself is not enough. For
+binary scores $\Delta_c(1-\Delta_c)\le v_c\le2(1-\theta(\cstar))+\Delta_c$, and
+the upper end is approached when $c$ and $\cstar$ fail on disjoint sets of
+prompts: two circuits that agree on almost every prompt can still have $v_c$
+more than twice the variance $\theta(\cstar)(1-\theta(\cstar))$ of the best one.
+What makes $v_c$ small relative to the marginal variances is failures that the
+hypotheses share. Theorem~\ref{thm:optimism-local} requires
+$\thetahat_n(\hchat)\ge\thetahat_n(\cstar)$; it therefore covers the exact
+arg-max over a fixed class, but not the output of a greedy or approximate
+search, for which only Theorem~\ref{thm:optimism-global} is available. Both
+theorems bound the \emph{mean} optimism; neither is a statement about the
+coverage of the naive interval.

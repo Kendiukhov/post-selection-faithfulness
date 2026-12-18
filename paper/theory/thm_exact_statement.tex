@@ -1,0 +1,164 @@
+% ===========================================================================
+% Theorem B: finite-sample simultaneous bounds from binomial tails, and their
+% fast-rate relaxation near perfect faithfulness.
+% STATEMENTS for the main text (Section "Bounds that survive the search").
+%
+% Proofs and remarks are in paper/theory/thm_exact_proof.tex.
+%
+% Source: notes/theory_v2.md, Theorem B, in the version corrected by the
+% referee: the title no longer says "exact simultaneous" (only the
+% single-hypothesis binomial tail is exact), conventions for pi(c) = 0 and
+% x = 0 added, the sharper proved chain of relaxations stated, the result
+% attributed to its sources, and the tightness facts stated as a proposition.
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   def:exact-bounds     Definition  (L_CP and L_kl)
+%   thm:exact-binomial   Theorem     (Theorem B)
+%   prop:exact-tight     Proposition (what can and cannot be improved)
+% Labels used from elsewhere: sec:setup, sec:methods (paper/body.tex).
+% Citation keys: clopper1934use, langford2005tutorial,
+%   hoeffding1963probability  (in the agreed list);
+%   blumer1987occam, mcallester2003simplified  (NOT in the agreed list: the
+%   referee asks for both attributions; bibliography entries must be added).
+% ===========================================================================
+
+\begin{definition}[Binomial-tail and relative-entropy lower bounds]
+\label{def:exact-bounds}
+For $q,p\in[0,1]$ let
+$\kl(q\,\|\,p)=q\log(q/p)+(1-q)\log\big((1-q)/(1-p)\big)$ be the binary relative
+entropy, with the conventions $0\log0=0$ and $\kl(q\,\|\,p)=+\infty$ when
+$p\in\{0,1\}$ and $q\ne p$. For $n\ge1$, $x\in\{0,1,\dots,n\}$ and
+$\delta\in(0,1)$, the \emph{Clopper--Pearson lower bound} $\LCP(x,n;\delta)$ is
+$0$ if $x=0$ and otherwise the unique $p\in(0,1)$ such that
+\[
+\Prb\big(\Bin(n,p)\ge x\big)\;=\;\delta ,
+\]
+that is, the $\delta$ quantile of the Beta$(x,\,n-x+1)$ distribution
+\citep{clopper1934use}. For $q\in[0,1]$ and $\varepsilon>0$, the
+\emph{relative-entropy lower bound} is
+\[
+\Lkl(q;\varepsilon)\;=\;\inf\big\{p\in[0,q]:\ \kl(q\,\|\,p)\le\varepsilon\big\}.
+\]
+\end{definition}
+
+\begin{theorem}[Finite-sample simultaneous bounds from binomial tails; fast rate near perfect faithfulness]
+\label{thm:exact-binomial}
+Let the class $\Cclass$ and a sub-probability $\pi$ on it ($\pi(c)\ge0$,
+$\sum_{c\in\Cclass}\pi(c)\le1$) be fixed without reference to the interventions
+$Z_1,\dots,Z_n$, and let $\alpha\in(0,1)$. For $c$ with $\pi(c)>0$ write
+\[
+\delta_c=\alpha\,\pi(c),\qquad
+\ell_c=\log\frac1{\delta_c},\qquad
+\varepsilon_c=\frac{\ell_c}{n},\qquad
+X_c=n\,\thetahat_n(c);
+\]
+for $c$ with $\pi(c)=0$ every bound below is defined to be $0$.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Binary scores.}
+\[
+\Prb\Big(\forall c\in\Cclass:\ \theta(c)\ge\LCP(X_c,n;\delta_c)\Big)\;\ge\;1-\alpha .
+\]
+Consequently the bound holds at the selected hypothesis, whatever the
+selection rule $\hchat$:
+$\Prb\big(\theta(\hchat)\ge\LCP(X_{\hchat},n;\delta_{\hchat})\big)\ge1-\alpha$.
+\item[\textup{(ii)}] \emph{Scores in $[0,1]$, binary or not.}
+\[
+\Prb\Big(\forall c\in\Cclass:\ \theta(c)\ge\Lkl\big(\thetahat_n(c);\varepsilon_c\big)\Big)\;\ge\;1-\alpha ,
+\]
+and the bound again holds at $\hchat$ for every selection rule.
+\item[\textup{(iii)}] \emph{Ordering.} For binary scores,
+$\LCP(X_c,n;\delta_c)\ge\Lkl(\thetahat_n(c);\varepsilon_c)$ for every $c$.
+\item[\textup{(iv)}] \emph{Relaxations.} For all $q\in[0,1]$ and
+$\varepsilon>0$,
+\begin{align*}
+\Lkl(q;\varepsilon)
+&\;\ge\;q-q\varepsilon-\sqrt{q^2\varepsilon^2+2q(1-q)\varepsilon}\\
+&\;\ge\;q-\sqrt{2q(1-q)\varepsilon}-2q\varepsilon\\
+&\;\ge\;q-\sqrt{2(1-q)\varepsilon}-2\varepsilon ,
+\end{align*}
+and also $\Lkl(q;\varepsilon)\ge q-\sqrt{\varepsilon/2}$.
+\item[\textup{(v)}] \emph{Perfect on the sample.}
+$\Lkl(1;\varepsilon)=e^{-\varepsilon}$ and $\LCP(n,n;\delta)=\delta^{1/n}$.
+Hence, for a hypothesis with $\thetahat_n(c)=1$, the bounds of \textup{(i)}
+and \textup{(ii)} both equal
+$\big(\alpha\,\pi(c)\big)^{1/n}=e^{-\ell_c/n}\ge1-\ell_c/n$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:exact-binomial} is a known tool. Part~(i) is the Occam's razor
+bound in its binomial-tail form \citep[Section~4]{langford2005tutorial}, which
+goes back to \citet{blumer1987occam}, with faithfulness in place of one minus
+the error rate; part~(ii) is its Chernoff--Hoeffding form
+\citep{hoeffding1963probability}; and the last relaxation in~(iv) is the one
+familiar from PAC-Bayesian analysis \citep[compare][]{mcallester2003simplified}. What is
+specific to circuits is its consequence. For a circuit that is perfect on the
+sample the search costs at most $\ell_c/n$, not $\sqrt{\ell_c/n}$. In general, by
+(iii) and (iv), the bound lies below $\thetahat_n(c)$ by at most
+$\sqrt{2\thetahat_n(c)(1-\thetahat_n(c))\,\ell_c/n}+2\thetahat_n(c)\,\ell_c/n$
+and by at most $\sqrt{\ell_c/(2n)}$: of order
+$\sqrt{(1-\thetahat_n(c))\,\ell_c/n}+\ell_c/n$ near $\thetahat_n(c)=1$, and
+Hoeffding's $\sqrt{\ell_c/(2n)}$ near $\thetahat_n(c)=1/2$. The fast rate is a
+property of near-perfect circuits only. With the size-stratified prior of
+Section~\ref{sec:bounds},
+$\ell_c=\log\big((N+1)/\alpha\big)+\log\binom{N}{|c|}$. At $\alpha=0.05$,
+$N=144$ and $n=2000$, a $10$-head circuit that is perfect on the sample is
+certified at $0.9791$ ($\ell_c=42.25$) and a $72$-head one at $0.9488$
+($\ell_c=105.07$); the empirical-Bernstein Occam bound on
+which the first version of this work relied certifies $0.9499$ and $0.8765$ for the same two
+circuits, because its additive term $7(\ell_c+\log2)/(3(n-1))$ exceeds
+$\tfrac73\,\ell_c/n$, whereas the binomial-tail bound gives up less than
+$\ell_c/n$.
+
+\begin{proposition}[What can and cannot be improved]
+\label{prop:exact-tight}
+Let the scores be binary, $n\ge1$ and $\delta,\alpha\in(0,1)$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{For one hypothesis the level is exhausted.} If
+$X\sim\Bin(n,\theta)$ under $\Prb_\theta$, then
+\[
+\sup_{\theta\in[0,1]}\Prb_\theta\big(\theta<\LCP(X,n;\delta)\big)\;=\;\delta .
+\]
+\item[\textup{(b)}] \emph{A perfect score cannot be certified higher.} If
+$L:\{0,\dots,n\}\to[0,1]$ satisfies $\Prb_\theta\big(\theta<L(X)\big)\le\delta$
+for every $\theta\in[0,1]$, then $L(n)\le\delta^{1/n}=\LCP(n,n;\delta)$.
+\item[\textup{(c)}] \emph{Simultaneously the guarantee is conservative, to an
+extent that depends on the dependence between hypotheses.} Let $\pi$ be
+uniform on $m$ hypotheses with a common faithfulness $\theta$. If their scores
+are mutually independent, then
+\[
+\sup_{\theta\in[0,1]}\Prb_\theta\big(\exists c:\ \theta<\LCP(X_c,n;\alpha/m)\big)
+\;=\;1-\Big(1-\frac{\alpha}{m}\Big)^{m}\;\ge\;\alpha-\frac{\alpha^2}{2},
+\]
+and a selection rule that reports a violated hypothesis whenever there is one
+fails to be covered with the same probability. If instead the $m$ hypotheses
+have identical scores, the probability on the left is less than $\alpha/m$ for
+every $\theta$.
+\item[\textup{(d)}] \emph{Under search the price $\log m/n$ is unavoidable.}
+Let the $m$ hypotheses have mutually independent Bernoulli$(\tau_m)$ scores,
+where $\tau_m=(1-2^{-1/m})^{1/n}$. Then every hypothesis has
+\[
+\theta(c)\;=\;\tau_m\;\le\;\exp\Big(-\frac{\log m+\log(1/\log2)}{n}\Big),
+\]
+with probability exactly $1/2$ at least one hypothesis is perfect on the
+sample, and for every lower bound $L$ that is post-selection valid at level
+$\alpha$ (Definition~\ref{def:psv}) and every selection rule $\hchat$,
+$\Prb\big(L(\hchat)>\tau_m\big)\le\alpha$. In particular, if $\alpha<1/2$ and
+$L$ assigns one and the same value $u$ to every hypothesis that is perfect on
+the sample, then $u\le\tau_m$. Theorem~\ref{thm:exact-binomial} with the
+uniform prior assigns the value
+$(\alpha/m)^{1/n}=\exp\big(-(\log m+\log(1/\alpha))/n\big)$.
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:exact-tight} delimits what
+Theorem~\ref{thm:exact-binomial} delivers. Only the binomial inversion for a
+single hypothesis is exact; as a simultaneous statement the theorem is
+conservative, through the union bound and the discreteness of the data. It
+comes close to its level when the hypotheses are independent (the supremum
+in~(c) is $0.0488$ at $\alpha=0.05$ and $m=100$) and can stay far below it when
+they are strongly dependent. At a perfect score, however, nothing better is
+possible: by~(b) no bound that is valid for a single hypothesis certifies more
+than $\delta^{1/n}$, and by~(d) the term $\log m/n$ that a search over $m$
+hypotheses adds to the exponent can be improved at most in the constant that
+accompanies it, $\log(1/\log2)\approx0.37$ in place of $\log(1/\alpha)$.

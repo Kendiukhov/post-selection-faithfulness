@@ -1,0 +1,29 @@
+\subsection{The trial of the published IOI circuit, head by head}
+
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_trials}}
+\caption{Verdicts for the $26$ heads of the published IOI circuit (MLP layers
+always included). Stability: frequency of the head in the top $38$ units of
+attribution patching over $1{,}000$ samples of $100$ discovery prompts.
+Knock-out drop: decrease in decision agreement when the head alone is
+removed. $[A_j,B_j]$: simultaneous $95\%$ bounds on the smallest drop over the
+rivals of the head (the knock-out and three swaps). Verdicts with tolerance
+$0.02$ for decision agreement at the prompt level, with the substitute named
+for replaceable heads; at the template level; and for the logit-difference
+fidelity and top-token scores.}
+\label{tab:trials}
+\end{table}
+
+\subsection{Same-data and fresh-prompt faithfulness: all arms}
+\input{sections/extra_gen}
+
+\subsection{Rival classes and near-best sets}
+\input{sections/extra_rivals}
+
+\subsection{The IOI lattice of functional groups under counterfactual patching}
+\label{app:lattice}
+\input{sections/extra_lattice}
+
+\subsection{Where the truth is known: details}
+\input{sections/extra_truth}

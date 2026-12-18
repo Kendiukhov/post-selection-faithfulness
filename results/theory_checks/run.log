@@ -1,0 +1,64 @@
+[budget] n=60 m=1: uncorrected rule errs 0.050 (exact 0.050); budgeted rule 0.049 (exact 0.050)
+[budget] n=60 m=5: uncorrected rule errs 0.227 (exact 0.226); budgeted rule 0.048 (exact 0.049)
+[budget] n=60 m=20: uncorrected rule errs 0.643 (exact 0.642); budgeted rule 0.047 (exact 0.049)
+[budget] n=60 m=100: uncorrected rule errs 0.995 (exact 0.994); budgeted rule 0.049 (exact 0.049)
+[budget] wrote results/theory_checks/budget.json
+[budget] 1 s
+[wald] 40 cells; Wald and t coverage never exceed 1 - theta^n; lowest Wald coverage 0.049 at theta=0.999, n=50; exact bound always >= 0.95
+[wald] wrote results/theory_checks/wald.json
+[wald] 1 s
+[resolution] 100 cells: n50 / predicted n* between 0.47 and 1.16 (median 0.81); explicit bound / exact n90 between 1.57 and 4.85 (median 2.01)
+[resolution] wrote results/theory_checks/resolution.json
+[resolution] 9 s
+[ties] N=4 extra=0 n=400 theta=0.5: a fixed best circuit is excluded 0.038; a false component is certified 0.129 (per-maximiser threshold), 0.032 (core threshold), 0.032 (all-maximisers threshold); sizes 3.9/4.0/4.0
+[ties] N=8 extra=0 n=400 theta=0.5: a fixed best circuit is excluded 0.029; a false component is certified 0.191 (per-maximiser threshold), 0.034 (core threshold), 0.034 (all-maximisers threshold); sizes 7.7/8.0/8.0
+[ties] N=16 extra=0 n=400 theta=0.5: a fixed best circuit is excluded 0.028; a false component is certified 0.278 (per-maximiser threshold), 0.021 (core threshold), 0.021 (all-maximisers threshold); sizes 15.6/16.0/16.0
+[ties] N=32 extra=0 n=1000 theta=0.5: a fixed best circuit is excluded 0.029; a false component is certified 0.419 (per-maximiser threshold), 0.029 (core threshold), 0.029 (all-maximisers threshold); sizes 31.2/32.0/32.0
+[ties] N=8 extra=0 n=2000 theta=0.9: a fixed best circuit is excluded 0.029; a false component is certified 0.188 (per-maximiser threshold), 0.032 (core threshold), 0.032 (all-maximisers threshold); sizes 7.7/8.0/8.0
+[ties] N=16 extra=0 n=2000 theta=0.9: a fixed best circuit is excluded 0.028; a false component is certified 0.291 (per-maximiser threshold), 0.030 (core threshold), 0.030 (all-maximisers threshold); sizes 15.5/16.0/16.0
+[ties] N=8 extra=56 n=400 theta=0.5: a fixed best circuit is excluded 0.002; a false component is certified 0.020 (per-maximiser threshold), 0.002 (core threshold), 0.001 (all-maximisers threshold); sizes 8.3/9.8/14.0
+[ties] N=16 extra=200 n=1000 theta=0.5: a fixed best circuit is excluded 0.001; a false component is certified 0.035 (per-maximiser threshold), 0.002 (core threshold), 0.001 (all-maximisers threshold); sizes 16.0/16.0/16.0
+[ties] wrote results/theory_checks/ties.json
+[ties] 144 s
+[sizerule] steep n=100: usual rule picks a circuit below the target with probability 0.007; certified rule 0.000
+[sizerule] steep n=400: usual rule picks a circuit below the target with probability 0.000; certified rule 0.000
+[sizerule] steep n=1600: usual rule picks a circuit below the target with probability 0.000; certified rule 0.000
+[sizerule] flat_just_below n=100: usual rule picks a circuit below the target with probability 0.520; certified rule 0.019
+[sizerule] flat_just_below n=400: usual rule picks a circuit below the target with probability 0.410; certified rule 0.018
+[sizerule] flat_just_below n=1600: usual rule picks a circuit below the target with probability 0.269; certified rule 0.007
+[sizerule] non_monotone n=100: usual rule picks a circuit below the target with probability 0.168; certified rule 0.001
+[sizerule] non_monotone n=400: usual rule picks a circuit below the target with probability 0.013; certified rule 0.001
+[sizerule] non_monotone n=1600: usual rule picks a circuit below the target with probability 0.000; certified rule 0.000
+[sizerule] wrote results/theory_checks/sizerule.json
+[sizerule] 9 s
+[templates] prompt-level exact bound, error for new templates up to 0.791 (theta=0.97, icc=1.0, G=8, k=16); template-level bounds: max error kl 0.054, product 0.054
+[templates] wrote results/theory_checks/templates.json
+[templates] 486 s
+[verdicts] K=1 rivals=1 n=2000: family-wise error 0.0010 (limit 0.05)
+[verdicts] K=5 rivals=1 n=2000: family-wise error 0.0005 (limit 0.05)
+[verdicts] K=5 rivals=6 n=2000: family-wise error 0.0005 (limit 0.05)
+[verdicts] K=20 rivals=3 n=5000: family-wise error 0.0000 (limit 0.05)
+[verdicts] K=5 rivals=6 n=500: family-wise error 0.0005 (limit 0.05)
+[verdicts] library function agrees with the direct rule on 60/60 random data sets
+[verdicts] wrote results/theory_checks/verdicts.json
+[verdicts] 415 s
+[anytime] n=400 m=5 theta=0.9: a fixed best circuit is excluded by the leader bet 0.0120, eliminated in the race 0.0140 (limit 0.05)
+[anytime] n=2000 m=5 theta=0.9: a fixed best circuit is excluded by the leader bet 0.0300, eliminated in the race 0.0260 (limit 0.05)
+[anytime] n=2000 m=40 theta=0.9: a fixed best circuit is excluded by the leader bet 0.0320, eliminated in the race 0.0180 (limit 0.05)
+[anytime] n=2000 m=40 theta=0.5: a fixed best circuit is excluded by the leader bet 0.0240, eliminated in the race 0.0180 (limit 0.05)
+[anytime] wrote results/theory_checks/anytime.json
+[anytime] 974 s
+[sets] clear_winner n=300 m=30: size union 10.2 split 6.9 leader 17.5 mcs 29.95 | excludes the best: 0.000 / 0.000 / 0.000 / 0.0
+[sets] clear_winner n=1000 m=30: size union 1.0 split 1.0 leader 2.0 mcs 29.8625 | excludes the best: 0.000 / 0.000 / 0.000 / 0.0
+[sets] clear_winner n=1000 m=200: size union 1.8 split 1.0 leader 29.3 mcs None | excludes the best: 0.000 / 0.000 / 0.000 / None
+[sets] near_ties n=300 m=30: size union 29.2 split 29.1 leader 29.3 mcs 30.0 | excludes the best: 0.007 / 0.025 / 0.025 / 0.0
+[sets] near_ties n=1000 m=30: size union 28.7 split 28.6 leader 29.4 mcs 29.925 | excludes the best: 0.013 / 0.015 / 0.013 / 0.0
+[sets] near_ties n=1000 m=200: size union 193.5 split 188.6 leader 195.7 mcs None | excludes the best: 0.010 / 0.025 / 0.015 / None
+[sets] nested n=300 m=30: size union 12.7 split 11.8 leader 9.1 mcs 29.425 | excludes the best: 0.000 / 0.000 / 0.000 / 0.0
+[sets] nested n=1000 m=30: size union 3.6 split 3.3 leader 2.4 mcs 13.0375 | excludes the best: 0.000 / 0.000 / 0.000 / 0.0
+[sets] nested n=1000 m=200: size union 21.6 split 14.3 leader 8.4 mcs None | excludes the best: 0.000 / 0.000 / 0.000 / None
+[sets] complete_null n=300 m=30: size union 29.4 split 29.2 leader 29.4 mcs 29.9625 | excludes the best: 0.022 / 0.018 / 0.018 / 0.0
+[sets] complete_null n=1000 m=30: size union 29.1 split 28.9 leader 29.3 mcs 30.0 | excludes the best: 0.015 / 0.045 / 0.018 / 0.0
+[sets] complete_null n=1000 m=200: size union 195.9 split 193.3 leader 195.1 mcs None | excludes the best: 0.035 / 0.050 / 0.015 / None
+[sets] wrote results/theory_checks/sets.json
+[sets] 800 s

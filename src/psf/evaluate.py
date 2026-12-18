@@ -1,4 +1,24 @@
-"""Replicate-based evaluation of post-selection bounds on a cached score matrix.
+"""Replicate-based evaluation of post-selection bounds on a cached score matrix
+(driver of the first version).
+
+Status
+------
+This is the driver that produced the stored results of the first version.  An
+independent audit (2026-12-18; ``CHANGELOG.md``, "Corrections to the first
+version") found two defects in the driver itself, and several in the methods it
+runs.  The defaults are unchanged, because the stored results depend on them;
+the corrected behaviour is selected by keyword:
+
+* B6, cluster sampling.  Repeated draws of a template were merged into one
+  cluster and the last cluster was truncated.  Corrected by
+  ``run_replicates(..., cluster_labels="draw")``.
+* B7, restricted selection.  The bootstrap bands were calibrated over every
+  column even when the selection rule could choose only some of them.
+  Corrected by ``default_methods(..., band_columns="feasible")``.
+
+Of the methods in :func:`default_methods`, ``split`` (B4), ``conditional`` and
+``hybrid`` (B1-B3) and ``boot-max-cluster`` (B5) have known defects and emit
+:class:`psf.bounds.KnownDefectWarning` when they run.
 
 The design that makes every number in the paper exact:
 
@@ -39,9 +59,15 @@ __all__ = ["MethodSpec", "default_methods", "Selection", "run_replicates", "summ
 
 @dataclass
 class Selection:
-    """How the practitioner picks a circuit to report."""
+    """How the practitioner picks a circuit to report.
 
-    kind: str = "argmax"  # "argmax" | "argmax_size_le" | "argmax_within"
+    ``kind`` is ``"argmax"`` (best of all columns) or ``"argmax_size_le"`` (best
+    of the columns with ``sizes <= max_size``).  The first version also named a
+    kind ``"argmax_within"``, which was never implemented and raises
+    ``ValueError``.
+    """
+
+    kind: str = "argmax"  # "argmax" | "argmax_size_le"
     max_size: Optional[int] = None
     sizes: Optional[np.ndarray] = None
 
@@ -66,11 +92,36 @@ class Selection:
 
 @dataclass
 class MethodSpec:
+    """One method of the comparison.
+
+    ``valid`` records what the FIRST VERSION claimed (it is written to the
+    stored results as ``claims_validity`` and is therefore left as it was).
+    ``known_defect`` names the audit item(s) that refute the claim, or is
+    ``None``.
+    """
+
     name: str
     fn: Callable  # (S, alpha, ctx) -> (lcb_vector, selected_or_None)
     internal_selection: bool = False
-    valid: bool = True  # whether the method claims post-selection validity
+    valid: bool = True  # whether the first version claimed post-selection validity
     needs: tuple[str, ...] = ()
+    known_defect: Optional[str] = None  # audit item(s) refuting the claim, if any
+
+
+_DEFECT_BAND_COLUMNS = (
+    "default_methods(band_columns='all'), the behaviour of the first version and the "
+    "default, calibrates the bootstrap band over every column although the selection rule "
+    "can choose only some of them (audit item B7): the band is valid but wider than the "
+    "declared selection requires, and comparisons between bands are confounded by columns "
+    "that cannot be selected. Pass band_columns='feasible' to calibrate over the columns "
+    "the rule can choose."
+)
+_DEFECT_CLUSTER_LABELS = (
+    "run_replicates(scheme='cluster', cluster_labels='pool'), the behaviour of the first "
+    "version and the default, merges repeated draws of a template into one cluster and "
+    "truncates the last cluster (audit item B6): a replicate of 30 draws from 30 templates "
+    "has about 19 distinct clusters. Pass cluster_labels='draw' for one cluster per draw."
+)
 
 
 def default_methods(
@@ -80,8 +131,65 @@ def default_methods(
     lo: float = 0.0,
     hi: float = 1.0,
     include: Optional[Sequence[str]] = None,
+    band_columns: str = "all",
 ) -> list[MethodSpec]:
-    """The standard comparison set used throughout the paper."""
+    """The comparison set of the first version.
+
+    Methods with a known defect (audit of 2026-12-18; each emits
+    :class:`psf.bounds.KnownDefectWarning` when it runs):
+
+    ``split``             ``t`` interval on the held-out half; invalid for
+                          scores near 0 or 1 (B4).  ``split-eb`` is valid.
+    ``conditional``       returns ``point - 5`` (B1, B2).
+    ``hybrid``            returns a two-sided ``1 - beta`` band limit (B1-B3).
+    ``boot-max-cluster``  wild cluster bootstrap; under-covers for skewed
+                          scores (B5).
+
+    ``naive`` is the invalid baseline.  ``MethodSpec.valid`` still records what
+    the first version claimed; ``MethodSpec.known_defect`` names the audit
+    items.  For the corrected procedures see :mod:`psf.exact`.
+
+    ``band_columns`` (audit item B7) decides over which columns the bootstrap
+    bands (``boot-max``, ``boot-floored``, ``boot-max-cluster``) are calibrated
+    when the selection rule is restricted, e.g. ``Selection("argmax_size_le")``:
+
+    ``"all"`` (default)  every column of the score matrix.  This is the
+        behaviour of the first version and it stays the default because stored
+        results depend on it (the size-constrained rows of
+        ``results/ioi/ioi_analysis.json`` and ``results/tiny/tiny_analysis.json``
+        and the whole cluster section of the former).  The band is valid but
+        wider than the declared selection requires, and the first paper's
+        comparison of the i.i.d. and cluster bands under template sampling was
+        confounded by it: on one IOI sample the 0.95 critical value was 5.00
+        over all 840 columns and 3.09 over the 186 columns of size at most 8;
+        the i.i.d. band, stored as covering 0.997, 0.997 and 0.954 under
+        template sampling, covers 0.945 at n = 1000 and 0.860 at n = 2000 when
+        it is calibrated over the feasible columns.  Emits
+        :class:`psf.bounds.KnownDefectWarning` when the selection is restricted.
+    ``"feasible"``       only the columns the selection rule can choose
+        (corrected).  Columns outside that set get no bound (``nan``).  With an
+        unrestricted selection the two settings coincide.
+
+    The union and Occam bounds are not affected: their multiplicity is the
+    ``family_size`` or ``log_prior`` that the caller declares.
+    """
+    if band_columns not in ("all", "feasible"):
+        raise ValueError("band_columns must be 'all' or 'feasible'")
+
+    def _band(S, ctx, band_fn):
+        """Apply ``band_fn(X) -> (lcb, q)`` to the columns chosen by ``band_columns``."""
+        m = S.shape[1]
+        sel = ctx.get("selection")
+        mask = None if sel is None else np.asarray(sel.mask(m), dtype=bool)
+        if mask is None or mask.all():
+            return band_fn(S)
+        if band_columns == "all":
+            B._warn_known_defect(_DEFECT_BAND_COLUMNS, stacklevel=4)
+            return band_fn(S)
+        sub, q = band_fn(S[:, mask])
+        lcb = np.full(m, np.nan)
+        lcb[mask] = sub
+        return lcb, q
 
     def naive(S, alpha, ctx):
         return B.naive_lcb(S, alpha), None
@@ -99,16 +207,16 @@ def default_methods(
         return B.occam_lcb(S, log_prior, alpha, lo, hi), None
 
     def boot_max(S, alpha, ctx):
-        lcb, q = B.bootstrap_max_lcb(
-            S, alpha, n_boot=n_boot, seed=ctx["seed"], return_q=True
-        )
+        lcb, q = _band(S, ctx, lambda X: B.bootstrap_max_lcb(
+            X, alpha, n_boot=n_boot, seed=ctx["seed"], return_q=True
+        ))
         ctx["qhat"] = q
         return lcb, None
 
     def boot_max_cluster(S, alpha, ctx):
-        lcb, q = B.cluster_bootstrap_max_lcb(
-            S, ctx["clusters"], alpha, n_boot=n_boot, seed=ctx["seed"], return_q=True
-        )
+        lcb, q = _band(S, ctx, lambda X: B.cluster_bootstrap_max_lcb(
+            X, ctx["clusters"], alpha, n_boot=n_boot, seed=ctx["seed"], return_q=True
+        ))
         ctx["qhat_cluster"] = q
         return lcb, None
 
@@ -127,19 +235,19 @@ def default_methods(
         return res.lcb_selected, res.selected
 
     def split(S, alpha, ctx):
-        # asymptotic t-interval on the held-out half: the like-for-like
-        # comparison with the (also asymptotic) bootstrap band
+        # t-interval on the held-out half: the first paper's ``split``.
+        # KNOWN DEFECT (audit item B4): invalid for scores near 0 or 1.
         return _split(S, alpha, ctx, "normal")
 
     def split_eb(S, alpha, ctx):
-        # finite-sample version of the same idea
+        # finite-sample version of the same idea (valid)
         return _split(S, alpha, ctx, "empirical_bernstein")
 
     def floored(S, alpha, ctx):
-        lcb, q = B.floored_bootstrap_lcb(
-            S, alpha, family_size=family_size, n_boot=n_boot, seed=ctx["seed"],
+        lcb, q = _band(S, ctx, lambda X: B.floored_bootstrap_lcb(
+            X, alpha, family_size=family_size, n_boot=n_boot, seed=ctx["seed"],
             lo=lo, hi=hi, return_q=True,
-        )
+        ))
         return lcb, None
 
     def conditional(S, alpha, ctx):
@@ -163,11 +271,13 @@ def default_methods(
         MethodSpec("occam", occam, needs=("log_prior",)),
         MethodSpec("boot-max", boot_max),
         MethodSpec("boot-floored", floored),
-        MethodSpec("boot-max-cluster", boot_max_cluster, needs=("clusters",)),
-        MethodSpec("split", split, internal_selection=True),
+        MethodSpec("boot-max-cluster", boot_max_cluster, needs=("clusters",),
+                   known_defect="B5"),
+        MethodSpec("split", split, internal_selection=True, known_defect="B4"),
         MethodSpec("split-eb", split_eb, internal_selection=True),
-        MethodSpec("conditional", conditional, internal_selection=True),
-        MethodSpec("hybrid", hybrid, internal_selection=True),
+        MethodSpec("conditional", conditional, internal_selection=True,
+                   known_defect="B1, B2"),
+        MethodSpec("hybrid", hybrid, internal_selection=True, known_defect="B1, B2, B3"),
     ]
     if log_prior is None:
         specs = [s for s in specs if s.name != "occam"]
@@ -192,6 +302,17 @@ def _draw_indices(
     clusters: Optional[np.ndarray],
     n_clusters_draw: Optional[int],
 ) -> np.ndarray:
+    """Row indices of one analysis sample (sampler of the first version).
+
+    KNOWN DEFECT of the ``"cluster"`` scheme (audit item B6).  ``G`` clusters
+    are drawn with replacement, but only row indices are returned, so the caller
+    can label a row only by its cluster in the pool: two draws of the same
+    template become one cluster in the analysis.  Each draw contributes
+    ``ceil(n / G)`` rows and the concatenation is cut to ``n``, which shortens
+    the last cluster (14 rows instead of 34 for n = 1000, G = 30).  The function
+    is unchanged because the stored cluster results of the first version were
+    produced with it; :func:`_draw_cluster_sample` is the corrected sampler.
+    """
     if scheme == "iid":
         return rng.integers(0, N, size=n)
     if scheme == "cluster":
@@ -209,6 +330,43 @@ def _draw_indices(
     raise ValueError(scheme)
 
 
+def _draw_cluster_sample(
+    n: int,
+    rng: np.random.Generator,
+    clusters: np.ndarray,
+    n_clusters_draw: Optional[int],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Corrected cluster sampler (audit item B6): ``(row indices, draw ids)``.
+
+    ``G`` clusters are drawn with replacement from the clusters of the pool, as
+    in the first version, and rows are drawn with replacement within each.  Two
+    things differ from :func:`_draw_indices`:
+
+    * every draw is its own cluster in the analysis (``draw ids`` run from 0 to
+      ``G - 1``).  A template drawn twice is two independent sampling units of
+      the design "templates i.i.d., then prompts within a template", exactly as
+      two templates of a real study are;
+    * the ``n`` rows are spread over the draws as evenly as possible (sizes
+      differ by at most one), so no cluster is truncated.
+
+    When ``G`` divides ``n`` the random stream is consumed exactly as in
+    :func:`_draw_indices`, so the two samplers return the same rows and differ
+    only in the labels.  If ``n < G`` only the first ``n`` draws receive a row.
+    """
+    clusters = np.asarray(clusters)
+    uniq = np.unique(clusters)
+    members = {u: np.flatnonzero(clusters == u) for u in uniq}
+    G = n_clusters_draw or uniq.size
+    chosen = rng.choice(uniq, size=G, replace=True)
+    base, extra = divmod(n, G)
+    rows, labels = [], []
+    for k, g in enumerate(chosen):
+        size = base + (1 if k < extra else 0)
+        rows.append(rng.choice(members[g], size=size, replace=True))
+        labels.append(np.full(size, k, dtype=np.int64))
+    return np.concatenate(rows), np.concatenate(labels)
+
+
 def run_replicates(
     S_pool: Optional[np.ndarray],
     n: int,
@@ -223,6 +381,7 @@ def run_replicates(
     theta: Optional[np.ndarray] = None,
     progress: bool = False,
     sampler: Optional[Callable[[int, np.random.Generator], np.ndarray]] = None,
+    cluster_labels: str = "pool",
 ) -> dict:
     """Run ``R`` independent analyses and record what each method reports.
 
@@ -232,9 +391,32 @@ def run_replicates(
     Sampling on the fly avoids materialising a pool, which matters when the
     hypothesis class is large.
 
+    ``cluster_labels`` (audit item B6) is used only with ``scheme="cluster"`` and
+    decides which cluster labels the methods receive:
+
+    ``"pool"`` (default)  the cluster ids of the pool.  This is the behaviour of
+        the first version and it stays the default because the stored cluster
+        results (``results/ioi/ioi_analysis.json``, section ``cluster``) were
+        produced with it.  It is a bug: clusters are drawn with replacement, so
+        two draws of the same template are merged into one cluster, and the
+        last cluster is truncated.  With 30 draws from 30 templates a replicate
+        has about 19 distinct clusters, not 30, and the cluster band is wider
+        than the design warrants (mean width 0.102 against 0.072 at n = 1000
+        and 0.085 against 0.058 at n = 2000 in the audit, 200 replications).
+        Emits :class:`psf.bounds.KnownDefectWarning`.
+    ``"draw"``            one cluster per draw, with the ``n`` instances spread
+        evenly over the draws (corrected; :func:`_draw_cluster_sample`).
+
     Returns a dict of arrays, all of shape ``(R,)`` per method, plus the shared
     per-replicate quantities (selected index, point estimate, optimism).
     """
+    if cluster_labels not in ("pool", "draw"):
+        raise ValueError("cluster_labels must be 'pool' or 'draw'")
+    if sampler is None and scheme == "cluster":
+        if clusters is None:
+            raise ValueError("scheme='cluster' needs the cluster labels of the pool")
+        if cluster_labels == "pool":
+            B._warn_known_defect(_DEFECT_CLUSTER_LABELS)
     if sampler is not None:
         if theta is None:
             raise ValueError("theta must be supplied when sampling on the fly")
@@ -279,6 +461,10 @@ def run_replicates(
         if sampler is not None:
             S = np.asarray(sampler(n, rng), dtype=np.float64)
             cl = None
+        elif scheme == "cluster" and cluster_labels == "draw":
+            # corrected sampler (audit item B6): one cluster per draw
+            idx, cl = _draw_cluster_sample(n, rng, clusters, n_clusters_draw)
+            S = S_pool[idx].astype(np.float64)
         else:
             idx = _draw_indices(N, n, rng, scheme, clusters, n_clusters_draw)
             S = S_pool[idx].astype(np.float64)
@@ -321,6 +507,7 @@ def run_replicates(
         "scheme": scheme,
         "theta_star": theta_star,
         "seed": seed,
+        "cluster_labels": cluster_labels if (sampler is None and scheme == "cluster") else None,
     }
     return out
 

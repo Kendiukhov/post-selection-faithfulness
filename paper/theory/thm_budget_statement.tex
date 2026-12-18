@@ -1,0 +1,508 @@
+% ===========================================================================
+% Sections G and H: a budget inequality for certificates after search, and
+% what a normal-theory interval cannot do near the boundary.
+% STATEMENTS for the main text.
+%
+% Proofs, the lemma they rest on and further remarks are in
+% paper/theory/thm_budget_proof.tex.
+%
+% Source: notes/theory_v3.md, Sections G and H, in the version corrected by
+% the referee. Changes with respect to the notes: a certifying procedure is
+% defined precisely (range of L, randomisation, `no certificate', validity
+% and product-validity); G.1 is stated and proved with L >= tau_c; G.2(1)
+% has the two-sided constraint; G.2(2) is confined to the near-tie
+% configuration; the claims `no valid procedure can do better on all needles
+% at once' and `complete class' of G.2(3) are false and are NOT typeset: they
+% are replaced by the attainment statement, two sharpness examples and a
+% statement of what the budget does not say; the thresholds of G.2(4) name
+% their priors and come with the selection caveat; H is a remark with
+% citations, restricted to binary scores, with an equality case, the
+% Clopper--Pearson optimality statement and a table for the Wilson,
+% Agresti--Coull and floored bounds.
+%
+% Notation that differs from the notes: the needle vector is tau = (tau_c)
+% (the notes use t, which is needed for Student's t in the last remark), and
+% tau_c^n is written out (the notes use q_c; q is Student's quantile below);
+% the family of bounds is L(c) and the reported certificate is L; the
+% threshold for the held-out fraction is h*(c) (the notes use f*, but f is
+% the SELECTION fraction in Section "Bounds that survive the search" (d));
+% the code length is lambda_c = log(1/pi(c)) (the notes use l_c, which is
+% log(1/(alpha pi(c))) in Theorem thm:exact-binomial).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   def:budget-procedure  Definition   (certifying procedure, product-validity,
+%                                       needle configuration)
+%   prop:budget-needle    Proposition  (G.1 and G.2(1): the needle budget)
+%   eq:budget-needle, eq:budget-power  its two displays
+%   rem:budget-uniform    Remark       (G.2(2) uniform search; Sidak form)
+%   eq:budget-uniform, eq:budget-sidak its two displays
+%   rem:budget-attain     Remark       (G.3(a): attainment by the Occam bound)
+%   eq:budget-attain                   its display
+%   rem:budget-sharp      Remark       (G.3(b),(c): how sharp the budget is)
+%   rem:budget-scope      Remark       (G.3(d): what the budget does not say)
+%   rem:budget-holdout    Remark       (G.4: when to hold out)
+%   eq:budget-threshold                its display
+%   rem:budget-boundary   Remark       (H.1: normal-theory bounds near 1)
+% Labels used from elsewhere:
+%   sec:setup   (defined both in paper/body.tex and in paper/sections/setup.tex;
+%                no other label of the body is used, so that the file can be
+%                input into either version of the paper);
+%   def:exact-bounds, thm:exact-binomial, prop:exact-tight
+%                                                (thm_exact_statement.tex);
+%   thm:template-search                          (thm_templates_statement.tex);
+%   app:budget, app:budget-boundary, lem:budget-conditional,
+%   rem:budget-measure, rem:budget-literature, rem:budget-floor
+%                                                (thm_budget_proof.tex).
+% Citation keys: langford2005tutorial, blumer1987occam, clopper1934use,
+%   cover2006elements, hanley1983nothing, brown2001interval  (in the agreed
+%   list or already used in paper/theory); spjotvoll1972optimality,
+%   sidak1967rectangular, mcallester1999some, langford2004computable,
+%   kaariainen2005comparison, agresti1998approximate, newcombe1998two,
+%   wilson1927probable, buehler1957confidence  (NOT in the agreed list: the
+%   referee asks for these attributions; bibliography entries must be added).
+% Numbers that differ from the referee's text (recomputed exactly when this
+%   file was typeset; the referee's values came from a grid or a simulation):
+%   floored t bound, infimum of the coverage at n = 250: 0.744 (not 0.750);
+%   Wilson, coverage just below l_1 at n = 1000: 0.9329 (not 0.9330);
+%   Agresti--Coull, infimum over [0.5,1): 0.943 and 0.947 (not 0.9435, 0.9468);
+%   hold-out at its own near tie, m = 50, n = 200: 0.369 (not 0.368).
+% Statements that differ from the referee's text (each is the version that
+%   is proved in thm_budget_proof.tex):
+%   - G.3(a), `no single procedure attains two different maximal vectors':
+%     false for vectors with sum tau_c^n = alpha (the m = 2 procedure of
+%     rem:budget-sharp(b) serves two of them); typeset as the product
+%     condition that eq:budget-sidak gives for the componentwise maximum.
+%   - G.3(c), `the undetermined part of the frontier is 2e-4': typeset as
+%     1.0e-4 for sure certificates (Bonferroni against Sidak) and 2.0e-4 for
+%     power 1 - alpha (Bonferroni against eq:budget-uniform).
+%   - G.4, the cap alpha^(1-n/n_h)/m on the power of hold-out: it bounds the
+%     AVERAGE over the m needles (G.1 bounds a sum), not each needle.
+%   - H.1(b): the condition is max_{x<n} L(x) <= theta < l_1 (for the t bound:
+%     theta >= 1-(1+q)/n), not theta >= 1-1/n; with the latter the example
+%     theta = 0.9978, n = 1000 would not be covered, although it is exact.
+%   - `admissible' is not used (it has a decision-theoretic meaning).
+% ===========================================================================
+
+\begin{definition}[Certifying procedures, product-validity and needle configurations]
+\label{def:budget-procedure}
+Let the scores be binary and let $S=(S_{ic})$, $S_{ic}=\varphi(c;Z_i)$, be the
+$n\times m$ score matrix (Section~\ref{sec:setup}). Its rows are i.i.d.\
+draws from a law $R$ on $\{0,1\}^{\Cclass}$, under which hypothesis $c$ has
+faithfulness $\theta_R(c)=R\{x:\ x_c=1\}$. A \emph{certifying procedure} is a
+pair $(\hchat,L)$ of a selected hypothesis $\hchat\in\Cclass$ and a
+certificate $L\in[0,1]$, read as the claim $\theta(\hchat)\ge L$, both
+measurable functions of $(S,U)$, where $U$ is a randomisation variable that is
+independent of $S$ and has the same law under every $R$. The value $L=0$
+means `no certificate': it is never a false claim, so procedures that
+sometimes decline to certify are included. Let $\Prb_R$
+denote the joint law of $(S,U)$. The procedure is \emph{valid at level
+$\alpha$ over a family $\mathcal F$ of laws} if
+\[
+\Prb_R\big(L>\theta_R(\hchat)\big)\;\le\;\alpha
+\qquad\text{for every }R\in\mathcal F .
+\]
+It is \emph{valid at level $\alpha$} if this holds for the family of all laws
+on $\{0,1\}^{\Cclass}$, and \emph{product-valid at level $\alpha$} if it holds
+for the family of all product laws with means in $(0,1)$, that is, whenever
+the $m$ hypotheses have mutually independent scores. A valid procedure is
+product-valid.
+
+For $\tau=(\tau_c)_{c\in\Cclass}\in[0,1]^{\Cclass}$ let $Q_\tau$ be the
+product law with means $\tau_c$, and write $\Prb_\tau$ for $\Prb_{Q_\tau}$.
+Let $A_c$ be the event that $c$ is \emph{perfect on the sample}, that is,
+$S_{ic}=1$ for $i=1,\dots,n$; thus $\Prb_\tau(A_c)=\tau_c^{\,n}$. For
+$c\in\Cclass$ let $\tau^{(c)}$ be the vector $\tau$ with its $c$-th coordinate
+replaced by $1$, and put $\Prb_{c,\tau}=\Prb_{\tau^{(c)}}$. Under
+$\Prb_{c,\tau}$ hypothesis $c$ succeeds on every intervention and has
+faithfulness $1$, while the other hypotheses have mutually independent scores
+and faithfulness $\tau_{c'}$, $c'\ne c$. We call $\Prb_{c,\tau}$ the
+\emph{$\tau$-configuration with needle $c$}. When $\tau_c>0$ it is the
+conditional law of $(S,U)$ under $\Prb_\tau$ given $A_c$
+(Lemma~\ref{lem:budget-conditional} in Appendix~\ref{app:budget}).
+\end{definition}
+
+If a family of bounds $L(\cdot)$ is post-selection valid, that is, valid at
+$\hchat$ for every selection rule $\hchat$, whatever the law of the scores,
+then $(\hchat,L(\hchat))$ is a valid certifying procedure for every selection
+rule; this covers the simultaneous bounds of Theorem~\ref{thm:exact-binomial}
+and sample splitting with an exact bound on the held-out part
+(Remark~\ref{rem:budget-holdout}). A certifying procedure is asked for less, a
+guarantee for
+the one hypothesis it reports, and product-validity asks for less still. A
+limit that holds for product-valid procedures therefore binds all the others,
+and knowing that the hypotheses are independent does not relax it. In a needle
+configuration every rival of the needle sits exactly at its own value
+$\tau_{c'}$: it is a near tie, not a typical configuration, and the results
+below must be read accordingly.
+
+\begin{proposition}[{Needle budget; extends \citet[Theorem~4.4]{langford2005tutorial}}]
+\label{prop:budget-needle}
+Let $(\hchat,L)$ be a certifying procedure that is product-valid at level
+$\alpha\in(0,1)$.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Budget.} For every $\tau\in(0,1]^{\Cclass}$,
+\begin{equation}
+\label{eq:budget-needle}
+\sum_{c\in\Cclass}\tau_c^{\,n}\;\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)
+\;\le\;\alpha ,
+\end{equation}
+and a fortiori the same holds with $L>\tau_c$ in place of $L\ge\tau_c$.
+\item[\textup{(ii)}] \emph{Budget with power.} Let $\tau\in(0,1]^{\Cclass}$
+and $\beta\in[0,1)$. If
+$\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)\ge1-\beta$ for every
+$c\in\Cclass$, then
+\begin{equation}
+\label{eq:budget-power}
+(1-\beta)\sum_{c\in\Cclass}\tau_c^{\,n}
+\;\le\;\min\Big\{\alpha,\ 1-\prod_{c\in\Cclass}\big(1-\tau_c^{\,n}\big)\Big\}.
+\end{equation}
+In particular $\sum_{c}\tau_c^{\,n}\le\alpha/(1-\beta)$, and $\beta>0$ as soon
+as $m\ge2$.
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:budget-needle} is a budget. Certifying the value
+$\tau_c$ for a circuit that is perfect on the sample costs $\tau_c^{\,n}$, and
+a procedure that finds and certifies every needle with probability $1-\beta$
+has $\alpha/(1-\beta)$ to spend; the second term of the minimum is not
+statistical (only one hypothesis can be selected when several are perfect)
+and forces $1-\beta\le0.9875$ for $m=2$ and $0.9754$ for $m=840$ when
+$\tau_c^{\,n}=\alpha/m$ and $\alpha=0.05$. The least favourable law $Q_\tau$,
+with independent hypotheses that each sit at their certified value, is the one
+\citet[Theorem~4.4]{langford2005tutorial} uses to show that the Occam bound
+itself cannot be improved; the proposition extends his argument from that
+bound to an arbitrary pair of a selection rule and a certificate, randomised
+or not and free to use all columns, and makes the trade-off with the power
+explicit. The proof is a two-line change of measure of the kind used for
+error budgets in multiple testing \citep{spjotvoll1972optimality}, and for
+$m=1$ part~(i) is the classical fact that no valid bound exceeds
+$\alpha^{1/n}$ on all-success data (Proposition~\ref{prop:exact-tight}(b);
+Remark~\ref{rem:budget-measure} and Remark~\ref{rem:budget-literature} in
+Appendix~\ref{app:budget}).
+
+\begin{remark}[{Uniform search and sure certificates: the rule of three plus $\log m$; after \citet{blumer1987occam} and \citet[Theorem~4.4]{langford2005tutorial}}]
+\label{rem:budget-uniform}
+Let $(\hchat,L)$ be product-valid at level $\alpha\in(0,1)$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Uniform search.} If the hypothesis of
+Proposition~\ref{prop:budget-needle}(ii) holds with $\tau_c=\tau_0$ for every
+$c$, then
+\begin{equation}
+\label{eq:budget-uniform}
+\tau_0\;\le\;\Big(\frac{\alpha}{m(1-\beta)}\Big)^{1/n}\;=\;e^{-x},
+\qquad
+x=\frac1n\log\frac{m(1-\beta)}{\alpha} ,
+\end{equation}
+and therefore $1-\tau_0\ge1-e^{-x}\ge x-x^2/2$ whenever $m(1-\beta)>\alpha$.
+This is `the rule of three plus $\log m$', in the near-tie configuration in
+which all $m-1$ rivals of the needle also have faithfulness $\tau_0$.
+\item[\textup{(b)}] \emph{Sure certificates.} Let $\tau\in(0,1]^{\Cclass}$ and
+suppose that, under every product law with means in $(0,1)$, almost surely
+$L\ge\tau_{\hchat}$ whenever at least one hypothesis is perfect on the sample.
+This is the case when the procedure then selects a perfect hypothesis and
+reports for it a bound $L(c)$ that is a deterministic function of column $c$
+alone, $\tau_c$ being the value of $L(c)$ on a perfect column. Then
+\begin{equation}
+\label{eq:budget-sidak}
+\prod_{c\in\Cclass}\big(1-\tau_c^{\,n}\big)\;\ge\;1-\alpha ,
+\qquad\text{hence}\qquad
+\sum_{c\in\Cclass}\tau_c^{\,n}\;\le\;\log\frac{1}{1-\alpha}\;\le\;\frac{\alpha}{1-\alpha} ,
+\end{equation}
+and $\tau_0\le\big(1-(1-\alpha)^{1/m}\big)^{1/n}$ if all $\tau_c$ are equal to
+$\tau_0$. At $\alpha=0.05$ the two bounds on the sum are $0.0513$ and
+$0.0526$.
+\end{enumerate}
+\end{remark}
+
+At $\alpha=0.05$, $\log(1/\alpha)=3.00$ and
+$x=\big(3.00+\log m-\log(1/(1-\beta))\big)/n$. Neither part is new. The value
+$(\alpha/m)^{1/n}$, which is attained (Remark~\ref{rem:budget-attain}), is the
+Occam bound of \citet{blumer1987occam} for a hypothesis that is consistent
+with the sample; the product form \eqref{eq:budget-sidak} is the computation
+in the proof of \citet[Theorem~4.4]{langford2005tutorial}, with the arithmetic
+of \citet{sidak1967rectangular}, and it already appears in this paper as
+Proposition~\ref{prop:exact-tight}(c)--(d) and, for templates, as
+Theorem~\ref{thm:template-search}(iii). Part~(a) is not a ceiling on what a
+search over $m$ hypotheses can certify for a perfect circuit: it holds only
+when every rival also sits at $\tau_0$ (Remark~\ref{rem:budget-scope}).
+
+\begin{remark}[{Attainment: the prior-weighted binomial-tail bound of \citet[Theorem~4.1]{langford2005tutorial}}]
+\label{rem:budget-attain}
+Let $\tau\in(0,1)^{\Cclass}$ satisfy $\sum_{c}\tau_c^{\,n}\le\alpha$. Then
+$\pi(c)=\tau_c^{\,n}/\alpha$ is a sub-probability on $\Cclass$, and
+Theorem~\ref{thm:exact-binomial}(i) with this prior gives the bounds
+$L(c)=\LCP\big(X_c,n;\alpha\pi(c)\big)$, $X_c=n\,\thetahat_n(c)$, which hold
+simultaneously with probability at least $1-\alpha$ under every law. Let
+$\hchat$ be the hypothesis of largest
+prior among those that are perfect on the sample (ties are broken by a fixed
+order, and any fixed rule is used if none is perfect), and let $L=L(\hchat)$.
+Then $(\hchat,L)$ is valid at level $\alpha$; $L(c)=\tau_c$ exactly on $A_c$,
+whatever the other columns are; and for every $c\in\Cclass$
+\begin{equation}
+\label{eq:budget-attain}
+\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)
+\;\ge\;\prod_{c'\ne c}\big(1-\tau_{c'}^{\,n}\big)
+\;\ge\;1-\alpha\big(1-\pi(c)\big)\;>\;1-\alpha .
+\end{equation}
+Each vector $\tau$ needs its own prior. A product-valid procedure that serves
+two vectors $\tau$ and $\tau'$ at once, in the sense that it selects a perfect
+hypothesis whenever there is one and that its certificate for a perfect
+hypothesis $c$ is surely at least $\max\{\tau_c,\tau'_c\}$, must satisfy
+$\prod_c\big(1-\max\{\tau_c,\tau'_c\}^{n}\big)\ge1-\alpha$ by
+\eqref{eq:budget-sidak}; this is impossible whenever
+$\sum_c\max\{\tau_c,\tau'_c\}^{n}>\log\big(1/(1-\alpha)\big)$. With the
+`code lengths' $\lambda_c=\log\big(1/\pi(c)\big)=n\log(1/\tau_c)-\log(1/\alpha)$,
+in nats, the budget of Proposition~\ref{prop:budget-needle}(ii) reads
+$\sum_c e^{-\lambda_c}\le1/(1-\beta)$, and every vector with
+$\sum_c e^{-\lambda_c}\le1$ is attained: a Kraft inequality
+\citep[Theorem~5.2.1]{cover2006elements} up to the factor $1/(1-\beta)$.
+\end{remark}
+
+Nothing in Remark~\ref{rem:budget-attain} is new: the bound is that of
+\citet[Theorem~4.1]{langford2005tutorial}, after \citet{blumer1987occam} and
+\citet{mcallester1999some}, and its reading as a description length is his
+Section~4.3. Together with Proposition~\ref{prop:budget-needle} it gives the
+summary we shall use: \emph{at a near tie, no product-valid procedure with
+power $1-\beta$ certifies a vector with
+$\sum_c\tau_c^{\,n}>\alpha/(1-\beta)$, and the prior-weighted bounds reach
+every vector with $\sum_c\tau_c^{\,n}\le\alpha$ with power above $1-\alpha$;
+the choice of a prior is the choice of how to spend that budget at near
+ties.} Pre-registration (a point mass), a uniform search ($\pi(c)=1/m$) and
+the size-stratified prior over the subsets of $N$ components,
+$\pi(c)=\big[(N+1)\binom{N}{|c|}\big]^{-1}$, are three such choices.
+
+\begin{remark}[How sharp the budget is]
+\label{rem:budget-sharp}
+Two examples show how much room Proposition~\ref{prop:budget-needle} leaves.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{The factor $1/(1-\beta)$ cannot be removed.} Fix
+$k\in\{1,\dots,m\}$. Before seeing the data draw a uniformly random set $J$ of
+$k$ hypotheses, use the bounds $L(c)=\LCP(X_c,n;\alpha/k)$ for $c\in J$,
+select the first hypothesis of $J$, in a fixed order, that is perfect on the
+sample (the first element of $J$ if none is), and report $L=L(\hchat)$. This
+procedure is valid at level $\alpha$. For $\tau_c=(\alpha/k)^{1/n}$, all $c$,
+it has $\sum_c\tau_c^{\,n}=m\alpha/k$ and
+\[
+\frac{k}{m}\,(1-\alpha)\;\le\;\frac{k}{m}\Big(1-\frac{\alpha}{k}\Big)^{k-1}
+\;\le\;\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)\;\le\;\frac{k}{m}
+\]
+for every $c$. With $1-\beta$ the smallest of these $m$ probabilities,
+$(1-\alpha)\,\alpha/(1-\beta)\le\sum_c\tau_c^{\,n}\le\alpha/(1-\beta)$. For
+$k=1$, a hypothesis pre-registered at random, \eqref{eq:budget-needle} holds
+with equality.
+\item[\textup{(b)}] \emph{The condition $\sum_c\tau_c^{\,n}\le\alpha$ is not
+the exact frontier.} Let $m=2$ and $l\in(0,1)$, and certify $l$ for a
+hypothesis that is perfect on the sample and nothing otherwise: $\hchat$ is a
+perfect hypothesis whenever there is one, and $L=l\,\ind\{A_{\hchat}\}$. This
+procedure is valid at level $\alpha$ if and only if
+\[
+2\,l^{\,n}-\big(\max\{2l-1,0\}\big)^{n}\;\le\;\alpha ,
+\]
+which allows $2\,l^{\,n}>\alpha$ as soon as $(\alpha/2)^{1/n}>1/2$, that is,
+for $n\ge6$ at $\alpha=0.05$. For $n=20$ and $\alpha=0.05$ the largest such
+$l$ is $0.831794$, with $l^{\,n}=0.025137$ and $2\,l^{\,n}=0.050274$, against
+$(\alpha/2)^{1/n}=0.831567$ for the uniform prior. For every $m$ and every
+$\tau\in(0,1]^{\Cclass}$, the procedure that certifies $\tau_c$ for a perfect
+hypothesis $c$ and nothing otherwise ($\hchat$ perfect whenever some
+hypothesis is, $L=\tau_{\hchat}\,\ind\{A_{\hchat}\}$) is product-valid at
+level $\alpha$ if and only if $\prod_c(1-\tau_c^{\,n})\ge1-\alpha$. Hence, for
+certificates that are sure on a perfect column, the set of vectors $\tau$ that
+a valid procedure can certify lies between $\sum_c\tau_c^{\,n}\le\alpha$,
+which always suffices (Remark~\ref{rem:budget-attain}), and
+$\prod_c(1-\tau_c^{\,n})\ge1-\alpha$, which is always necessary
+(Remark~\ref{rem:budget-uniform}(b)). For $m=840$, $n=250$ and $\alpha=0.05$
+the two common values are $0.961831$ and $0.961929$, and the value allowed by
+\eqref{eq:budget-uniform} with $\beta=\alpha$ is $0.962028$.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[What the budget does not say]
+\label{rem:budget-scope}
+Proposition~\ref{prop:budget-needle} has three limits.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{It binds only at near ties.} In
+\eqref{eq:budget-needle} the rivals of the needle $c$ have faithfulness
+$\tau_{c'}$, and a rival with $\tau_{c'}=1/2$ uses $2^{-n}$ of the budget. A
+procedure may therefore certify more than $(\alpha\pi(c))^{1/n}$ for a perfect
+circuit whose rivals are clearly worse. The prior-weighted bound does not: it
+gives up $\log(1/\pi(c))/n$ in the exponent in every configuration. Hold-out
+does (Remark~\ref{rem:budget-holdout}). For $m=50$, $n=200$, $\alpha=0.05$ and
+rivals of faithfulness $0.90$, choosing the best hypothesis on half of the
+interventions, ties broken at random, picks the needle with probability
+$0.9993$ and certifies $\alpha^{2/n}=0.97049$ for it on the other half,
+against $(\alpha/m)^{1/n}=0.96605$ for the uniform prior; no prior-weighted
+bound certifies as much at all $50$ needles. At the near tie at its own value
+$0.97049$ the same procedure picks the needle with probability $0.369$ only,
+in agreement with \eqref{eq:budget-needle}, whose left-hand side is then
+$0.046$.
+\item[\textup{(b)}] \emph{The prior-weighted bounds are not a complete class.}
+Neither the procedure of Remark~\ref{rem:budget-sharp}(b) nor hold-out is
+dominated by a prior-weighted bound, and bounds that improve on the union
+bound away from its least favourable law are known
+\citep{langford2004computable}. We make no claim of optimality for the
+prior-weighted bounds beyond \eqref{eq:budget-power} and
+\eqref{eq:budget-attain}.
+\item[\textup{(c)}] \emph{It is a worst case over dependence.} The least
+favourable law has independent hypotheses, whereas circuit hypotheses overlap
+and their scores are strongly dependent.
+Proposition~\ref{prop:budget-needle} constrains a product-valid procedure only
+through its behaviour in the needle configurations, and it does not constrain
+at all a procedure that is required to be valid only over a family of laws
+that excludes the product laws, for example because the hypotheses are known
+to be nested with scores that are monotone along the nesting. It does not
+show that the price $\log m/n$ is unavoidable for nested or overlapping
+classes. For instance, testing $K$ nested circuits in a fixed sequence, from
+the largest to the smallest and with the target $\alpha^{1/n}$, is valid under
+every law, and \eqref{eq:budget-needle} holds for it with equality at
+$\tau_c=\alpha^{1/n}$; and yet on a path with monotone scores it certifies
+$\alpha^{1/n}$ for the smallest circuit that is perfect on the sample,
+whatever $K$ (Appendix~\ref{app:budget}).
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[{When to hold out: a comparison of two known bounds \citep[Theorems~3.3 and~4.1]{langford2005tutorial}}]
+\label{rem:budget-holdout}
+Fix $n_h$ of the $n$ interventions as a held-out set without reference to the
+scores, choose $\hchat$ from the other $n-n_h$ by any rule, and report
+$L=\LCP\big(X^{h}_{\hchat},n_h;\alpha\big)$, where $X^{h}_c$ is the number of
+successes of $c$ on the held-out set. This procedure is valid at level
+$\alpha$ for every law and every class, enumerable or not, and it needs no
+prior. It certifies $\alpha^{1/n_h}$ for a hypothesis that is perfect on the
+held-out set, whereas the same-data bound of Remark~\ref{rem:budget-attain}
+certifies $(\alpha\pi(c))^{1/n}$ for a hypothesis that is perfect on all $n$
+interventions, and
+\begin{equation}
+\label{eq:budget-threshold}
+\alpha^{1/n_h}\;>\;\big(\alpha\pi(c)\big)^{1/n}
+\quad\Longleftrightarrow\quad
+\frac{n_h}{n}\;>\;h^{\star}(c):=\frac{\log(1/\alpha)}{\log\big(1/(\alpha\pi(c))\big)} .
+\end{equation}
+The same threshold governs the relative-entropy bounds $\Lkl$ of
+Definition~\ref{def:exact-bounds} at every outcome: for every $q\in(0,1]$,
+\[
+\Lkl\Big(q;\frac{\log(1/\alpha)}{n_h}\Big)\;>\;\Lkl\Big(q;\frac{\log\big(1/(\alpha\pi(c))\big)}{n}\Big)
+\quad\Longleftrightarrow\quad
+\frac{n_h}{n}\;>\;h^{\star}(c) .
+\]
+For the binomial-tail bounds with failures present the crossover can lie
+below $h^{\star}(c)$. At $\alpha=0.05$:
+\begin{itemize}
+\item[--] for the uniform prior over $m=840$ hypotheses, $h^{\star}=0.308$;
+\item[--] for a circuit of $10$ of the $N=144$ heads under the size-stratified
+prior $\pi(c)=\big[(N+1)\binom{N}{|c|}\big]^{-1}$, $h^{\star}=0.071$ (and
+$0.080$ under the uniform prior over the $7.67\times10^{14}$ subsets of size
+$10$);
+\item[--] for $1000$ of $37\,008$ units under the size-stratified prior,
+$h^{\star}=6.5\times10^{-4}$; here the same-data value is itself vacuous
+($9.9\times10^{-9}$ at $n=250$, $0.010$ at $n=1000$, $0.100$ at $n=2000$), and
+at each of these sample sizes a hypothesis that succeeds on two held-out
+interventions is already certified at more ($\alpha^{1/2}=0.224$).
+\end{itemize}
+This comparison of certificates leaves out the search. Hold-out selects on
+$n-n_h$ interventions, and Proposition~\ref{prop:budget-needle} applies to it:
+at the near tie at its own value, $\tau_c=\alpha^{1/n_h}$ for every $c$, the
+average over the $m$ needles of
+$\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)$ is at most
+$\min\{1,\alpha^{1-n/n_h}/m\}$, which is $0.0238$ for $m=840$ and $n_h=n/2$.
+At the same near tie with $n_h/n=h^{\star}$ for the uniform prior, where the
+two certificates coincide, choosing the best hypothesis on the other $n-n_h$
+interventions with ties broken at random picks the needle with probability
+$1-(1-1/m)^{m}$, which is $0.632$ for $m=840$, against more than
+$1-\alpha=0.95$ for the same-data bound, by \eqref{eq:budget-attain}.
+\end{remark}
+
+Hold-out wins where the rivals of the best circuit are clearly worse, or
+where the class is too large for any prior, as it is after an adaptive
+search; the same-data bound wins at near ties in a small class. Both bounds
+are standard, and they are compared empirically by
+\citet[Figure~8]{langford2005tutorial}; see also
+\citet{kaariainen2005comparison}. The threshold \eqref{eq:budget-threshold} is
+a one-line consequence of their closed forms at a perfect score, and the
+caveat about the search is Proposition~\ref{prop:budget-needle} applied to
+hold-out.
+
+\begin{remark}[{What a normal-theory interval cannot do near the boundary; classical, see \citet{brown2001interval}}]
+\label{rem:budget-boundary}
+No search is involved here. Let the scores be binary and let one hypothesis,
+of faithfulness $\theta$, be fixed in advance, so that the number $X$ of
+successes among the $n$ interventions has the $\Bin(n,\theta)$ distribution
+under $\Prb_\theta$. Let $L$ be a lower bound that is a deterministic function
+of the $n$ scores, with values in $(-\infty,1]$, and let $l_1$ be its value
+when all scores equal $1$. Its \emph{coverage} at $\theta$ is
+$\Prb_\theta(L\le\theta)$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Cap.} For every $\theta<l_1$ the coverage is at most
+$1-\theta^{n}$.
+\item[\textup{(b)}] \emph{Equality.} If $L=L(X)$ depends on the scores through
+$X$ only and $\max_{x<n}L(x)\le\theta<l_1$, the coverage is exactly
+$1-\theta^{n}$. For the $t$ bound $\thetahat_n-q\,\sigmahat/\sqrt n$, with
+$\sigmahat^2$ the unbiased sample variance and $q=t_{1-\alpha,\,n-1}$ the
+Student quantile, $l_1=1$ and this range is
+$\max\{0,1-(1+q)/n\}\le\theta<1$.
+\item[\textup{(c)}] \emph{What validity requires.} If
+$\Prb_\theta(L>\theta)\le\alpha$ for every $\theta\in[0,1]$, then
+$l_1\le\alpha^{1/n}$ (Proposition~\ref{prop:exact-tight}(b)). More generally,
+a bound $L(X)$ that is non-decreasing in $X$ satisfies
+$\Prb_\theta(L>\theta)\le\alpha$ for every $\theta\in[0,1]$ if and only if
+$L(x)\le\LCP(x,n;\alpha)$ for every $x\in\{0,\dots,n\}$: the bound of
+\citet{clopper1934use} is the largest valid bound that is monotone in the
+number of successes \citep[compare][]{buehler1957confidence}.
+\item[\textup{(d)}] \emph{Values on all-success data.} Write
+$z=z_{1-\alpha}$ for the normal quantile and $u=z^2/(n+z^2)$. One-sided
+bounds at level $\alpha$ return the following values $l_1$; the numbers are
+for $\alpha=0.05$, where $z^2=2.706$ and $\log(1/\alpha)=2.996$.
+\begin{center}
+\begin{tabular}{llcc}
+\hline
+bound & $l_1$ & $n=250$ & $n=1000$\\
+\hline
+Wald; $t$ & $1$ & $1$ & $1$\\
+$t$ with $\sigmahat$ floored at $s_0$ & $1-q\,s_0/\sqrt n$ & $0.99340$ & $0.99835$\\
+Wilson (score) & $n/(n+z^2)$ & $0.98929$ & $0.99730$\\
+Agresti--Coull & $1-\tfrac{u}{2}-u\sqrt{(1-\tfrac{u}{2})/2}$ & $0.98710$ & $0.99674$\\
+Clopper--Pearson & $\alpha^{1/n}$ & $0.98809$ & $0.99701$\\
+\hline
+\end{tabular}
+\end{center}
+(The numbers in the second row are for $s_0=n^{-1/2}$, where $l_1=1-q/n$.)
+Consequently, at $\alpha=0.05$: the coverage of the Wald and $t$ bounds is at
+most $1-\theta^{n}$ for every $\theta<1$ and tends to $0$ as $\theta\to1$.
+With the floor $s_0=n^{-1/2}$ the value $l_1$ is still above $\alpha^{1/n}$;
+the coverage falls to $0.809$ ($n=250$) and $0.808$ ($n=1000$) just below
+$l_1$, and to $0.744$ and $0.742$ just below $1-(1+q)/n$, where the outcomes
+with no failure and with one failure both miss; a floor makes the all-success
+value valid only if $q\,s_0\sqrt n\ge n(1-\alpha^{1/n})$, which is $2.98$ at
+$n=250$ and increases to $\log(1/\alpha)$. The Wilson value exceeds
+$\alpha^{1/n}$ for every $n$, because $z^2<\log(1/\alpha)$, and the coverage
+just below it is $1-(1+z^2/n)^{-n}$, that is $0.9322$ ($n=250$) and $0.9329$
+($n=1000$), with limit $1-e^{-z^2}=0.9332$: a mild failure, not a collapse.
+The Agresti--Coull value is below $\alpha^{1/n}$ for every $n\ge16$, so there
+is no dip at this outcome, but the infimum of its coverage over
+$\theta\in[0.5,1)$ is $0.943$ ($n=250$) and $0.947$ ($n=1000$). Of the bounds
+in the table only that of Clopper and Pearson has coverage at least
+$1-\alpha$ for every $\theta$.
+\item[\textup{(e)}] \emph{Scores in $[0,1]$ that are not binary.} A $t$ bound
+equals the common value of the scores whenever they are all equal. Its
+coverage at a law with faithfulness $\theta<1$ is therefore at most
+$1-\Prb(\varphi=1)^{n}$, and $\Prb(\varphi=1)\le\theta$: the form
+$1-\theta^{n}$ of the cap is specific to binary scores.
+\end{enumerate}
+\end{remark}
+
+For example, at $\theta=0.9978$ the cap is $0.4234$ for $n=250$ and $0.8895$
+for $n=1000$, and by~(b) these are the exact coverages of the nominal $95\%$
+$t$ bound for a hypothesis fixed in advance; on the same all-success data the
+exact bound returns $\alpha^{1/n}=0.98809$ and $0.99701$. The cap is not the
+coverage in general: at $n=2000$ it is $0.9878$, while the coverage of the
+$t$ bound is $0.8152$, because the outcomes with zero, one and two failures
+all miss. None of this is new. The collapse of the two-sigma interval at zero
+observed errors is discussed by \citet[Section~3.2]{langford2005tutorial}, the
+degenerate Wald interval and its coverage near $0$ and $1$ by
+\citet{agresti1998approximate} and \citet{brown2001interval}, and zero-width
+intervals by \citet{newcombe1998two}; the score bound is that of
+\citet{wilson1927probable}; and $\alpha^{1/n}\approx1-3/n$ is the `rule of
+three' \citep{hanley1983nothing}. Remark~\ref{rem:budget-floor} in
+Appendix~\ref{app:budget-boundary} draws the consequences for a $t$ bound on
+a held-out set and for a studentised bootstrap band whose standard deviation
+is floored.

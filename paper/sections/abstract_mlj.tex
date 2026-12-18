@@ -1,0 +1,26 @@
+% Abstract of the submission to Machine Learning (150--250 words), built by
+% scripts/build_mlj_submission.py.  The preprint keeps the longer abstract.tex.
+Circuit discovery reports part of a network as the mechanism of a behaviour,
+scored for faithfulness on finitely many prompts after a search and read
+component by component; we ask which claims the data
+support. As in covariance-adaptive best-arm identification, comparisons of
+circuits on shared prompts are limited by their discordance $d$, their
+probability of disagreeing on a prompt: about
+$(d/\Delta^2)\log(1/\alpha)$ prompts exclude one rival at gap $\Delta$, and
+$(d/\Delta^2)\log m$ single out the best of $m$ near-ties. We give
+finite-sample confidence sets for the best circuit of a declared class; verdicts
+that a component is necessary relative to named rivals, replaceable by a named
+substitute, or unresolved, with a black-box query lower bound for necessity; certificates for new templates and their ceiling; and
+a size rule with a guarantee. On GPT-2 small, under a written protocol, a mask
+learned over \TOneUnitsTotal{} units from $96$ indirect-object prompts
+reproduces the model's output distribution on $\TOneSmallKlSamePct\%$ of its
+own prompts but $\TOneSmallKlFreshPct\%$ of fresh ones (post hoc);
+twenty discovery runs return twenty different circuits, and $100$ prompts
+separate two that differ by at least a point with average probability
+\RivIoiKNinetyPrompt--\RivIoiKEightyPrompt; of \TrialStable{} stably selected
+heads of the published indirect-object circuit, \TrialStableDisp{} pass the
+pre-specified replaceability test but only \TrialStableStrictDisp{} survive a
+post hoc control for substitutes that help on their own; and prompt-level
+intervals fail for new templates. A post hoc replication on GPT-2 medium
+reproduces the fidelity gap (\TOneMedKlSame{} against \TOneMedKlFresh{});
+rivals separate more often (0.66).

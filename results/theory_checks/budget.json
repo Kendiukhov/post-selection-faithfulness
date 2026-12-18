@@ -1,0 +1,282 @@
+{
+ "alpha": 0.05,
+ "table": [
+  {
+   "n": 100,
+   "m": 1,
+   "certified_same_data": 0.9704869503929601,
+   "shortfall": 0.029513049607039932,
+   "holdout_fraction_threshold": 1.0,
+   "certified_holdout_half": 0.9418449208830277
+  },
+  {
+   "n": 100,
+   "m": 10,
+   "certified_same_data": 0.948395970375896,
+   "shortfall": 0.05160402962410404,
+   "holdout_fraction_threshold": 0.5654120103239064,
+   "certified_holdout_half": 0.9418449208830277
+  },
+  {
+   "n": 100,
+   "m": 100,
+   "certified_same_data": 0.9268078424558299,
+   "shortfall": 0.07319215754417008,
+   "holdout_fraction_threshold": 0.3941284984907528,
+   "certified_holdout_half": 0.9418449208830277
+  },
+  {
+   "n": 100,
+   "m": 840,
+   "certified_same_data": 0.9072916357783448,
+   "shortfall": 0.09270836422165518,
+   "holdout_fraction_threshold": 0.3079135535215932,
+   "certified_holdout_half": 0.9418449208830277
+  },
+  {
+   "n": 100,
+   "m": 10000,
+   "certified_same_data": 0.8850946182118407,
+   "shortfall": 0.11490538178815934,
+   "holdout_fraction_threshold": 0.24542966116550344,
+   "certified_holdout_half": 0.9418449208830277
+  },
+  {
+   "n": 100,
+   "m": 1000000,
+   "certified_same_data": 0.8452587983197812,
+   "shortfall": 0.15474120168021877,
+   "holdout_fraction_threshold": 0.17819814415728352,
+   "certified_holdout_half": 0.9418449208830277
+  },
+  {
+   "n": 100,
+   "m": 1000000000,
+   "certified_same_data": 0.7888414088184323,
+   "shortfall": 0.21115859118156766,
+   "holdout_fraction_threshold": 0.12630096176902936,
+   "certified_holdout_half": 0.9418449208830277
+  },
+  {
+   "n": 300,
+   "m": 1,
+   "certified_same_data": 0.9900639180555423,
+   "shortfall": 0.00993608194445772,
+   "holdout_fraction_threshold": 1.0,
+   "certified_holdout_half": 0.9802265618354915
+  },
+  {
+   "n": 300,
+   "m": 10,
+   "certified_same_data": 0.9824939845150137,
+   "shortfall": 0.017506015484986315,
+   "holdout_fraction_threshold": 0.5654120103239064,
+   "certified_holdout_half": 0.9802265618354915
+  },
+  {
+   "n": 300,
+   "m": 100,
+   "certified_same_data": 0.9749819299586223,
+   "shortfall": 0.025018070041377682,
+   "holdout_fraction_threshold": 0.3941284984907528,
+   "certified_holdout_half": 0.9802265618354915
+  },
+  {
+   "n": 300,
+   "m": 840,
+   "certified_same_data": 0.96808978082726,
+   "shortfall": 0.03191021917273995,
+   "holdout_fraction_threshold": 0.3079135535215932,
+   "certified_holdout_half": 0.9802265618354915
+  },
+  {
+   "n": 300,
+   "m": 10000,
+   "certified_same_data": 0.9601296910332533,
+   "shortfall": 0.039870308966746704,
+   "holdout_fraction_threshold": 0.24542966116550344,
+   "certified_holdout_half": 0.9802265618354915
+  },
+  {
+   "n": 300,
+   "m": 1000000,
+   "certified_same_data": 0.9455037014303774,
+   "shortfall": 0.05449629856962257,
+   "holdout_fraction_threshold": 0.17819814415728352,
+   "certified_holdout_half": 0.9802265618354915
+  },
+  {
+   "n": 300,
+   "m": 1000000000,
+   "certified_same_data": 0.9239814095892546,
+   "shortfall": 0.07601859041074543,
+   "holdout_fraction_threshold": 0.12630096176902936,
+   "certified_holdout_half": 0.9802265618354915
+  },
+  {
+   "n": 1000,
+   "m": 1,
+   "certified_same_data": 0.9970087504549047,
+   "shortfall": 0.0029912495450953314,
+   "holdout_fraction_threshold": 1.0,
+   "certified_holdout_half": 0.9940264484836504
+  },
+  {
+   "n": 1000,
+   "m": 10,
+   "certified_same_data": 0.9947156939605025,
+   "shortfall": 0.005284306039497477,
+   "holdout_fraction_threshold": 0.5654120103239064,
+   "certified_holdout_half": 0.9940264484836504
+  },
+  {
+   "n": 1000,
+   "m": 100,
+   "certified_same_data": 0.9924279113496888,
+   "shortfall": 0.007572088650311226,
+   "holdout_fraction_threshold": 0.3941284984907528,
+   "certified_holdout_half": 0.9940264484836504
+  },
+  {
+   "n": 1000,
+   "m": 840,
+   "certified_same_data": 0.9903180407461069,
+   "shortfall": 0.009681959253893146,
+   "holdout_fraction_threshold": 0.3079135535215932,
+   "certified_holdout_half": 0.9940264484836504
+  },
+  {
+   "n": 1000,
+   "m": 10000,
+   "certified_same_data": 0.9878681192883412,
+   "shortfall": 0.012131880711658827,
+   "holdout_fraction_threshold": 0.24542966116550344,
+   "certified_holdout_half": 0.9940264484836504
+  },
+  {
+   "n": 1000,
+   "m": 1000000,
+   "certified_same_data": 0.9833292775684793,
+   "shortfall": 0.01667072243152068,
+   "holdout_fraction_threshold": 0.17819814415728352,
+   "certified_holdout_half": 0.9940264484836504
+  },
+  {
+   "n": 1000,
+   "m": 1000000000,
+   "certified_same_data": 0.9765600864354197,
+   "shortfall": 0.023439913564580306,
+   "holdout_fraction_threshold": 0.12630096176902936,
+   "certified_holdout_half": 0.9940264484836504
+  },
+  {
+   "n": 3000,
+   "m": 1,
+   "certified_same_data": 0.9990019209880034,
+   "shortfall": 0.0009980790119965555,
+   "holdout_fraction_threshold": 1.0,
+   "certified_holdout_half": 0.998004838137721
+  },
+  {
+   "n": 3000,
+   "m": 10,
+   "certified_same_data": 0.9982354528582658,
+   "shortfall": 0.0017645471417342407,
+   "holdout_fraction_threshold": 0.5654120103239064,
+   "certified_holdout_half": 0.998004838137721
+  },
+  {
+   "n": 3000,
+   "m": 100,
+   "certified_same_data": 0.9974695727888527,
+   "shortfall": 0.002530427211147268,
+   "holdout_fraction_threshold": 0.3941284984907528,
+   "certified_holdout_half": 0.998004838137721
+  },
+  {
+   "n": 3000,
+   "m": 840,
+   "certified_same_data": 0.9967622082676425,
+   "shortfall": 0.003237791732357498,
+   "holdout_fraction_threshold": 0.3079135535215932,
+   "certified_holdout_half": 0.998004838137721
+  },
+  {
+   "n": 3000,
+   "m": 10000,
+   "certified_same_data": 0.9959395750266272,
+   "shortfall": 0.004060424973372778,
+   "holdout_fraction_threshold": 0.24542966116550344,
+   "certified_holdout_half": 0.998004838137721
+  },
+  {
+   "n": 3000,
+   "m": 1000000,
+   "certified_same_data": 0.9944119240960407,
+   "shortfall": 0.0055880759039592665,
+   "holdout_fraction_threshold": 0.17819814415728352,
+   "certified_holdout_half": 0.998004838137721
+  },
+  {
+   "n": 3000,
+   "m": 1000000000,
+   "certified_same_data": 0.9921248401365278,
+   "shortfall": 0.007875159863472203,
+   "holdout_fraction_threshold": 0.12630096176902936,
+   "certified_holdout_half": 0.998004838137721
+  }
+ ],
+ "attainment": {
+  "prior": [
+   0.7,
+   0.2,
+   0.1
+  ],
+  "certified": [
+   0.983377665191051,
+   0.9772372209558107,
+   0.9738562370164787
+  ],
+  "predicted": [
+   0.983377665191051,
+   0.9772372209558107,
+   0.9738562370164787
+  ],
+  "sum_t_pow_n": 0.04999999999999999,
+  "alpha": 0.05
+ },
+ "ignoring_the_budget": [
+  {
+   "n": 60,
+   "m": 1,
+   "error_uncorrected": 0.049525,
+   "exact_uncorrected": 0.04999999684641132,
+   "error_occam": 0.04885,
+   "exact_occam": 0.04999999684641132
+  },
+  {
+   "n": 60,
+   "m": 5,
+   "error_uncorrected": 0.226775,
+   "exact_uncorrected": 0.22621904965691142,
+   "error_occam": 0.048375,
+   "exact_occam": 0.049009946988316955
+  },
+  {
+   "n": 60,
+   "m": 20,
+   "error_uncorrected": 0.643025,
+   "exact_uncorrected": 0.641514053791096,
+   "error_occam": 0.047275,
+   "exact_occam": 0.04883012158576494
+  },
+  {
+   "n": 60,
+   "m": 100,
+   "error_uncorrected": 0.99455,
+   "exact_uncorrected": 0.9940794688143063,
+   "error_occam": 0.04855,
+   "exact_occam": 0.048782466516992806
+  }
+ ]
+}

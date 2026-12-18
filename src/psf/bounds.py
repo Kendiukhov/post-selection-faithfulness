@@ -1,4 +1,27 @@
-"""Confidence bounds for a *selected* hypothesis.
+"""Confidence bounds for a *selected* hypothesis (library of the first version).
+
+Status
+------
+An independent audit of the first version (2026-12-18) found several procedures
+of this module to be numerically broken or statistically invalid.  They are
+kept, with unchanged arithmetic, so that the stored results of the first
+version can be reproduced.  Each states its defect at the top of its docstring
+and emits :class:`KnownDefectWarning` when it is called:
+
+* ``conditional_winner_lcb``, ``hybrid_winner_lcb``      broken (audit items B1-B3);
+* ``cluster_bootstrap_max_lcb``                          under-covers (B5);
+* ``multiplicity_factor``, ``effective_num_hypotheses``  not measures of
+                                                         multiplicity (B8);
+* ``split_lcb(method="normal")``                         invalid for scores near
+                                                         0 or 1 (B4).
+
+``naive_lcb`` is the deliberately invalid baseline; for scores near 0 or 1 it
+also fails with no selection at all (B4).  The bootstrap band
+(``bootstrap_max_lcb``) is asymptotic and has no finite-sample guarantee.  The
+second version uses :mod:`psf.exact` (exact simultaneous, held-out and
+template-level bounds) and :mod:`psf.identify` (confidence sets for the best
+circuit of a class).  Every defect, its evidence and its replacement are listed
+in ``CHANGELOG.md`` under "Corrections to the first version".
 
 All estimators in this module operate on a **score matrix**
 
@@ -15,14 +38,19 @@ and the empirical estimate is the column mean of ``S``.
 
 The distinction that this module exists to make precise:
 
-* ``naive_*``            -- marginal bound for a *fixed, pre-specified* c.
-                            INVALID after selection.
+* ``naive_*``            -- marginal normal-theory bound for a *fixed,
+                            pre-specified* c.  INVALID after selection, and
+                            invalid without selection for scores near 0 or 1.
 * ``union_*``            -- simultaneous over a pre-specified finite class C
                             (finite-sample, distribution-free).
-* ``bootstrap_max_*``    -- simultaneous over C via multiplier bootstrap
+* ``bootstrap_max_*``    -- simultaneous over C via the bootstrap
                             (asymptotic, adapts to correlation across C).
-* ``split_*``            -- sample splitting; valid for arbitrary selection.
-* ``conditional_*``      -- selective inference conditional on the argmax event.
+* ``split_*``            -- sample splitting; valid for arbitrary selection
+                            when the held-out bound is finite-sample valid
+                            (every ``method`` except ``"normal"``).
+* ``conditional_*``,
+  ``hybrid_*``           -- selective inference conditional on the argmax
+                            event.  BROKEN (see above).
 
 Every function returning a *lower confidence bound* (LCB) returns a value L
 such that the advertised guarantee is ``P(theta >= L) >= 1 - alpha`` (one-sided).
@@ -33,6 +61,7 @@ collected in the paper.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import Callable, Literal, Optional, Sequence
 
@@ -41,6 +70,7 @@ from scipy import stats
 from scipy.special import log_ndtr
 
 __all__ = [
+    "KnownDefectWarning",
     "BoundResult",
     "column_stats",
     "naive_lcb",
@@ -60,6 +90,82 @@ __all__ = [
     "size_stratified_log_prior",
     "floored_bootstrap_lcb",
 ]
+
+
+# --------------------------------------------------------------------------
+# known defects of the first version
+# --------------------------------------------------------------------------
+
+
+class KnownDefectWarning(UserWarning):
+    """A procedure of the first version that has a known defect was called.
+
+    An independent audit of the first version (2026-12-18) found several of its
+    procedures to be numerically broken or statistically invalid.  They are kept,
+    with unchanged arithmetic, so that the stored results of the first version
+    can be reproduced, and each emits this warning when it is called.  The
+    defects, the evidence and the replacements are listed in ``CHANGELOG.md``
+    under "Corrections to the first version"; the docstring of each procedure
+    repeats its own entry.
+
+    To silence the warning when the first version is reproduced on purpose::
+
+        import warnings
+        from psf import KnownDefectWarning
+
+        warnings.simplefilter("ignore", KnownDefectWarning)
+    """
+
+
+_SEE_CHANGELOG = "See CHANGELOG.md, 'Corrections to the first version'."
+
+_DEFECT_CONDITIONAL = (
+    "conditional_winner_lcb is numerically broken (audit items B1, B2): it returns "
+    "point - search_halfwidth whenever the standard error is below about 0.13, and it "
+    "certifies a winner with zero sample variance at its point estimate. Use "
+    "psf.exact.exact_union_lcb, psf.exact.exact_heldout_lcb or "
+    "psf.identify.best_confidence_set."
+)
+_DEFECT_HYBRID = (
+    "hybrid_winner_lcb is broken (audit items B1-B3): it returns the lower limit of a "
+    "two-sided (1 - beta) bootstrap band, it certifies a winner with zero sample variance "
+    "at its point estimate, and it is not the hybrid construction of Andrews, Kitagawa "
+    "and McCloskey. Use psf.exact.exact_union_lcb, psf.exact.exact_heldout_lcb or "
+    "psf.identify.best_confidence_set."
+)
+_DEFECT_CLUSTER = (
+    "cluster_bootstrap_max_lcb under-covers for skewed scores (audit item B5): a wild "
+    "cluster bootstrap with sign-symmetric multipliers cannot reproduce the dependence "
+    "between the mean and its standard error (coverage 0.82 to 0.88 at theta = 0.9, "
+    "nominal 0.95). Use psf.exact.template_lcb."
+)
+_DEFECT_KAPPA = (
+    "multiplicity_factor: kappa is not a measure of multiplicity (audit item B8): when "
+    "columns are near-degenerate the bootstrap critical value sits on a lattice set by "
+    "those columns, and it is computed from one sample and one reference column. There is "
+    "no replacement; psf.exact.exact_union_lcb states its price of multiplicity explicitly."
+)
+_DEFECT_MEFF = (
+    "effective_num_hypotheses is not a valid summary of a hypothesis class (audit item "
+    "B8): with near-degenerate columns it bears no relation to the number of hypotheses "
+    "(2e5 to 1.1e8 for the 840 IOI circuits of the first version). There is no "
+    "replacement; psf.exact.exact_union_lcb states its price of multiplicity explicitly."
+)
+_DEFECT_SPLIT_NORMAL = (
+    "split_lcb(method='normal') is not valid for scores near 0 or 1 (audit item B4): a t "
+    "interval on the held-out half has zero width when the held-out scores do not vary "
+    "(stored coverage 0.16 to 0.87 on near-perfect circuits, nominal 0.95). Use "
+    "method='exact' (psf.exact.exact_heldout_lcb)."
+)
+
+
+def _warn_known_defect(message: str, stacklevel: int = 3) -> None:
+    """Emit :class:`KnownDefectWarning`.
+
+    With the default ``stacklevel`` the warning is attributed to the caller of
+    the public function that calls this helper.
+    """
+    warnings.warn(f"{message} {_SEE_CHANGELOG}", KnownDefectWarning, stacklevel=stacklevel)
 
 
 # --------------------------------------------------------------------------
@@ -221,11 +327,31 @@ def _rescale(S: np.ndarray, lo: float, hi: float) -> np.ndarray:
 
 
 def naive_lcb(S: np.ndarray, alpha: float = 0.05, use_t: bool = True) -> np.ndarray:
-    """Marginal one-sided normal/t lower bound, column-wise.
+    """Marginal one-sided normal/t lower bound, column-wise: the baseline, not a
+    valid bound.
 
     This is the bound implicitly used when a paper reports
-    ``score +/- 1.96 * sem`` for the circuit it just searched for.  It is valid
-    only for a hypothesis fixed *before* looking at the data.
+    ``score +/- 1.96 * sem`` for the circuit it just searched for.  It fails in
+    two separate ways, which the first version did not separate (audit item B4):
+
+    * after selection, because it ignores the search;
+    * for a binary score close to 0 or 1, even for a hypothesis fixed in advance
+      and with no selection at all.  A column that does not vary on the sample
+      gets a zero-width interval, and the normal approximation is poor near the
+      boundary.  For a fixed Bernoulli score with ``theta = 0.9978`` (the best
+      circuit of the cached IOI matrix) the exact coverage of this bound at
+      ``alpha = 0.05`` is 0.42, 0.89 and 0.81 at ``n`` = 250, 1000 and 2000; the
+      audit measured 0.428, 0.888 and 0.797 on the cached matrix, against 1.000,
+      1.000 and 0.986 for the Clopper--Pearson bound.
+
+    The first paper's headline "59% coverage" at the selected IOI circuit is
+    therefore mostly the second failure, not the first (see ``CHANGELOG.md``).
+    For a hypothesis fixed in advance use :func:`psf.exact.exact_heldout_lcb`;
+    after selection use :func:`psf.exact.exact_union_lcb`.
+
+    No :class:`KnownDefectWarning` is emitted: the function is kept as the
+    baseline that both versions compare against, and it is used as such by the
+    second version's re-analysis (``experiments/selection_cached.py``).
     """
     S = np.asarray(S, dtype=np.float64)
     n = S.shape[0]
@@ -386,10 +512,19 @@ def wsr_betting_lcb(
 
     Included because for bounded scores concentrated near an endpoint the
     betting bound can dominate Maurer--Pontil at small ``n``.  This is a
-    finite-sample, distribution-free bound.  ``n_perm > 1`` averages the
-    capital process over random orderings of the data (the bound remains valid
-    for each ordering; we take the *minimum* over orderings only if
-    ``n_perm == 1``, otherwise we use the first ordering to stay valid).
+    finite-sample, distribution-free bound.
+
+    ``n_perm``: with ``n_perm == 1`` (default) the rows are used in the order
+    given; with ``n_perm > 1`` they are put in ONE random order drawn from
+    ``seed``.  Despite the name, nothing is averaged over orderings.  (The
+    docstring of the first version described an average and a minimum over
+    orderings, neither of which the code computes; audit item B12.)
+
+    The bound is searched on a grid of ``grid`` candidate means and the largest
+    rejected grid point is returned, so it is conservative by at most one grid
+    step.  The first version returned the smallest candidate that was not
+    rejected and was therefore too large by up to one grid step (audit item
+    B12: +0.0009 at ``grid = 400``, +0.013 at ``grid = 50``).
     """
     X = _rescale(S, lo, hi)
     n, m = X.shape
@@ -431,7 +566,15 @@ def wsr_betting_lcb(
             if np.max(K) >= log_thresh:
                 ok[gi] = False
         valid = mus[ok]
-        out[j] = valid.min() if valid.size else 0.0
+        # The smallest grid point that is not rejected lies ABOVE the true
+        # boundary of the confidence set, so reporting it would overstate the
+        # bound by up to one grid step.  Step down to the largest rejected grid
+        # point below it, which is a valid (slightly conservative) lower bound.
+        if valid.size:
+            k = int(np.argmax(ok))  # index of the first non-rejected grid point
+            out[j] = mus[k - 1] if k > 0 else 0.0
+        else:
+            out[j] = mus[-1]
     return lo + (hi - lo) * out
 
 
@@ -562,6 +705,17 @@ def bootstrap_max_quantile(
     the Gaussian-approximation / multiplier-bootstrap theory of Chernozhukov,
     Chetverikov and Kato (2013, 2017).
 
+    Limits of that statement (audit items B8, B13).  The guarantee is
+    asymptotic.  When the class contains near-degenerate columns (binary scores
+    with a handful of failures) the floored statistic takes values on a lattice
+    and the cited Gaussian approximation does not apply: on one IOI sample
+    (n = 1000, 840 circuits) the 0.95 quantile was exactly 5.0000.  Measured
+    coverage of the band was at or above nominal there (0.977 to 0.994), but
+    nothing guarantees it; :func:`psf.exact.exact_union_lcb` is exact.
+    ``var_floor`` is an absolute floor, ``var_floor / n`` on the variance, and
+    presumes scores in ``[0, 1]``: for scores in ``[lo, hi]`` rescale them first
+    or pass ``var_floor=(hi - lo) ** 2``.
+
     Returns ``(qhat, boot_draws)``.
     """
     X = np.asarray(S, dtype=np.float64)
@@ -597,6 +751,11 @@ def bootstrap_max_lcb(
     Because the band covers every column simultaneously, it remains valid for a
     column chosen by *any* rule that uses the same data (argmax, greedy search,
     eyeballing a plot, a Pareto frontier, ...).
+
+    The guarantee is asymptotic, and the floor ``var_floor / n`` presumes scores
+    in ``[0, 1]``; see :func:`bootstrap_max_quantile` for both limits (audit
+    items B8, B13).  For a finite-sample guarantee use
+    :func:`psf.exact.exact_union_lcb`.
     """
     X = np.asarray(S, dtype=np.float64)
     n, m = X.shape
@@ -634,6 +793,12 @@ def _wild_cluster_t_draws(
 
     which is what Cameron, Gelbach and Miller (2008) prescribe -- the variance
     estimate must be recomputed in every replicate, not held fixed.
+
+    KNOWN DEFECT (audit item B5): recomputing the standard error does not help
+    here.  Both multipliers are symmetric about zero, so ``xi -> -xi`` flips the
+    sign of ``D`` and leaves ``se*`` unchanged: for every column the bootstrap
+    law of ``D / se*`` is symmetric and cannot reproduce the skewness of the
+    studentised mean of a binary score.  See :func:`cluster_bootstrap_max_lcb`.
     """
     G, m = Cs.shape
     rng = np.random.default_rng(seed)
@@ -678,18 +843,29 @@ def floored_bootstrap_lcb(
     level ``alpha / 2``.  Both ingredients are simultaneous over the whole class,
     so a union bound over their two failure events makes the combination valid at
     level ``alpha`` for any data-dependent choice between them -- including this
-    one.  This is the recommended default when the class may contain hypotheses
-    that are perfect on the sample.
+    one.  The first version recommended it as the default when the class may
+    contain hypotheses that are perfect on the sample; the bootstrap part
+    remains asymptotic (see :func:`bootstrap_max_quantile`), and
+    :func:`psf.exact.exact_union_lcb` is exact and tighter for such hypotheses.
+
+    Scores in a range ``[lo, hi]`` other than ``[0, 1]`` are rescaled to the
+    unit interval before either ingredient is computed and the bound is mapped
+    back, so that the floor ``var_floor / n`` and the degeneracy test refer to
+    the score range.  In the first version the bootstrap part ignored ``lo`` and
+    ``hi`` (audit item B13).  Results for the default range ``[0, 1]``, the
+    only one the first version's experiments used, are unchanged.
     """
-    X = np.asarray(S, dtype=np.float64)
+    X = _rescale(S, lo, hi)
     n, _ = X.shape
     var = X.var(axis=0, ddof=1)
     lb, q = bootstrap_max_lcb(
         X, alpha / 2, n_boot=n_boot, seed=seed, var_floor=var_floor, return_q=True
     )
-    ub = union_lcb(X, alpha / 2, family_size, lo, hi)
+    ub = union_lcb(X, alpha / 2, family_size)
     degenerate = var <= var_floor / n
     out = np.where(degenerate, ub, lb)
+    if not (lo == 0.0 and hi == 1.0):
+        out = lo + (hi - lo) * out
     return (out, q) if return_q else out
 
 
@@ -704,21 +880,49 @@ def cluster_bootstrap_max_lcb(
     var_floor: float = 1.0,
     return_q: bool = False,
 ):
-    """Cluster-robust simultaneous lower band (wild cluster bootstrap-*t*).
+    """KNOWN DEFECT (audit item B5): under-covers for skewed scores; do not use
+    for a claim about new templates.
 
-    Intervention instances in mechanistic interpretability are rarely i.i.d.:
-    the standard IOI dataset, for example, is generated from a handful of
-    sentence templates.  If the target population is "new templates" rather
-    than "new fills of these templates", the unit of resampling must be the
-    cluster.
+    A wild cluster bootstrap with sign-symmetric multipliers (Rademacher by
+    default; the Gaussian option is symmetric as well) cannot reproduce the
+    dependence between the mean and the standard error of a skewed score: for
+    balanced clusters the recomputed standard error is an even function of the
+    bootstrap deviation, ``se*^2 = se^2 - D^2 / G``.  This is the failure that
+    the first version itself documents for the fixed-variance i.i.d. bootstrap.
+    The function is kept, with unchanged arithmetic, only so that the stored
+    results of the first version can be reproduced, and it emits
+    :class:`KnownDefectWarning` on every call.
 
-    We use Rademacher multipliers at the cluster level (the wild cluster
-    bootstrap of Cameron, Gelbach and Miller, 2008).  With ``G`` clusters the
-    number of distinct sign vectors is ``2^G``; for very small ``G`` the
-    procedure is unreliable and we additionally inflate the critical value by
-    the ratio of the ``t_{G-1}`` to the normal quantile when
-    ``small_g_correction`` is set.
+    Evidence.  On the first paper's own design (binary scores, intra-cluster
+    correlation 0.5, 40 instances per cluster, 30 hypotheses, arg-max
+    selection, 400 replications) coverage at a nominal 0.95 was 0.823, 0.833
+    and 0.875 for ``G`` = 15, 25 and 50 clusters at ``theta = 0.9``, and 0.925
+    to 0.940 at ``theta = 0.7``; a pairs cluster bootstrap-*t* covered 0.953 to
+    0.978.  The stored synthetic study (``theta = 0.7``) has 0.910 to 0.957.
+    Two further choices are ad hoc: the critical value is inflated by the ratio
+    of the ``t_{G-1}`` to the normal quantile, and the standard error is
+    floored at ``1 / n`` whatever the number of clusters.  The floor has a
+    checkable consequence: a hypothesis that is perfect on every sampled
+    instance is certified at about ``1 - qhat / n`` (0.997 for 30 templates and
+    1,020 prompts), above the most that ``G`` templates can certify for any
+    valid procedure, ``alpha ** (1 / G)`` (0.905 for 30 templates;
+    :func:`psf.exact.template_ceiling`).
+
+    Replacement: :func:`psf.exact.template_lcb`, a finite-sample bound in which
+    the template means are the independent observations.
+
+    What the code computes.  Intervention instances in mechanistic
+    interpretability are rarely i.i.d.: the standard IOI dataset, for example,
+    is generated from a handful of sentence templates.  If the target
+    population is "new templates" rather than "new fills of these templates",
+    the unit of resampling must be the cluster.  The code draws multipliers at
+    the cluster level (the wild cluster bootstrap of Cameron, Gelbach and
+    Miller, 2008), recomputes the cluster-robust standard error in every
+    replicate, and, when ``small_g_correction`` is set, inflates the critical
+    value by the ratio of the ``t_{G-1}`` to the normal quantile.  ``var_floor``
+    is absolute and presumes scores in ``[0, 1]`` (audit item B13).
     """
+    _warn_known_defect(_DEFECT_CLUSTER)
     X = np.asarray(S, dtype=np.float64)
     n, m = X.shape
     cl = np.asarray(clusters)
@@ -754,15 +958,34 @@ def cluster_bootstrap_max_lcb(
 def multiplicity_factor(
     S: np.ndarray, alpha: float = 0.05, n_boot: int = 2000, seed: int = 0
 ) -> tuple[float, float, float]:
-    """Return ``(q_max, q_marginal, kappa)`` for the bootstrap-*t*.
+    """KNOWN DEFECT (audit item B8): ``kappa`` is not a measure of multiplicity.
 
-    ``q_max`` is the simultaneous critical value; ``q_marginal`` is the
-    critical value the *same* bootstrap would give for a single, pre-specified
-    hypothesis (the arg-max column); and ``kappa = q_max / q_marginal`` is the
-    factor by which searching inflates the interval.  Separating the two matters
-    because ``q_max`` also absorbs the non-normality of the studentised
-    statistic at finite ``n``, which has nothing to do with multiplicity.
+    Returns ``(q_max, q_marginal, kappa)`` for the bootstrap-*t*: ``q_max`` is
+    the simultaneous critical value, ``q_marginal`` the critical value the same
+    bootstrap gives for one reference column (the non-degenerate column of
+    median variance, not the arg-max column as the first version's docstring
+    said), and ``kappa = q_max / q_marginal``.  The first version read ``kappa``
+    as the factor by which searching inflates the interval.
+
+    That reading fails when the class contains near-degenerate columns (binary
+    scores with a handful of failures).  The floored statistic of a column with
+    ``k`` failures is about ``(k - k*) / sqrt(max(k*, 1))``, with ``k*`` the
+    number of failures in the resample, so ``q_max`` sits on a lattice that
+    reflects the granularity of those columns, not the number of hypotheses.
+    Evidence: on one IOI sample (n = 1000) the 0.95 quantile was exactly
+    5.0000; the stored ``kappa`` for the 840 IOI circuits is 3.05 to 3.72,
+    above the value 2.34 that 840 independent hypotheses give under Bonferroni.
+    The triple is also computed from a single sample and a single reference
+    column, and it varies accordingly.
+
+    There is no replacement: the second version does not summarise a class by
+    one number.  :func:`psf.exact.exact_union_lcb` states its price of
+    multiplicity explicitly (the level ``alpha / m`` or ``alpha * pi(c)``).
+
+    Emits :class:`KnownDefectWarning` on every call; the arithmetic is that of
+    the first version.
     """
+    _warn_known_defect(_DEFECT_KAPPA)
     X = np.asarray(S, dtype=np.float64)
     n = X.shape[0]
     var = X.var(axis=0, ddof=1)
@@ -785,22 +1008,34 @@ def multiplicity_factor(
 def effective_num_hypotheses(
     qhat: float, alpha: float = 0.05, q_marginal: Optional[float] = None
 ) -> float:
-    """Number of *independent* hypotheses that would need the same critical
-    value under a normal Bonferroni correction.
+    """KNOWN DEFECT (audit item B8): not a valid summary of a hypothesis class.
 
-    With ``q_marginal`` supplied -- the critical value the same bootstrap gives
-    for a single, pre-specified hypothesis -- the multiplicity factor
-    ``kappa = qhat / q_marginal`` is applied to the normal quantile:
-    ``m_eff = alpha / (1 - Phi(kappa * z_{1-alpha}))``.  This is the version to
-    prefer: it isolates the price of *searching* from the finite-sample
-    non-normality of the studentised statistic, which inflates ``qhat`` for
-    reasons that have nothing to do with multiplicity.
+    Computes ``m_eff = alpha / (1 - Phi(kappa * z_{1-alpha}))`` with
+    ``kappa = qhat / q_marginal``, or ``alpha / (1 - Phi(qhat))`` when
+    ``q_marginal`` is not given.  The first version reported it as the number of
+    *independent* hypotheses that would need the same critical value under a
+    normal Bonferroni correction, and argued that it is far below the class
+    size because circuit hypotheses are positively correlated.
 
-    Without it, ``m_eff = alpha / (1 - Phi(qhat))``.  Either way the diagnostic
-    is useful because circuit hypotheses are strongly positively correlated
-    (overlapping circuits share most of their components), so ``m_eff`` can be
-    far below the nominal class size.
+    The formula attributes the whole excess of the bootstrap critical value over
+    the marginal one to multiplicity.  When columns are near-degenerate the
+    excess is a lattice effect instead (see :func:`multiplicity_factor`), and
+    the result bears no relation to the class.  Evidence: the stored values are
+    2.0e5 to 1.1e8 for the 840 IOI circuits and 49 to 864, depending on the
+    sample size, for the 435 hypotheses of the equality model; for 50
+    independent hypotheses with ``theta = 0.995`` it ranges from 7 to 3.0e4 over
+    four samples of 1,000 instances (pinned in ``tests/test_bounds.py``).  The
+    README example of the first version called it without ``q_marginal``, which
+    adds the non-normality of the studentised statistic to the same number.
+
+    There is no replacement: the second version does not summarise a class by
+    one number.  :func:`psf.exact.exact_union_lcb` states its price of
+    multiplicity explicitly (the level ``alpha / m`` or ``alpha * pi(c)``).
+
+    Emits :class:`KnownDefectWarning` on every call; the arithmetic is that of
+    the first version.
     """
+    _warn_known_defect(_DEFECT_MEFF)
     if q_marginal is not None and q_marginal > 0:
         qhat = (qhat / q_marginal) * stats.norm.ppf(1 - alpha)
     tail = stats.norm.sf(qhat)
@@ -819,16 +1054,41 @@ def split_lcb(
     alpha: float = 0.05,
     frac_select: float = 0.5,
     select_fn: Optional[Callable[[np.ndarray], int]] = None,
-    method: str = "empirical_bernstein",
+    method: str = "exact",
     seed: int = 0,
     lo: float = 0.0,
     hi: float = 1.0,
 ) -> BoundResult:
     """Select on one half of the instances, bound on the other.
 
-    Valid for an arbitrary (even adversarial) selection rule and free of any
-    dependence on the size of the hypothesis class.  The price is (i) a noisier
-    selection and (ii) a wider interval on the smaller evaluation split.
+    KNOWN DEFECT of ``method="normal"`` (audit item B4), which is the ``split``
+    of the first paper: a ``t`` interval on the held-out half is NOT valid for
+    scores near 0 or 1.  A selected circuit that is perfect on the held-out half
+    has zero sample variance and is "certified" at its point estimate; no
+    selection is involved in this failure.  Evidence: stored coverage of the
+    first paper's ``split`` is 0.657 to 0.866 at the IOI arg-max and 0.157 to
+    0.837 on the equality model, against a nominal 0.95; with an exact bound
+    on the held-out half the re-analysis of the cached IOI matrix measured
+    1.000, 0.996 and 0.986 at n = 250, 1000 and 2000.  ``method="normal"`` is
+    kept, with unchanged arithmetic, only so that the stored results can be
+    reproduced, and it emits :class:`KnownDefectWarning`.  Use the default,
+    ``method="exact"`` (:func:`psf.exact.exact_heldout_lcb`).
+
+    With a finite-sample bound on the held-out half the procedure is valid for
+    an arbitrary (even adversarial) selection rule and free of any dependence on
+    the size of the hypothesis class.  The price is (i) a noisier selection and
+    (ii) a wider interval on the smaller evaluation split.  The split is over
+    instances; if the claim is about new templates, split and bound by template
+    (:func:`psf.exact.template_lcb`).
+
+    ``method`` chooses the bound applied to the held-out half:
+
+    ``"exact"`` (default since the second version; the first version's default
+        was ``"empirical_bernstein"``)  Clopper--Pearson for binary scores, the
+        Chernoff--Hoeffding KL bound otherwise.  Finite-sample valid.
+    ``"empirical_bernstein"``, ``"hoeffding"``, ``"betting"``  finite-sample valid,
+        looser.
+    ``"normal"``  the ``t`` interval described above.  Invalid near 0 and 1.
     """
     X = np.asarray(S, dtype=np.float64)
     n, m = X.shape
@@ -846,11 +1106,16 @@ def split_lcb(
         chosen = int(select_fn(S_sel))
 
     col = S_eval[:, [chosen]]
-    if method == "empirical_bernstein":
+    if method == "exact":
+        from .exact import exact_heldout_lcb
+
+        L = lo + (hi - lo) * exact_heldout_lcb(_rescale(col, lo, hi), alpha=alpha)
+    elif method == "empirical_bernstein":
         L = empirical_bernstein_lcb(col, alpha=alpha, family_size=1, lo=lo, hi=hi)[0]
     elif method == "hoeffding":
         L = hoeffding_lcb(col, alpha=alpha, family_size=1, lo=lo, hi=hi)[0]
     elif method == "normal":
+        _warn_known_defect(_DEFECT_SPLIT_NORMAL)
         L = naive_lcb(col, alpha=alpha)[0]
     elif method == "betting":
         L = wsr_betting_lcb(col, alpha=alpha, family_size=1, lo=lo, hi=hi)[0]
@@ -870,11 +1135,23 @@ def split_lcb(
 
 # --------------------------------------------------------------------------
 # selective inference conditional on the argmax event (polyhedral / hybrid)
+#
+# KNOWN DEFECT (audit items B1-B3): both public functions of this section are
+# broken.  They are kept, with unchanged arithmetic, only so that the stored
+# results of the first version can be reproduced.  Nothing else should be built
+# on _truncated_normal_sf or _invert_truncnorm_lower.
 # --------------------------------------------------------------------------
 
 
 def _truncated_normal_sf(x: float, mu: float, sigma: float, a: float, b: float) -> float:
-    """P(X > x) for X ~ N(mu, sigma^2) truncated to [a, b], computed stably."""
+    """P(X > x) for X ~ N(mu, sigma^2) truncated to [a, b].
+
+    KNOWN DEFECT (audit item B1): NOT numerically stable, although the first
+    version said so.  The z-scores are clipped to [-40, 40]; when ``mu`` lies
+    far below ``a`` all three survival terms underflow to zero and the function
+    returns the fallback value 0.5 instead of a number close to 0.  A stable
+    version works with differences of log survival functions and no clipping.
+    """
     if sigma <= 0:
         return float(x < mu)
     z = np.clip(
@@ -898,6 +1175,11 @@ def _invert_truncnorm_lower(
 
     ``mu -> P_mu(X > obs)`` is increasing, so bisection gives the one-sided
     ``1 - alpha`` lower confidence bound of the selective interval.
+
+    KNOWN DEFECT (audit item B1): because :func:`_truncated_normal_sf` returns
+    0.5 at ``lo_search`` when its terms underflow, the first test below succeeds
+    and ``lo_search`` itself is returned.  This is how the public functions come
+    to return ``point - 5``.
     """
     f = lambda mu: _truncated_normal_sf(obs, mu, sigma, a, b) - alpha
     lo_v, hi_v = lo_search, hi_search
@@ -923,22 +1205,61 @@ def conditional_winner_lcb(
     search_halfwidth: float = 5.0,
     feasible: Optional[np.ndarray] = None,
 ) -> BoundResult:
-    """Selective (polyhedral) lower confidence bound for the argmax column.
+    """KNOWN DEFECT (audit items B1, B2): numerically broken; do not use.
 
-    Under the normal approximation ``thetahat ~ N(theta, Sigma/n)``, the event
-    ``{argmax = chat}`` is the polyhedron ``{A thetahat <= 0}`` with rows
-    ``e_j - e_chat``.  Lee, Sun, Sun and Taylor (2016) show that
-    ``eta' thetahat`` conditional on this event and on the sufficient statistic
-    ``Z`` is a truncated normal; Andrews, Kitagawa and McCloskey (2024) use the
-    same construction for inference on the winning arm.  Inverting the
-    truncated-normal survival function yields a bound with *conditional*
-    coverage given the selection event, and hence unconditional coverage as
-    well.
+    The function returns ``point - search_halfwidth`` (``point - 5`` by default)
+    on essentially every realistic input, and it certifies a winner that has
+    zero sample variance at its point estimate.  It is kept, with unchanged
+    arithmetic, only so that the stored results of the first version can be
+    reproduced, and it emits :class:`KnownDefectWarning` on every call.
 
-    Note: conditional intervals can be extremely wide when the winner barely
-    wins (``V^-`` close to the observed value); ``hybrid_winner_lcb`` fixes
-    this at the cost of a small extra Bonferroni term.
+    Evidence.  B1: ``_truncated_normal_sf`` clips z-scores at 40 and returns 0.5
+    when its terms underflow, so the bisection stops at the lower end of its
+    search range whenever the lower truncation point is finite and the standard
+    error is below about 0.13.  For
+    ``S = (np.random.default_rng(0).random((1000, 5)) < [.9, .5, .5, .5, .5])``
+    the result is -4.098, where a stable inversion of the same truncated normal
+    gives 0.8865, the value of the naive bound; the stored synthetic study has
+    width 5.0000 in all 12 configurations, the three with a clear winner
+    included.  B2: only ``ridge = 1e-10`` protects a zero variance, so an
+    all-ones winner at n = 250 is certified at 0.999984 (exact binomial bound:
+    0.9881); stored coverage at the IOI arg-max is 0.177 at n = 250, against a
+    nominal 0.95.  The first paper's statements about this interval (that it
+    helps when the winner wins clearly, that it degenerates on near-ties) are
+    not supported by its results: the code returned ``point - 5`` with and
+    without a clear winner.
+
+    Replacement: :func:`psf.exact.exact_union_lcb` for a bound on the selected
+    hypothesis that holds for any selection rule,
+    :func:`psf.exact.exact_heldout_lcb` after sample splitting, or
+    :func:`psf.identify.best_confidence_set` for the set of hypotheses that may
+    be the best.  The second version contains no selective (conditional)
+    interval.
+
+    What the code was meant to compute.  Under the normal approximation
+    ``thetahat ~ N(theta, Sigma/n)``, the event ``{argmax = chat}`` is the
+    polyhedron ``{A thetahat <= 0}`` with rows ``e_j - e_chat``.  Lee, Sun, Sun
+    and Taylor (2016) show that ``eta' thetahat`` conditional on this event and
+    on the sufficient statistic ``Z`` is a truncated normal; Andrews, Kitagawa
+    and McCloskey (2024) use the same construction for inference on the winning
+    arm.  Inverting the truncated-normal survival function would give a bound
+    with conditional coverage given the selection event under that
+    approximation.  With a single feasible hypothesis the function returns
+    :func:`naive_lcb`.
     """
+    _warn_known_defect(_DEFECT_CONDITIONAL)
+    return _conditional_winner_lcb(S, alpha, ridge, search_halfwidth, feasible)
+
+
+def _conditional_winner_lcb(
+    S: np.ndarray,
+    alpha: float,
+    ridge: float,
+    search_halfwidth: float,
+    feasible: Optional[np.ndarray],
+) -> BoundResult:
+    """The arithmetic of :func:`conditional_winner_lcb` (first version, unchanged),
+    without the warning, so that :func:`hybrid_winner_lcb` warns once."""
     X = np.asarray(S, dtype=np.float64)
     n, m = X.shape
     mean = X.mean(axis=0)
@@ -1003,19 +1324,45 @@ def hybrid_winner_lcb(
     seed: int = 0,
     feasible: Optional[np.ndarray] = None,
 ) -> BoundResult:
-    """Hybrid selective bound (Andrews, Kitagawa and McCloskey, 2024).
+    """KNOWN DEFECT (audit items B1, B2, B3): broken; do not use.
 
-    Step 1: form a simultaneous ``1 - beta`` band over the whole class (here by
-    multiplier bootstrap rather than Bonferroni, which exploits the strong
-    positive correlation between circuit hypotheses).
-    Step 2: additionally condition on the argmax event *and* on the winner's
-    value lying inside the step-1 band, then invert a truncated normal at level
-    ``(alpha - beta) / (1 - beta)``.
+    The function returns the lower limit of a TWO-sided ``1 - beta`` bootstrap
+    band, ``point - qhat * sd / sqrt(n)`` with ``beta = alpha / 10``, which is
+    wider than the one-sided band of :func:`bootstrap_max_lcb`; it certifies a
+    winner that has zero sample variance at its point estimate; and it is not
+    the hybrid construction of Andrews, Kitagawa and McCloskey (2024).  It is
+    kept, with unchanged arithmetic, only so that the stored results of the
+    first version can be reproduced, and it emits :class:`KnownDefectWarning`
+    on every call.
 
-    The result has coverage at least ``1 - alpha`` and is never much wider than
-    the simultaneous band, while typically being much narrower than the pure
-    conditional interval.
+    Evidence.  B1: the truncated-normal step fails as in
+    :func:`conditional_winner_lcb`, so the final ``max`` always selects the band
+    limit (the two agreed to 1e-12 in the audit); with a clear winner the
+    stored certified values are 0.858 to 0.863, against 0.864 to 0.871 for
+    ``bootstrap_max_lcb``.  B2: the band uses a standard-deviation floor of 1e-6
+    although ``qhat`` was calibrated with the ``n ** -0.5`` floor, so an
+    all-ones winner at n = 250 is certified at 1.000000 (exact binomial bound:
+    0.9881); stored coverage at the IOI arg-max is 0.177, 0.469, 0.791 and
+    0.983 at n = 250, 500, 1000 and 2000, against a nominal 0.95.  B3: the
+    second truncation is centred at the observed value, not at the hypothesised
+    mean, so with stable numerics the result would be roughly the larger of the
+    beta band and a conditional bound at level ``(alpha - beta) / (1 - beta)``:
+    valid by a Bonferroni argument, but not the published construction and not
+    for the reason the first paper gave.  The 0.995 quantile that defines the
+    band is estimated from the few hundred to one thousand draws of ``n_boot``.
+    The function also raises ``KeyError`` when only one hypothesis is feasible.
+
+    Replacement: :func:`psf.exact.exact_union_lcb`,
+    :func:`psf.exact.exact_heldout_lcb` after sample splitting, or
+    :func:`psf.identify.best_confidence_set`.  The second version contains no
+    selective or hybrid interval.
+
+    What the code was meant to compute.  Step 1: a simultaneous ``1 - beta``
+    band over the whole class, by bootstrap.  Step 2: condition on the argmax
+    event and on the winner's value lying inside the step-1 band, then invert a
+    truncated normal at level ``(alpha - beta) / (1 - beta)``.
     """
+    _warn_known_defect(_DEFECT_HYBRID)
     X = np.asarray(S, dtype=np.float64)
     n, m = X.shape
     if beta is None:
@@ -1033,7 +1380,7 @@ def hybrid_winner_lcb(
     sigma = float(sd[chat] / np.sqrt(n))
     obs = float(mean[chat])
 
-    cond = conditional_winner_lcb(X, alpha=alpha, ridge=1e-12, feasible=feas)
+    cond = _conditional_winner_lcb(X, alpha, 1e-12, 5.0, feas)
     Vminus = max(cond.extra["Vminus"], obs - qhat * sigma)
     Vplus = min(cond.extra["Vplus"], obs + qhat * sigma)
     sigma_c = cond.extra["sigma"]

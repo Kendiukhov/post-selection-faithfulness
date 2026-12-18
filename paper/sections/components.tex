@@ -1,0 +1,197 @@
+\section{From circuits to components}
+\label{sec:components}
+
+A circuit is read component by component: this head moves the name, that one
+inhibits the subject. Claims of this kind need their own error control, and
+they raise a question that a faithfulness number does not: \emph{relative to
+which alternatives} is a component necessary?
+
+\subsection{What a confidence set says about components}
+\label{sec:core}
+
+Let the circuits of the class be subsets of $N$ components. Given a
+confidence set, its \emph{core} is the set of components present in every
+member and its \emph{hull} the set present in at least one. It is tempting to
+call the core necessary and to say that the components outside the hull are
+absent from every best circuit. Whether that is warranted depends on the
+threshold of the set, because several circuits may be tied for best and the
+plain set $\Chat$ protects each of them only separately.
+
+\begin{proposition}[Three thresholds, three statements]
+\label{main:core}
+Let $\Chat_t$ be the confidence set of Section~\ref{sec:identification} with
+threshold $t$, and let $N_0$ be the number of components that belong to some
+but not all circuits of the class. With probability at least $1-\alpha$ (for
+$\alpha\le\tfrac12$ if $m=2$):
+\begin{enumerate}
+\item[\textup{(a)}] at the \emph{plain} threshold $t=\alpha/(m-1)$, which
+gives the set $\Chat$: every component of the core belongs to \emph{at least
+one} most faithful circuit, and every component outside the hull is missing
+from at least one;
+\item[\textup{(b)}] at the \emph{core} threshold $t=\alpha/(q(m-1))$, with
+$q=\min\{m,\max(2,N_0)\}$: every component of the core belongs to
+\emph{every} most faithful circuit, and every component outside the hull to
+\emph{none};
+\item[\textup{(c)}] at the \emph{all-maximisers} threshold
+$t=\alpha/(m(m-1))$, which gives the set $\Chat_{\mathrm{all}}$: every most
+faithful circuit is in the set, so every statement read off the set holds,
+for instance all of its \emph{cut sets}: for each set $T$ of components that
+meets every member of the set, every most faithful circuit contains a
+component of $T$.
+\end{enumerate}
+\end{proposition}
+
+Statement (b) is, component by component, an intersection--union test
+\citep{berger1982multiparameter} of ``some best circuit lacks this
+component'', followed by a Bonferroni correction over components
+(Proposition~\ref{prop:resolution-core}; statement (c) and cut sets:
+Remark~\ref{rem:trials-cutsets}). The difference between the plain and the
+core threshold is not a technicality. With $N$ equally faithful circuits that
+each lack one component, no component is in every best circuit. Reading the
+core of the plain set as ``necessary'' then certifies a false component in
+$\TiesFalseMin$--$\TiesFalseMax\%$ of samples when the class consists of
+these $N$ circuits alone ($N$ between $4$ and $32$), and less often in the
+classes checked that also contain worse circuits. The core threshold keeps
+the rate at or below $\TiesCoreMax\%$ in every class checked
+(Appendix~\ref{app:checks}). Cut sets are what remains to be said when nothing is necessary on its own: ``at least one of
+these two heads is in every best circuit'' is a positive statement about a
+mechanism with a backup.
+
+\subsection{Verdicts for the components of a reported circuit}
+\label{sec:verdicts}
+
+The usual evidence that a component matters is a knock-out: remove it from
+the circuit and observe that the score drops. A knock-out compares the circuit
+with one alternative, the circuit without the component. It does not let
+anything take the component's place, although redundancy and compensation are documented in trained networks
+\citep{mcgrath2023hydra,wang2023interpretability}.
+We therefore test each component against a declared set of \emph{rivals}:
+circuits that avoid the component, such as the reported circuit without it and
+the reported circuit with it replaced by a substitute. Rivals are nominated on
+discovery data; the trial is run on fresh prompts.
+
+For the reported circuit $c_0$ and a rival $r$ let $n_{10}$ and $n_{01}$ be
+the numbers of trial prompts on which only $c_0$, respectively only $r$,
+succeeds. Both are binomial, and
+$\theta(c_0)-\theta(r)=p_{10}-p_{01}$, so two Clopper--Pearson bounds at level
+$\gamma/2$ give a lower bound $\underline{\Delta}_{\gamma}(c_0,r)$ and an
+upper bound $\overline{\Delta}_{\gamma}(c_0,r)$ on the drop, each valid at
+level $\gamma$, whose width is set by the discordance of the pair.
+
+\begin{proposition}[Three-way verdicts]
+\label{main:verdicts}
+Let $c_0$ have components $1,\dots,K$, let $R_j$ be a finite non-empty set of
+rivals that avoid component $j$, all fixed without reference to the trial
+prompts, and let $\gamma=\alpha/(2K)$. Put
+\[
+A_j=\min_{r\in R_j}\underline{\Delta}_{\gamma}(c_0,r),
+\qquad
+B_j=\min_{r\in R_j}\overline{\Delta}_{\gamma/|R_j|}(c_0,r).
+\]
+With probability at least $1-\alpha$, simultaneously for all $j$,
+\[
+A_j\;\le\;\nu_j\;\le\;B_j,
+\qquad
+\nu_j=\theta(c_0)-\max_{r\in R_j}\theta(r),
+\]
+where $\nu_j$ is the smallest drop that any rival achieves. Consequently, for
+any tolerance $\varepsilon>0$, chosen before or after seeing the data,
+declaring component $j$
+\begin{center}
+\emph{necessary} if $A_j>\varepsilon$,\qquad
+\emph{replaceable} if $B_j<\varepsilon$,\qquad
+\emph{unresolved} otherwise
+\end{center}
+makes no false declaration, except with probability at most $\alpha$; a
+replaceable verdict names the rival that attains $B_j$.
+\end{proposition}
+
+``Necessary'' is the min test of \citet{laska1989testing}, used here with a
+margin; it is an intersection--union test, which is why the number of rivals
+does not enter $A_j$; ``replaceable'' is a non-inferiority statement, one of the two one-sided
+tests of \citet{schuirmann1987comparison}, which must be corrected for the rivals
+tried; three-way decisions with a margin are the three-sided tests of
+\citet{goeman2010three}. The bounds are valid in finite samples and
+conservative (Lemma~\ref{lem:trials-margin} and
+Proposition~\ref{prop:trials-verdicts}). What the proposition contributes is
+the question it makes answerable. A knock-out can only say that removing a
+head hurts. A trial can say that a head is \emph{replaceable, and by what}:
+the claim that most directly contradicts the reading of a circuit diagram as
+a list of necessary parts. It can also say that the data do not decide, and
+then report how many prompts would: heuristically, by the argument of
+Theorem~\ref{main:power}, a number of order $d/(\nu_j-\varepsilon)^2$ times
+$\log(1/\gamma)$, where $d$ is the discordance between $c_0$ and its closest
+rival.
+
+A replaceable verdict is a statement about circuits, not about mechanisms. A
+rival that swaps $j$ for a component $s$ can come within $\varepsilon$ of
+$c_0$ because $s$ does what $j$ did, or because $s$ adds a contribution of
+its own that makes up for the loss of $j$; when circuits are sets of nodes,
+nothing constrains the paths through which $s$ acts. A further comparison can
+tell the two apart: that of $c_0\cup\{s\}$ with $c_0\cup\{s\}\setminus\{j\}$,
+which asks whether $j$ is still needed once $s$ is present.
+
+\subsection{Necessity is relative to the rivals; a substitute is not}
+\label{sec:asymmetry}
+
+The two verdicts behave in opposite ways when the set of rivals grows. A
+substitute certified within $\varepsilon$ is a witness, and stays one in every
+larger set of rivals. A necessity verdict says that none of the rivals
+\emph{supplied} can stand in; a rival that was not tried can overturn it.
+That necessity depends on the alternatives considered is not new.
+\citet[Problem~8]{adolfi2025complexity} define a necessary set of neurons as
+one that meets every sufficient circuit; \citet{chen2026all} call a component
+indispensable only if every valid mechanism needs it, and test this by
+forbidding the component and searching again; and
+\citet[Appendix~B]{meloux2026dead} give an example with two redundant
+pathways in which whether a pathway belongs to every best circuit depends on
+the queries used to compare circuits. The question here is what it costs to
+certify necessity from evaluations. The asymmetry cannot be engineered away
+by a search that treats faithfulness as a black box.
+
+\begin{proposition}[A black-box query bound for necessity]
+\label{main:query}
+Fix a component $j$ and a set of $M$ rivals that avoid it. Consider any
+procedure, adaptive and possibly randomised, that evaluates circuits one at a
+time, observes the exact faithfulness of each circuit it evaluates, and then
+either declares $j$ necessary or does not. Suppose that, whatever the
+faithfulness values of the circuits, it declares necessity with probability
+at most $\alpha$ whenever some rival is within $\varepsilon$ of the reported
+circuit. Then, for every assignment of faithfulness values in which $j$ is
+necessary, it evaluates at least $(P_{\mathrm{nec}}-\alpha)M$ of the rivals
+in expectation, where $P_{\mathrm{nec}}$ is the probability that it declares
+necessity under that assignment.
+\end{proposition}
+
+It follows from the argument of \citet{nisan1991crew} for randomised query
+complexity, applied to circuits (Proposition~\ref{prop:asymmetry-query},
+which also shows that the bound is attained): a single good substitute
+anywhere among the rivals falsifies necessity, and a procedure that has not
+looked cannot know. The proposition is a black-box statement: validity is
+required whatever the faithfulness of the rivals, and the assignments used in
+its proof need not come from any network. For such procedures the cost is
+large even with noise-free evaluations. To certify necessity against ``all
+circuits of at most $k$ units that avoid $j$'' with probability
+$P_{\mathrm{nec}}$, a procedure must evaluate in expectation at least the
+fraction $P_{\mathrm{nec}}-\alpha$ of these circuits, and for $k=10$ of $144$
+heads there are more than $10^{14}$ of them. Assumptions on how faithfulness
+depends on the circuit, or structure read from the weights, may reduce this
+cost; the proposition says nothing about procedures that use them.
+Monotonicity is the simplest such assumption: if adding a component never
+lowered faithfulness, the best of all circuits that avoid $j$ would be the
+full model without $j$, and one evaluation would decide. With a size budget
+$k$ it helps much less. It makes the rivals with fewer than $k$ units
+irrelevant, but there are monotone assignments on which the argument of
+Proposition~\ref{prop:asymmetry-query} still forces a procedure to evaluate
+in expectation at least the fraction $P_{\mathrm{nec}}-\alpha$ of the rivals
+with exactly $k$ units,
+and for $k=10$ of $144$ heads these are more than $92\%$ of all rivals
+(technical supplement). And monotonicity does not hold in general: adding
+heads to a circuit can lower its faithfulness. \MonoSentence{}
+(Appendix~\ref{app:lattice}). Procedures that
+read the weights face a different
+difficulty: \citet{adolfi2025complexity} show that the corresponding exact
+problems are computationally hard in the worst case, a result complementary
+to this one. The consequence for practice is a matter of wording as much as
+of method: a necessity claim should name its rival class, and the strongest
+robust statement about a component is often a substitute.

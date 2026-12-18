@@ -1,0 +1,172 @@
+\section{Experiments}
+\label{sec:experiments}
+
+The experiments ask four questions of real discovery pipelines, in the order
+of the preceding sections. How much does a reported circuit overstate itself,
+and when (Section~\ref{sec:exp-selection})? Can the data tell apart the
+circuits that repeated discovery runs return (Section~\ref{sec:exp-rivals})?
+Which components of a reported circuit are necessary, and is a component that
+is selected every time a necessary one (Section~\ref{sec:exp-trials})? And
+what do templates and the choice of size do to the conclusions
+(Sections~\ref{sec:exp-templates} and~\ref{sec:exp-size})? Before any of this
+we check the procedures where the truth is known for every circuit
+(Section~\ref{sec:exp-truth}). Table~\ref{tab:roadmap} says what was run on
+which model, task and method, and which analyses were fixed in advance.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}}
+\toprule
+Question & Status & What was run \\
+\midrule
+Error control where the truth is known (\ref{sec:exp-truth}) & descriptive &
+Six two-layer transformers with five heads per layer, every one of the
+$1{,}023$ head subsets scored under mean ablation. \\
+Selection on cached matrices (\ref{sec:exp-selection}) & exploratory &
+The $840$ IOI head subsets and the tiny-model alignment classes cached by
+\earlierversion{} (mean ablation; task accuracy and interchange accuracy). \\
+T1: own versus fresh prompts (\ref{sec:exp-selection}) & confirmatory &
+GPT-2 small, IOI, learned masks over \TOneUnitsTotal{} units; $96$ and $192$
+discovery prompts; five registered discovery sets each, three added. \\
+ & descriptive & The same for greater-than; attribution patching over the
+same units; $32$ and $384$ prompts; $156$ units (attribution patching, its
+integrated-gradients variant, learned masks). \\
+ & replication & GPT-2 medium, IOI, learned masks over $98{,}688$ units, $96$
+prompts, five discovery sets (post hoc). \\
+T2: rival circuits (\ref{sec:exp-rivals}) & confirmatory & GPT-2 small, IOI,
+greater-than and subject--verb agreement, $156$ units; attribution patching on
+twenty discovery samples of $100$ prompts, at two calibrated sizes. \\
+ & descriptive & The integrated-gradients variant; near-best sets; the
+published IOI circuit among size-matched rivals. \\
+ & replication & GPT-2 medium, IOI, $408$ units, both attribution methods
+(post hoc). \\
+T3: component trials (\ref{sec:exp-trials}) & confirmatory & GPT-2 small, the
+$26$ heads of the published IOI circuit, three nominated substitutes per head,
+$163$ fresh templates. \\
+ & descriptive & Control circuits for the substitutes (post hoc);
+the same trial for the attribution path's own incumbent. \\
+Templates (\ref{sec:exp-templates}) & descriptive & Five tasks, attribution
+path at $156$ units, $20$ to $80$ templates. \\
+Choosing a size (\ref{sec:exp-size}) & descriptive & Five tasks on the size
+grid of the protocol; IOI and greater-than at every size from $4$ to $128$
+units. \\
+\bottomrule
+\end{tabular}
+\caption{What was run. ``Confirmatory'': fixed, with its decision rule, before
+the confirmatory runs; ``descriptive'': fixed in advance without a decision
+rule, or added and labelled as such; ``exploratory'': computed before the
+protocol was written; ``replication'': a registered test repeated on a second
+model, added post hoc (Appendix~\ref{app:protocol}).}
+\label{tab:roadmap}
+\end{table}
+
+\subsection{Setup and protocol}
+\label{sec:exp-setup}
+
+\paragraph{Models, tasks and templates.}
+The language-model experiments use GPT-2 small \citep{radford2019gpt2}; the first two
+confirmatory tests (T1 and T2; Table~\ref{tab:roadmap} and the protocol
+below) are repeated on GPT-2 medium. There are five tasks: indirect-object
+identification \citep[IOI;][]{wang2023interpretability}, greater-than
+\citep{hanna2023greaterthan}, subject--verb agreement, gendered pronouns and
+capital--country. For each task we wrote between \TaskSvaWritten{} and
+\TaskIoiWritten{} templates in sixteen to eighteen families (syntactic frames
+and registers), \TasksWritten{} in all, each with slots filled from lists of
+single-token fillers and with a corrupted twin that differs from the prompt
+only in the task-critical tokens. A template is used if GPT-2 small answers at
+least $75\%$ of $48$ screening prompts correctly; \TasksPassed{} templates pass
+(Table~\ref{tab:tasks}); the same templates are used for GPT-2 medium. The
+screen uses its own prompts and never a circuit, and every claim about new
+templates is about templates that pass it. Except in T1, a seeded permutation
+assigns $32$ templates of each task to discovery and the rest to evaluation, so
+that discovery and evaluation never share a template; T1 draws $16$ discovery
+templates and $32$ new templates afresh for each discovery set.
+
+\paragraph{Units, intervention and scores.}
+Circuits are sets of units at two granularities: heads and MLP layers ($156$
+units in GPT-2 small, $408$ in GPT-2 medium) and heads and MLP neurons
+(\TOneUnitsTotal{} and $98{,}688$). A unit outside the circuit takes, at every
+position, the activation it has on the corrupted twin. The primary score is
+decision agreement, fixed before any data were seen. The three secondary
+binary scores were fixed after the size calibration had been seen
+(Appendix~\ref{app:protocol}, amendment of 03:20): logit-difference fidelity
+($|\mathrm{LD}_c-\mathrm{LD}|\le0.5\,|\mathrm{LD}|$, two-sided, so that
+overshooting counts as unfaithful), top-token agreement over the vocabulary,
+and distributional fidelity (Kullback--Leibler divergence from the intact
+model at most $0.1$ nats). The normalised logit difference is reported
+descriptively, except in T1, where it was registered as the outcome. Decision
+agreement is lenient: with every unit patched it is already about one half
+(\RivEmptyAgree{} on the IOI evaluation pool), and we report the empty-circuit
+value wherever a single number might otherwise be read on a scale from zero.
+
+\paragraph{Discovery methods.}
+Attribution patching \citep{nanda2023attribution,syed2024attribution}, ranked
+by absolute mean attribution, and its integrated-gradients variant with five
+steps \citep{hanna2024faith}; learned masks with a hard-concrete relaxation
+and a sparsity penalty \citep{louizos2018learning,cao2021low}, trained for
+$300$ Adam steps to reproduce the intact model's output distribution (mean
+Kullback--Leibler divergence plus the penalty times the expected fraction of
+units kept); and a node-level version of automatic circuit discovery
+\citep[ACDC;][]{conmy2023towards}, which
+enters only the descriptive rival classes. The patching engine was written for
+this study and checked against direct computation; its tests, an adversarial
+review of its code by a separate language-model pass, and the re-scoring of
+stored results are described in
+Appendix~\ref{app:details}.
+
+\paragraph{Protocol.}
+A paper about selection effects should not select its own results. Before the
+confirmatory runs we wrote a protocol (Appendix~\ref{app:protocol}) fixing the
+settings above, three confirmatory tests (T1--T3) with their decision rules,
+the descriptive analyses, and what would count as a null. T1 and T3 were
+registered after pilot runs on IOI had shown a same-data gap for a
+neuron-level mask learner and a group of heads that was selected reliably but
+not identified; they are confirmations on new engines, prompts and templates,
+not tests of a hypothesis formed blind. Circuit sizes and the mask penalties
+were calibrated once on prompts used nowhere else, drawn from templates that
+also appear, with other prompts, in the evaluation pools; the neuron-level
+penalty is the largest value of its grid. Amendments made while the runs
+progressed carry a time stamp and say what had been seen; the file was not
+deposited with a third party, so the time stamps cannot be checked
+independently, but every run records the hash of the engine it used. Results
+computed before the protocol was written, on the score matrices cached by
+\earlierversion{}, are labelled exploratory; the additions made after a
+language-model review of this draft (the control circuits of T3 and the
+replication on GPT-2 medium) are labelled post hoc (Table~\ref{tab:roadmap}). The protocol calls a replaceable component
+``dispensable within $\varepsilon$'', a near-best set an
+``$\varepsilon$-best set'' and top-token agreement ``top-1 agreement''.
+
+\begin{table}[t]
+\centering\small
+\input{generated/tab_tasks}
+\caption{Tasks and templates. A template passes the screen if GPT-2 small
+answers at least $75\%$ of $48$ screening prompts correctly; the last two
+columns give the median prompt length in tokens and the mean accuracy over
+passing templates.}
+\label{tab:tasks}
+\end{table}
+
+\subsection{Where the truth is known}
+\label{sec:exp-truth}
+\input{sections/exp_truth}
+
+\subsection{When does a reported circuit overstate itself?}
+\label{sec:exp-selection}
+\input{sections/exp_selection}
+
+\subsection{Can the data tell rival circuits apart?}
+\label{sec:exp-rivals}
+\input{sections/exp_rivals}
+
+\subsection{Is a stably selected component a necessary one?}
+\label{sec:exp-trials}
+\input{sections/exp_trials}
+
+\subsection{Templates}
+\label{sec:exp-templates}
+\input{sections/exp_templates}
+
+\subsection{Choosing a size}
+\label{sec:exp-size}
+\input{sections/exp_size}

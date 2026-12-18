@@ -1,0 +1,163 @@
+\paragraph{A small class of overlapping circuits: the search is nearly free.}
+We start from the largest class for which a score matrix was already cached
+by \earlierversion{}: \SelM{} subsets of the attention heads of GPT-2 small on
+IOI (the $128$ unions of the seven functional groups of the published
+circuit, and random subsets of its $26$ heads and of all $144$ heads), scored
+on \SelPool{} prompts with the score and intervention of that version: task
+accuracy (the indirect object ranked above the subject) under mean ablation of
+heads. The analysis is exploratory, and the pool is treated as the population,
+so the truth is exact. With $n=1{,}000$ prompts the best-scoring circuit
+overstates its faithfulness by \SelOptimism{}, far below the classical bound
+of \SelBoundClassical{} and within the \SelBoundLocal{} of
+Theorem~\ref{main:optimism}: only near-perfect circuits compete for the
+maximum. Table~\ref{tab:selection} separates the two reasons for which an
+error bar at the selected circuit can fail. The normal-theory lower bound
+covers the truth in only $\SelWaldArgmaxPct\%$ of samples at the selected
+circuit. Without any search it already covers in only $\SelWaldFixedPct\%$
+for the best circuit fixed in advance, because that circuit scores one on
+every sampled prompt in a large share of samples; with an exact bound and no
+correction for the search, the selected circuit is covered in
+$\SelExactArgmaxPct\%$. The two defects interact: with the selection held
+fixed, making the bound exact recovers most of the shortfall, and with the
+exact bound the search costs only a few points, but with the normal-theory
+bound the search costs far more, because it seeks out circuits that are
+perfect on the sample, where that bound collapses. The exact simultaneous
+bound of Proposition~\ref{main:exact} covers in every sample and still
+certifies \SelUnionCert{}, and a held-out bound is valid only with an exact
+interval ($\SelHoldoutExactPct\%$ against $\SelHoldoutWaldPct\%$ with a $t$
+interval). Rescored by the primary score of this version (decision agreement,
+computed from the same cached logit differences), the best member of the class
+scores \SelAgreeThetaBest{}, the search overstates it by \SelAgreeOptimism{},
+and the normal-theory bound covers in $\SelAgreeWaldArgmaxPct\%$ at the
+selected circuit (exact, uncorrected: $\SelAgreeExactArgmaxPct\%$). When the
+leading members of a class are all far from faithful, the search costs more:
+in a class of alignment hypotheses for a tiny arithmetic transformer (best
+interchange accuracy $0.13$, several hypotheses nearly tied), the exact
+uncorrected bound at the selected hypothesis covers in only
+$\SelNullExactPct\%$ of samples at $n=250$.
+
+\begin{table}[t]
+\centering\small
+\resizebox{\linewidth}{!}{\input{generated/tab_selection}}
+\caption{What fails, and why, when the best-scoring member of a class is
+reported with an error bar (nominal coverage $95\%$; \SelR{} samples per cell
+from score matrices cached by \earlierversion{}, exploratory; Monte Carlo
+standard error at most $0.023$). IOI rows: head subsets of GPT-2 small under
+mean ablation, scored by task accuracy. Equality and arithmetic rows:
+alignment hypotheses for tiny transformers, scored by interchange-intervention
+accuracy. ``Fixed'' is the best member of the class, chosen in advance;
+``selected'' is the best-scoring member of the sample.}
+\label{tab:selection}
+\end{table}
+
+\paragraph{A large class: learned circuits fit their own prompts (T1).}
+The first registered test asks whether this changes when the class is large.
+At the granularity of \TOneUnitsTotal{} units a mask learner searches a class
+of $2^{37{,}008}$ circuits, for which no same-data certificate exists
+(Section~\ref{sec:bounds}). For IOI and each of \TOneSmallReps{} independent
+discovery sets of $96$ prompts, and of $192$, from $16$ templates, we learn a
+circuit and score it three times: on its own discovery prompts, on $512$
+fresh prompts from the same templates, and on $512$ prompts from $32$ new
+templates. The registered outcome is the difference $\Delta$ between the
+first two in normalised logit difference, and the registered test is a
+one-sided $t$ test of $\Ex\Delta\le0.05$ at level $0.025$ for each size.
+
+Both tests reject (Figure~\ref{fig:same-data}a). With $96$ discovery prompts
+the learned circuit keeps about \TOneSmallUnits{} units and recovers
+\TOneSmallSame{} of the logit difference of the full model on its own
+prompts and \TOneSmallFresh{} on fresh ones: $\Delta=\TOneSmallGap$ ($95\%$
+interval $[\TOneSmallGapLo,\TOneSmallGapHi]$, $p=\TOneSmallP$). With $192$
+prompts, $\Delta=\TOneMidGap$ ($[\TOneMidGapLo,\TOneMidGapHi]$,
+$p=\TOneMidP$). A $t$ test on five replicates rests on normality, so after
+the first replicate had been seen we added three replicates per size (hollow
+markers in the figure) and an exact sign test of ``the median of $\Delta$ is
+at most $0.05$'', which needs all eight replicates to exceed $0.05$:
+\TOneSmallSignCount{} of \TOneSmallSignReps{} do at $96$ prompts and
+\TOneMidSignCount{} of \TOneMidSignReps{} at $192$ ($p=\TOneSmallSign$ and
+\TOneMidSign{}).
+
+The registered outcome, however, does not measure what its name suggests. On
+the discovery prompts the normalised logit difference exceeds one in
+\TOneSmallOverOne{} of the \TOneSmallSignReps{} replicates at $96$ prompts
+and \TOneMidOverOne{} of \TOneMidSignReps{} at $192$: the learned circuit
+overshoots the model's logit difference on the prompts it was fitted to, and
+a value of \TOneSmallSame{} is no closer to the model than \TOneSmallFresh{}.
+The two-sided binary scores say what the gap means (Figure~\ref{fig:same-data}b;
+this reading and its tests are post hoc). At $96$
+discovery prompts the learned circuit reproduces the output distribution to
+within $0.1$ nats on $\TOneSmallKlSamePct\%$ of its own prompts and on
+$\TOneSmallKlFreshPct\%$ of fresh ones (paired over the five registered
+discovery sets, $p=\TOneSmallKlP$; the difference is positive in
+\TOneSmallKlPos{} of \TOneSmallSignReps{} sets), agrees with the model's
+decision on $\TOneSmallAgreeSamePct\%$ against $\TOneSmallAgreeFreshPct\%$
+($p=\TOneSmallAgreeP$), stays within the logit-difference tolerance on
+$\TOneSmallLdSamePct\%$ against $\TOneSmallLdFreshPct\%$, and picks the
+model's top token on $\TOneSmallTopSamePct\%$ against
+$\TOneSmallTopFreshPct\%$. Distributional fidelity is the learner's own
+objective: the mask fits \TOneUnitsTotal{} gate parameters to $96$ prompts,
+and the contrast is the generalisation gap of that objective. A reader shown
+the same-data numbers would conclude that the circuit reproduces the model;
+on half of new prompts it does not.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_same_data}
+\caption{A circuit learned at fine granularity fits its own discovery prompts
+(GPT-2 small, IOI, masks over \TOneUnitsTotal{} units). \textbf{a}:
+normalised logit difference on the discovery prompts and on fresh prompts
+from the same templates; each line is one discovery set, hollow markers for
+the three sets added after the protocol was written. \textbf{b}: four binary scores
+at $96$ discovery prompts, means over the five registered discovery sets.}
+\label{fig:same-data}
+\end{figure}
+
+\paragraph{Where the effect is, and where it is not.}
+Three descriptive arms locate the effect. First, it belongs to the fitted
+optimiser, not to the granularity: attribution patching over the same
+\TOneUnitsTotal{} units, which ranks units but fits nothing to the discovery
+prompts beyond the ranking, shows no same-data advantage ($\Delta=\TOneAtpSmallGap$,
+$95\%$ interval $[\TOneAtpSmallLo,\TOneAtpSmallHi]$, at its largest circuit of
+\TOneAtpSmallUnits{} units and $96$ prompts; $\TOneAtpMidGap$ at $192$).
+Second, it depends on the task. On greater-than the same learner with the same
+penalty keeps fewer units (about \TOneGtSmallUnits{} at $96$ prompts) and shows
+no gap in the registered outcome ($\Delta=\TOneGtSmallGap$, $95\%$ interval
+$[\TOneGtSmallLo,\TOneGtSmallHi]$; $\TOneGtLargeGap$ at $384$ prompts), but
+distributional fidelity still falls from \TOneGtSmallKlSame{} on the discovery
+prompts to \TOneGtSmallKlFresh{} on fresh ones. Greater-than has a small space
+of fills, so its fresh prompts are close to, and occasionally identical with,
+its discovery prompts. Third, on IOI the gap shrinks with the discovery set,
+from \TOneTinyGap{} at $32$ prompts to \TOneLargeGap{} at $384$ (distributional
+fidelity \TOneLargeKlSame{} against \TOneLargeKlFresh{}), and it does not come
+from the templates: at $96$ and $192$ discovery prompts the scores on new
+templates do not differ significantly from those on fresh prompts (mean
+difference at most \TOnePenaltyAll{}, $95\%$ intervals within
+$\pm\TOnePenaltyCi$). \TOneTemplArmsSentence{}
+
+At the granularity of $156$ units (IOI; attribution patching and its
+integrated-gradients variant with four discovery sets per size, learned masks
+with three; ACDC was not run) the mean same-data gaps in normalised logit
+difference are: \TOneLayerSentence{}. All are within \TOneLayerGapMax{} of
+zero, but with three or four discovery sets per cell the intervals are wide,
+and the registered equivalence statement, a $95\%$ interval inside
+$(-0.03,0.03)$, holds in only \TOneLayerEquiv{} of the \TOneLayerCells{} cells:
+at this granularity we see no gap, and cannot exclude one of a few points.
+
+\paragraph{A second model.}
+On GPT-2 medium (a post hoc replication; Appendix~\ref{app:protocol}) the same
+learner with the same penalty, on IOI with $96$ discovery prompts and
+\TOneMedReps{} discovery sets, keeps about \TOneMedUnits{} of $98{,}688$ units.
+The registered outcome is $\Delta=\TOneMedGap$ ($95\%$ interval
+$[\TOneMedGapLo,\TOneMedGapHi]$, one-sided $p=\TOneMedP$; same-data value above
+one in \TOneMedOverOne{} sets), distributional fidelity is \TOneMedKlSame{} on
+the discovery prompts against \TOneMedKlFresh{} on fresh ones ($p=\TOneMedKlP$),
+and decision agreement \TOneMedAgreeSame{} against \TOneMedAgreeFresh{}
+($p=\TOneMedAgreeP$).
+
+\paragraph{The practical reading.}
+The budget of Section~\ref{sec:bounds} says when same-data numbers can be
+certified. A search along a path or over a small lattice of overlapping
+circuits costs almost nothing, and an exact simultaneous bound certifies the
+reported circuit on the same data. A search over all subsets cannot be
+certified on the same data by any method, whatever the granularity, and an
+optimiser fitted to the discovery prompts is where the overstatement shows:
+what is reported for it should come from prompts the search has not seen.

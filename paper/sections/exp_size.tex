@@ -1,0 +1,57 @@
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_size}
+\caption{Choosing the size of a circuit (IOI, attribution patching, $156$
+units). \textbf{a}: decision agreement on the evaluation pool of the circuit
+of every size along the path. \textbf{b}: probability that the reported
+circuit has agreement below the target $0.9$, for the usual rule, the rank
+rule (which controls the expected faithfulness) and the fixed-sequence rule
+(which controls this probability at $0.05$); $400$ evaluation samples per
+point.}
+\label{fig:size}
+\end{figure}
+
+We applied the three size rules of Section~\ref{sec:sizing} to the
+attribution-patching paths of all five tasks, with targets $0.80$, $0.90$ and
+$0.95$ for decision agreement, evaluation samples of $100$ to $1{,}000$ prompts
+drawn from the pool, and the pool as the truth. On the grid of sizes fixed in
+the protocol ($2$ to $128$ units in steps that grow with the size) the usual
+rule reports a circuit below the target whenever a candidate sits just below
+it, and rarely otherwise: at target $0.95$ on capital--country, where the
+$\SizeCapitalSize$-unit circuit has agreement \SizeCapitalTheta{}, it does so
+in $\SizeCapitalUsual\%$ of samples of $100$ prompts, and on gendered pronouns
+in $\SizePronounUsual\%$; at target $0.90$ on capital--country, where no
+candidate lies near the target, in $\SizeCapitalUsualNinety\%$. The worst case
+over tasks, targets and sample sizes is $\SizeCoarseUsualMax\%$; for the
+fixed-sequence rule it is $\SizeCoarseCertMax\%$.
+
+A coarse grid can skip the size at which a path crosses the target, whereas
+a practitioner who sweeps the size sees every size, and then a candidate just
+below the target always exists. After the coarse-grid results for two tasks
+had been seen we therefore also scored the IOI and greater-than paths at every
+size from $4$ to $128$ units (an addition labelled as such in
+Appendix~\ref{app:protocol}, where its first justification is corrected). On the IOI path
+(Figure~\ref{fig:size}a; the path is not monotone) the usual rule reports a
+circuit below the target in $\SizeIoiUsualHundredMin$--$\SizeIoiUsualHundred\%$
+of samples of $100$ prompts and still in
+$\SizeIoiUsualThousandMin$--$\SizeIoiUsualThousand\%$ with $1{,}000$, as
+Theorem~\ref{main:usual} predicts for a candidate at the target
+(Figure~\ref{fig:size}b). The rank rule does so in at most
+$\SizeIoiRankHundred\%$ at $n=100$, while its expected faithfulness meets the
+target, and the fixed-sequence rule in at most $\SizeIoiCertMax\%$ of samples
+in every setting. Its price is size, and mostly at small $n$: for target
+$0.90$ the usual rule reports a median of \SizeIoiUsualSizeHundred{} units at
+$n=100$, the fixed-sequence rule \SizeIoiCertSizeHundred{}, and with $1{,}000$
+prompts \SizeIoiCertSizeThousand{} against the \SizeIoiOracleNinety{} units of
+the smallest circuit that truly meets the target. For claims about new
+templates the usual rule fails in $\SizeIoiUsualTmplMin$--$\SizeIoiUsualTmpl\%$
+of samples of $20$ to $80$ templates, and the same fixed-sequence rule applied
+to prompts as if they were independent fails in up to
+$\SizeIoiPromptCertMax\%$. The fixed-sequence rule applied to template means
+never reports a circuit below the target, but mostly because it reports
+little: of its \SizeIoiTmplSettings{} settings it reports no circuit in
+\SizeIoiTmplNone{}, as the ceiling $\alpha^{1/G}$ requires, and the full model
+in \SizeIoiTmplFull{} more; only at target $0.80$ with $40$ or $80$ templates
+does it return a smaller circuit (median \SizeIoiTmplUsefulSizes{} units,
+against the \SizeIoiTmplUsefulOracle{} that truly suffice).
+\SizeGreaterThanSentence{}

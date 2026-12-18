@@ -1,0 +1,5 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+[ioi/neuron/mask] rep 0 n= 192 k=  2791: NLD same-data 1.051 fresh 0.930 new-template 0.782 | agree 0.943 0.861 0.869 (207s + 58s)
+[ioi/neuron/mask] rep 1 n= 192 k=  3320: NLD same-data 1.064 fresh 0.982 new-template 0.956 | agree 0.979 0.939 0.898 (240s + 44s)
+[ioi/neuron/mask] rep 2 n= 192 k=  3555: NLD same-data 1.098 fresh 1.023 new-template 0.907 | agree 0.979 0.916 0.928 (143s + 26s)

@@ -1,0 +1,75 @@
+% Second version of the paper (preprint build).
+% Build:  latexmk -pdf main_v2.tex      (from this directory)
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{calc}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage[section]{placeins}
+\emergencystretch=3em
+
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}}
+
+\input{macros}
+\input{generated/numbers_v2}
+\input{generated/corrections}
+
+\title{\bf Which Circuits Can the Data Tell Apart?\\[3pt]
+\Large Confidence Sets, Component Verdicts\\
+and the Limits of Certification in Circuit Discovery}
+
+\ifanonymous
+\author{Anonymous authors}
+\else
+\author{Ihor Kendiukhov\\[2pt]
+\normalsize Institute of Medical Genetics and Applied Genomics,\\
+\normalsize University of T\"ubingen, T\"ubingen, Germany\\
+\normalsize \texttt{ihor.kendiukhov@student.uni-tuebingen.de}}
+\fi
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\input{sections/intro}
+\input{sections/setup}
+\input{sections/theory}
+\input{sections/components}
+\input{sections/templates}
+\input{sections/sizing}
+\input{sections/experiments}
+\input{sections/related}
+\input{sections/discussion}
+
+\ifanonymous\else
+\section*{Data and code availability}
+\input{sections/availability}
+\fi
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/appendix}
+
+\end{document}

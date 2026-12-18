@@ -1,0 +1,47 @@
+Throughout the appendix the notation is that of Section~\ref{sec:setup}:
+instances $Z_1,\dots,Z_n$ are i.i.d.\ from $P$; a hypothesis $c$ (a circuit)
+has score $\varphi(c;Z)\in[0,1]$, faithfulness $\theta(c)=\Ex\varphi(c;Z)$ and
+sample mean $\thetahat_n(c)$; the class $\Cclass$ has $m$ hypotheses and is
+fixed without reference to the evaluation instances. We write
+$\sigma^2_{\max}=\max_{c\in\Cclass}\Var(\varphi(c;Z))\le\tfrac14$.
+
+\begin{definition}[Post-selection validity]
+\label{def:psv}
+A family of lower bounds $(L(c))_{c\in\Cclass}$, functions of the data, is
+\emph{post-selection valid at level $\alpha$} if
+$\Prb\big(\theta(\hchat)<L(\hchat)\big)\le\alpha$ for every selection rule
+$\hchat$, that is, for every $\Cclass$-valued function of the data and of
+independent randomness. This holds in particular when the bounds are
+\emph{simultaneously valid}:
+$\Prb\big(\exists c\in\Cclass:\theta(c)<L(c)\big)\le\alpha$.
+\end{definition}
+
+\begin{proposition}[The classical bound on selection optimism]
+\label{prop:upper}
+For every selection rule $\hchat$,
+\[
+\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]
+\;\le\;\Ex\max_{c\in\Cclass}\big(\thetahat_n(c)-\theta(c)\big)
+\;\le\;\sigma_{\max}\sqrt{\frac{2\log m}{n}}+\frac{\log m}{3n}.
+\]
+\end{proposition}
+
+\begin{proof}
+The first inequality is immediate. For the second, each
+$\thetahat_n(c)-\theta(c)$ is an average of $n$ independent centred variables
+that are bounded above by $1$ and have variance at most $\sigma^2_{\max}$, so
+by Bernstein's bound on the moment generating function it is sub-gamma on the
+right tail with variance factor $\sigma^2_{\max}/n$ and scale $1/(3n)$
+\citep[Theorem~2.10]{boucheron2013concentration}; the maximal inequality for
+sub-gamma variables \citep[Corollary~2.6]{boucheron2013concentration} gives
+the claim.
+\end{proof}
+
+Proposition~\ref{prop:upper} is the benchmark against which
+Theorem~\ref{thm:optimism-local} is to be read. The results of this appendix
+were checked before they were typeset in separate checking passes by a language
+model (Section~\ref{sec:exp-setup}), which re-derived the statements and
+recomputed the constants, and by simulations designed to make each
+statement fail if it were wrong (Appendix~\ref{app:checks}). A
+technical supplement in the repository contains extensions, sharper constants
+and further numerical illustrations that are not needed for the main text.

@@ -1,0 +1,11 @@
+/Users/ihorkendiukhov/anaconda3/envs/base-extras/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+ioi: attribution cache (2048, 408) in 0s
+  95 circuits requested, 95 distinct; ACDC 0s, masks 0s
+  scored 95 circuits x 1496 prompts in 895s (159 pairs/s)
+    atp               40 distinct circuits, sizes [108, 128], agreement 0.513-0.985
+    atp_full           2 distinct circuits, sizes [108, 128], agreement 0.626-0.692
+    full_model         1 distinct circuits, sizes [408], agreement 1.000-1.000
+    ig                40 distinct circuits, sizes [108, 128], agreement 0.975-0.993
+    ig_full            2 distinct circuits, sizes [108, 128], agreement 0.989-0.990
+    random            10 distinct circuits, sizes [128], agreement 0.513-0.515

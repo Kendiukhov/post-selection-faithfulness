@@ -1,0 +1,112 @@
+% Guarantees of the nearest works (Section "Related work").
+% Every entry rests on the full-text readings in revision/survey/
+% fulltext_guarantees.md and fulltext_multiplicity.md (2026-12-18); FACE was
+% read from the abstract of its Zenodo record only.
+\begin{table}[tp]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.105\linewidth}
+                >{\raggedright\arraybackslash}p{0.20\linewidth}
+                >{\raggedright\arraybackslash}p{0.095\linewidth}
+                >{\raggedright\arraybackslash}p{0.095\linewidth}
+                >{\raggedright\arraybackslash}p{0.13\linewidth}
+                >{\raggedright\arraybackslash}p{0.09\linewidth}
+                >{\raggedright\arraybackslash}p{0.12\linewidth}
+                >{\raggedright\arraybackslash}p{0.055\linewidth}@{}}
+\toprule
+Work & Object of the statement & Circuit & Sample size & Search correction & Unit & Components & Sub\-sti\-tute\\
+\midrule
+\citet{shi2024hypothesis}
+ & idealised criteria for one circuit (equivalence, independence, minimality, sufficiency)
+ & fixed
+ & finite
+ & none; Bonferroni over edges
+ & prompt; reference circuit
+ & edge minimality; partial necessity
+ & no\\
+\addlinespace[1pt]
+CIF \citep{asiaee2026certified}
+ & mean clipped score of one fixed estimand; paired differences
+ & fixed
+ & finite, anytime
+ & advised ($\delta/K$), not done
+ & input and intervention
+ & component effects as fixed estimands; no verdicts
+ & no\\
+\addlinespace[1pt]
+Certified Circuits \citep{anani2026certified}
+ & in/out/abstain decisions of a smoothed algorithm under bounded data edits
+ & selected
+ & finite (in masks)
+ & Bonferroni over components; size at peak accuracy
+ & Monte Carlo mask
+ & each: in, out or abstain
+ & no\\
+\addlinespace[1pt]
+FACE$^{\dagger}$ \citep{serpico2026anytime}
+ & necessity and sufficiency of each candidate unit
+ & n/s
+ & finite, anytime
+ & e-BH over the declared family
+ & n/s
+ & each unit certified or declined
+ & no\\
+\addlinespace[1pt]
+Circuit\-PERTURB \citep{liu2026circuitperturb}
+ & importance order of two components over traffic mixes (partial identification)
+ & fixed; pairs from a separate pool
+ & finite for logged shares
+ & Bonferroni over shares
+ & logged request; category fixed
+ & order of a pair, or abstain
+ & no\\
+\addlinespace[1pt]
+Approx\-Brain \citep{mahdavi2026approxbrain}
+ & sufficiency of a subset of a simulator at a tolerance
+ & selected; held-out draws
+ & finite (rate); bootstrap (mean)
+ & hold-out; Holm over reported subsets
+ & parameter draw
+ & none with error control
+ & point estimates\\
+\addlinespace[1pt]
+\citet{kim2025locally}
+ & arg-min set of a finite list
+ & n/a
+ & asymptotic
+ & none (split rival); $\alpha/d$ for all minimisers
+ & i.i.d.\ data point
+ & n/a
+ & n/a\\
+\addlinespace[1pt]
+\citet{arnold2024sequential}
+ & set of superior models, at all times
+ & n/a
+ & finite, time-uniform
+ & closure (all superior), none (each)
+ & time point (dependent)
+ & n/a
+ & n/a\\
+\midrule
+This paper
+ & faithfulness after search; best and $\varepsilon$-best sets; components vs.\ declared rivals; new templates
+ & selected; class or rivals fixed in advance
+ & finite; exact tests for binary scores
+ & union bound; Bonferroni ($m-1$); split rival; fixed sequence
+ & prompt or template
+ & necessary, replaceable, unresolved (familywise); core, cut sets
+ & yes\\
+\bottomrule
+\end{tabular}
+\caption{What the nearest works guarantee, from readings of their full texts
+(FACE$^{\dagger}$: the abstract of its Zenodo record only). \emph{Circuit}:
+fixed in advance or selected on data. \emph{Sample size}: ``finite'', valid at
+every sample size under the stated sampling assumptions; ``anytime'', also
+under optional stopping. \emph{Unit}: what is drawn independently.
+\citet{kim2025locally} and \citet{arnold2024sequential} are general
+constructions for the best of a finite list, used in
+Section~\ref{sec:identification}. n/s: not stated in the text read; n/a: not
+applicable (the work does not concern circuits).}
+\label{tab:related}
+\end{table}

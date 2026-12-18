@@ -1,0 +1,103 @@
+\paragraph{Design (T3).}
+The circuit reported by \citet{wang2023interpretability} for IOI has $26$
+heads in seven functional groups; we take it with the $12$ MLP layers always
+included, as a circuit of $38$ units, and put each head on trial. Its rivals
+are the circuit without the head (the knock-out) and the circuit with the head
+replaced by each of three substitutes, the heads outside the circuit that best
+replace it on a separate \emph{screening} fold of $24$ templates. The protocol
+had registered any single outside head as a possible substitute, nominated on
+half of the pool; the screening design was fixed when the script was written,
+before any trial outcome, but recorded only later (Appendix~\ref{app:protocol}).
+Restricting the rivals to three nominated substitutes makes ``replaceable''
+harder and ``necessary'' easier to declare. The trial is run on $\TrialN$
+prompts drawn independently from the $\TrialG$ remaining templates, so that
+nothing about the circuit or its rivals depends on them, and the verdicts of
+Proposition~\ref{main:verdicts} are computed with tolerance
+$\varepsilon=0.02$ in decision agreement and family-wise level $0.05$ over
+all heads (necessity by Holm's procedure, as registered). Separately, the
+\emph{stability} of each head is the frequency with which it enters the top
+$38$ units of attribution patching over $1{,}000$ samples of $100$ discovery
+prompts; a head is stable if this frequency is at least $0.95$. The
+registered question is whether a stable head can be replaceable within
+$\varepsilon$.
+
+\paragraph{The registered result.}
+The circuit agrees with the decision of the full model on \TrialTheta{} of the
+trial prompts. Of its $\TrialK$ heads, \TrialNec{} are necessary relative to
+their rivals, \TrialDisp{} are replaceable by a named substitute and
+\TrialUnres{} are unresolved (Figure~\ref{fig:trials}). Of the \TrialStable{}
+stable heads, \TrialStableNec{} is necessary, \TrialStableDisp{} are
+replaceable and \TrialStableUnres{} are unresolved, so by the registered
+criterion the conclusion changes. The knock-out alone points the other way:
+removing a head lowers agreement significantly for \TrialKoSig{} heads, and
+significantly by more than $\varepsilon$ for \TrialKoEps{}; of these,
+\TrialKoButNot{} become unresolved once substitutes are admitted.
+
+\paragraph{A control for substitutes that help on their own.}
+A swap rival can be within $\varepsilon$ of the published circuit for two
+reasons: the substitute takes over what the removed head did, or it adds
+something of its own whichever head it replaces. To separate them we scored,
+on the same trial prompts, the published circuit with each nominated
+substitute added (a post hoc addition). Adding one substitute alone
+raises agreement by up to \TrialGainMax{} points, and \TrialGainOverEps{} of
+the \TrialGainSubsN{} substitutes raise it by at least $\varepsilon$ (the
+largest gains: \TrialGainSubs{}). We therefore also call a head replaceable
+\emph{in the strict sense} only if, in addition, losing it costs less than
+$\varepsilon$ in the augmented circuit, with the same error control
+(Appendix~\ref{app:protocol}). In the strict sense \TrialStrictDisp{} heads
+are replaceable, \TrialStrictNec{} necessary and \TrialStrictUnres{}
+unresolved; among the stable heads \TrialStableStrictDisp{} remain
+replaceable (\TrialStableStrictList{}), and \TrialStrictRemovablePhrase{} can be removed
+outright with no substitute. So the registered criterion is met in the strict sense too,
+but by stable heads that this circuit, under this intervention and score, does
+not need at all, not by a substitute that takes over a name mover's role.
+Absolute attribution, which ranks heads for stability, ignores the sign:
+\TrialStableDispOpposing{} of the \TrialStableDisp{} stable heads that pass
+the registered test oppose the answer on average.
+
+\paragraph{How far the verdicts reach.}
+Three further observations bound the result. First, the trial also finds
+rivals that are better than the published circuit: for \TrialBetterSig{} of
+the $\TrialK$ heads some rival is significantly more faithful (exact paired
+test, Bonferroni over all \TrialRivalsAll{} rivals), consistent with
+Section~\ref{sec:exp-rivals}. Second, the verdicts depend on the score. Under
+top-token agreement \TrialTopStableNec{} stable heads are necessary and
+\TrialTopStableStrictDisp{} are replaceable in the strict sense; under
+logit-difference fidelity, \TrialLdStableNec{} and \TrialLdStableStrictDisp{}
+(Table~\ref{tab:trials} in Appendix~\ref{app:extra} gives the verdicts before
+the control, with \TrialLdStableDisp{} replaceable heads under logit-difference
+fidelity). Third, at the level of
+templates the data decide almost nothing: with the per-template differences as
+the unit, \TrialTmplNec{} head is necessary, \TrialTmplDisp{} are replaceable
+and \TrialTmplUnres{} are unresolved, as Section~\ref{sec:templates} leads one
+to expect with $\TrialG$ templates and gaps of a few points. All verdicts are
+at the level of nodes: a substitute's inputs and outputs are not constrained,
+so node-level replaceability is a weaker statement than replaceability of
+edges. The reading we can support is that a head that attribution patching
+selects in $95\%$ of runs need not be necessary for the decisions of this
+$38$-unit circuit under this intervention; \TrialStableKNinety{} heads are
+stable at $64$ units.
+
+The same trial run on the attribution path's own incumbent (descriptive: the
+smallest circuit on the path certified to reach $0.85$ on the screening fold,
+\TrialPathSize{} units, agreement \TrialPathTheta{} on the trial prompts, its
+\TrialPathK{} most important units tried) gives a similar picture:
+\TrialPathNec{} necessary, \TrialPathDisp{} replaceable before the control and
+\TrialPathStrictDisp{} after it, \TrialPathTmplDisp{} replaceable with
+templates as the unit, while the knock-out alone is significant for
+\TrialPathKoSig{} units.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_trials}
+\caption{Trial of the published IOI circuit, head by head (decision
+agreement, $\TrialN$ trial prompts). For each head: the drop in agreement
+when it is removed (tick); the drop when it is replaced by the best of its
+rivals (marker); and the simultaneous $95\%$ bounds $[A_j,B_j]$ on the
+smallest drop over the rivals (bar). A head is necessary if $A_j>0.02$ and
+replaceable if $B_j<0.02$ (dashed line at $0.02$); hollow markers are heads
+that are replaceable by the registered test but not in the strict sense. An
+asterisk marks a head that attribution patching selects in at least $95\%$ of
+discovery samples.}
+\label{fig:trials}
+\end{figure}

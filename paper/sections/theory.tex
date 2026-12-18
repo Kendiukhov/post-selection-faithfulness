@@ -1,0 +1,365 @@
+\section{What a score matrix can certify}
+\label{sec:methods}
+
+This section collects the guarantees that a score matrix supports and the
+limits on them. Each statement is given in its simplest useful form; the full
+statements, with all conditions, sharper constants and proofs, are in
+Appendix~\ref{app:theory}. Most of the tools are classical, and we say so
+where they appear. What the circuit setting adds is a design in which every
+circuit is scored on the same prompts, so that exact paired tests apply.
+Throughout this section the instances are i.i.d.\ from $P$, so every
+statement concerns $\theta$, the faithfulness on new prompts from the
+templates that were sampled; new templates are the subject of
+Section~\ref{sec:templates}.
+
+\subsection{Bounds that survive a search}
+\label{sec:bounds}
+
+A discovery method evaluates many circuits and reports one. A bound for the
+reported circuit must hold whatever the method did, which is achieved by a
+bound that holds for every circuit of the class at once. For binary scores
+near one this costs little, provided the right interval is used.
+
+For $x$ successes out of $n$ let $\LCP(x,n;\delta)$ be the one-sided
+Clopper--Pearson lower bound at level $\delta$ \citep{clopper1934use}: the
+value of $p$ at which $\Prb(\Bin(n,p)\ge x)=\delta$. A \emph{prior} is a
+function $\pi\ge0$ on the class with $\sum_c\pi(c)\le1$, fixed in advance; it
+says how the error level is shared out. Two priors are used below: the uniform
+one, $\pi(c)=1/m$, and, when the class consists of all subsets of $N$ units,
+the \emph{size-stratified} prior $\pi(c)=\big[(N+1)\binom{N}{|c|}\big]^{-1}$,
+which is uniform over sizes and then over circuits of a size.
+
+\begin{proposition}[Exact bounds for a searched class]
+\label{main:exact}
+Let the scores be binary and the instances i.i.d., and let the class
+$\Cclass$ and the prior $\pi$ be fixed without reference to the evaluation
+instances. With probability at least $1-\alpha$, simultaneously for every
+$c\in\Cclass$,
+\[
+\theta(c)\;\ge\;\LCP\big(n\,\thetahat_n(c),\,n;\,\alpha\,\pi(c)\big),
+\]
+and therefore also for the circuit $\hchat$ returned by any search over
+$\Cclass$. For a circuit that succeeds on all $n$ instances the bound equals
+$(\alpha\,\pi(c))^{1/n}\ge 1-\log\!\big(1/(\alpha\pi(c))\big)/n$.
+\end{proposition}
+
+This is the Occam bound in its binomial-tail form
+\citep{blumer1987occam,langford2005tutorial}; the general statement, for
+scores in $[0,1]$ and with explicit relaxations, is
+Theorem~\ref{thm:exact-binomial}. Its consequence for circuits is the rate.
+By parts (iii) and (iv) of that theorem, after a uniform search over $m$
+circuits the certificate of a circuit $c$ lies below $\thetahat_n(c)$ by at
+most $\sqrt{2(1-\thetahat_n(c))\log(m/\alpha)/n}+2\log(m/\alpha)/n$.
+Circuits worth reporting have faithfulness near one. For a circuit whose
+empirical failure rate is of order $\log m/n$ or smaller, a search over $m$
+circuits therefore costs of order $\log m/n$, not the $\sqrt{\log m/n}$ of a
+sub-Gaussian union bound: after a uniform search over $m=840$ circuits a
+circuit that is perfect on $n=2{,}000$ prompts is certified at $0.995$. For a
+larger failure rate $1-\thetahat_n(c)$ the cost is at most of order
+$\sqrt{(1-\thetahat_n(c))\log m/n}+\log m/n$.
+
+\paragraph{Near one, the usual interval fails before any search.}
+Whenever all $n$ scores equal one, the normal-theory interval
+$\thetahat_n\pm z\,\sigmahat/\sqrt n$ is the single point $1$, so even for a
+circuit fixed in advance its lower bound covers $\theta<1$ with probability
+at most $1-\theta^n$ (Remark~\ref{rem:budget-boundary}; the fact is classical,
+see \citet{brown2001interval}). A comparison of a normal-theory interval at
+the selected circuit with a corrected bound therefore mixes this defect with
+the effect of the search; Section~\ref{sec:exp-selection} separates the two on
+real score matrices, and Appendix~\ref{app:corrections} reports that
+\earlierversion{} confounded them.
+
+\paragraph{What a search can certify, at best.}
+Proposition~\ref{main:exact} spends a budget: certifying the value
+$(\alpha\pi(c))^{1/n}$ for a perfect circuit $c$ uses the fraction $\pi(c)$ of
+the level $\alpha$. The next statement says that the budget is real. A
+\emph{certifying procedure} is a pair $(\hchat,L)$ of a selected circuit and a
+certificate, functions of the score matrix and possibly of independent
+randomness; it is \emph{valid} if $\Prb(L>\theta(\hchat))\le\alpha$.
+
+\begin{proposition}[A budget for certificates after search]
+\label{main:budget}
+Let the scores be binary and the instances i.i.d., and let $(\hchat,L)$ be
+valid whenever the $m$ circuits have mutually independent scores. For
+$\tau\in(0,1]^m$ let $\Prb_{c,\tau}$ be the law under which circuit $c$
+succeeds on every instance and the other circuits have independent scores
+with faithfulness $\tau_{c'}$. Then
+\[
+\sum_{c\in\Cclass}\tau_c^{\,n}\;\Prb_{c,\tau}\big(\hchat=c,\ L\ge\tau_c\big)\;\le\;\alpha .
+\]
+In particular, a procedure that under each $\Prb_{c,\tau}$ selects $c$ and
+certifies at least $\tau_c$ with probability $1-\beta$ has
+$\sum_c\tau_c^{\,n}\le\alpha/(1-\beta)$. Conversely, for every $\tau$ with
+$\sum_c\tau_c^{\,n}\le\alpha$ the bound of Proposition~\ref{main:exact} with
+$\pi(c)=\tau_c^{\,n}/\alpha$ certifies exactly $\tau_c$ for a perfect circuit
+$c$, and does so with probability above $1-\alpha$ under $\Prb_{c,\tau}$.
+\end{proposition}
+
+The least favourable law is the one \citet[Theorem~4.4]{langford2005tutorial}
+uses to show that the Occam bound cannot be improved; the proposition extends
+his argument to an arbitrary selection rule and certificate
+(Proposition~\ref{prop:budget-needle}). With all $\tau_c$ equal it reads
+$\tau\le(\alpha/(m(1-\beta)))^{1/n}$: a shortfall of about
+$(\log m+\log(1/\alpha))/n$ below one, the ``rule of three''
+\citep{hanley1983nothing} plus $\log m$. Three qualifications matter in
+practice. First, the budget binds at near ties, where every rival of the
+perfect circuit sits at its own certified value; when the rivals are clearly
+worse, choosing the circuit on part of the prompts and certifying it on the
+rest can certify more. Second, the comparison between the two is explicit:
+a held-out fraction $n_h/n$ certifies more for a perfect circuit than the
+same-data bound exactly when
+$n_h/n>\log(1/\alpha)/\log\!\big(1/(\alpha\pi(c))\big)$, which is $0.31$ for a
+uniform search over $840$ circuits and $0.07$ for ten of $144$ attention heads
+under the size-stratified prior (Remark~\ref{rem:budget-holdout}). For classes
+as large as those searched by learned masks over tens of thousands of units,
+a prior helps only if it anticipates the selected circuit, and holding out is
+the practical option. Third, the least favourable law has independent
+circuits; the budget is a worst case over laws, not a statement about every
+class.
+
+\subsection{Only near-best circuits pay for the search}
+\label{sec:optimism}
+
+Let $\hchat$ be the circuit with the highest measured faithfulness in a
+class. Its \emph{optimism} is $\thetahat_n(\hchat)-\theta(\hchat)$, the amount
+by which the report overstates the truth. The textbook bound
+(Proposition~\ref{prop:upper}) is
+$\sigma_{\max}\sqrt{2\log m/n}+\log m/(3n)$, where $\sigma_{\max}$ is the
+largest standard deviation of a score in the class: it charges the search the
+largest variance anywhere in the class. For circuits it is far too
+pessimistic. Only circuits
+near the best compete for the maximum, and for binary scores near one the
+difference between such a circuit and the best has small variance: at most
+their discordance, which is at most twice the failure rate of the best circuit
+plus the gap between the two, whether or not they fail on the same prompts.
+
+\begin{theorem}[Optimism of the arg-max]
+\label{main:optimism}
+Let the instances be i.i.d.\ and the class $\Cclass$ fixed in advance. Let
+$\cstar$ be a most faithful circuit of $\Cclass$ and let $\hchat$ satisfy
+$\thetahat_n(\hchat)\ge\thetahat_n(\cstar)$, as every maximiser of
+$\thetahat_n$ does. For $t\ge0$ let $\mathcal N_t$ be the set of circuits
+whose faithfulness is within $t$ of the best, and
+$V(t)=\max_{c\in\mathcal N_t}\Var\big(\varphi(c;Z)-\varphi(\cstar;Z)\big)$.
+Then, for every $t\ge0$,
+\[
+\Ex\big[\thetahat_n(\hchat)-\theta(\hchat)\big]
+\;\le\;\sqrt{\frac{2\,V(t)\log|\mathcal N_t|}{n}}+\frac{2\log|\mathcal N_t|}{3n}
++\sum_{c\notin \mathcal N_t}r_n(c),
+\]
+where $r_n(c)$ is exponentially small in $n\Delta_c^2/(2v_c+\tfrac43\Delta_c)$,
+with $\Delta_c=\theta(\cstar)-\theta(c)$ and
+$v_c=\Var(\varphi(c;Z)-\varphi(\cstar;Z))$. For binary scores
+$v_c\le d(c,\cstar)\le 2(1-\theta(\cstar))+\Delta_c$.
+\end{theorem}
+
+Only the circuits within $t$ of the best pay for the search, and each pays on
+the variance of its \emph{difference} from the best. The full statements are
+Theorem~\ref{thm:optimism-local}, which gives $r_n$ explicitly, and
+Corollary~\ref{cor:optimism-binary} for binary scores. Two cautions. The right-hand side depends on the unknown law, so the
+theorem explains optimism and certifies nothing. And it is a bound on the
+mean, and a loose one: on the cached score matrix of
+Section~\ref{sec:exp-selection} (scored by task accuracy), with $n=1{,}000$
+prompts, it gives \SelBoundLocal{} against \SelBoundClassical{} for the
+textbook bound, while the measured optimism is \SelOptimism{}. It explains
+part of the distance between the textbook bound and the measured value, not
+the measured value itself.
+
+\subsection{A confidence set for the best circuit}
+\label{sec:identification}
+
+A faithfulness bound answers ``how good is the circuit I report?''. It does
+not answer the question a reader of a circuit paper usually cares about more:
+is this \emph{the} circuit, or one of many that the data cannot tell from it?
+That question has a classical form, a confidence set for the best of $m$
+alternatives, and on a shared score matrix it has a finite-sample solution
+built from exact paired tests.
+
+For two circuits $a\ne b$ let
+\[
+p(a,b)\;=\;\Prb\big(\Bin(D_{ab},\tfrac12)\ge W_{ab}\big)
+\]
+be the p-value of the exact sign test on the discordant instances, that is,
+of the exact conditional (binomial) version of McNemar's test
+\citep{mcnemar1947note}, for
+the hypothesis $\theta(a)\ge\theta(b)$; it is $1$ if the two circuits never
+disagree. The \emph{confidence set for the best circuit} keeps a circuit
+unless some other circuit of the class beats it at a Bonferroni-adjusted
+level:
+\[
+\Chat\;=\;\Big\{a\in\Cclass:\ p(a,b)>\frac{\alpha}{m-1}\ \text{for every}\ b\ne a\Big\},
+\]
+and $\Chat_{\mathrm{all}}$ is the same set with the threshold
+$\alpha/(m(m-1))$.
+
+\begin{proposition}[Validity]
+\label{main:set}
+Let the scores be binary, the instances i.i.d., and the sample size and the
+class fixed in advance; nothing is assumed about the dependence between
+circuits. Every most faithful circuit of $\Cclass$ belongs to $\Chat$ with
+probability at least $1-\alpha$, and with probability at least $1-\alpha$ all
+most faithful circuits belong to $\Chat_{\mathrm{all}}$ together. Neither set
+is ever empty \textup{(}for $\alpha\le1/2$\textup{)}.
+\end{proposition}
+
+The construction is the subset-selection rule of \citet{gupta1965multiple},
+with the count $m-1$ of multiple comparisons with the best
+\citep{hsu1984constrained}; it is classical
+(Proposition~\ref{prop:ident-validity}). What the setting adds is that the
+classical exact paired test applies directly: no variance is estimated,
+nothing is asymptotic, and prompts on which two circuits agree do not enter,
+however many there are. The price of that exactness is paid in the sample
+size, which depends on the discordance of the pair.
+
+\begin{theorem}[Sample size that excludes a rival]
+\label{main:power}
+In the setting of Proposition~\ref{main:set}, let $b,c\in\Cclass$ have gap
+$\Delta=\theta(b)-\theta(c)>0$ and discordance $d=d(b,c)$, and let
+$\ell=\log((m-1)/\alpha)$ and $\lambda=\log(2/\beta)$. If
+\[
+n\;\ge\;\frac{2d}{\Delta^{2}}\big(\sqrt{\ell}+\sqrt{\lambda}\,\big)^{2}
++\frac{2}{\Delta}\Big(\sqrt{\ell\lambda}+\frac{\lambda}{3}\Big),
+\]
+then $\Prb(c\in\Chat)\le\beta$.
+\end{theorem}
+
+\begin{theorem}[No procedure does much better]
+\label{main:lower}
+With $\kl$ the binary relative entropy, let
+$I(\Delta,d)=d\,\kl\big(\tfrac12+\tfrac{\Delta}{2d}\,\big\|\,\tfrac12\big)$,
+which lies between $\Delta^2/(2d)$ and $1.39\,\Delta^2/(2d)$.
+\textup{(a)} Consider two circuits. Any set-valued procedure that contains
+each most faithful circuit with probability at least $1-\alpha$ under every
+law, and that excludes the worse circuit with probability at least $1-\beta$
+under a law with gap $\Delta$ and discordance $d$, where $\alpha+\beta<1$,
+needs
+\[
+n\;\ge\;\frac{\kl(\beta\,\|\,1-\alpha)}{I(\Delta,d)}
+\;\ge\;\frac{2d}{1.39\,\Delta^{2}}\Big((1-\beta)\log\frac1\alpha-\log2\Big)
+\]
+instances; provided $\Delta<d$, the same holds in a larger class for a rival
+that only one circuit beats.
+\textup{(b)} There is a family of laws on $m$ circuits, in each of which one
+circuit is best and every other has gap $\Delta$ to it and discordance
+$d\le\tfrac12$ with it, such that any procedure that names the best circuit,
+that is, outputs the set containing it alone, with probability at least
+$p_0>1/m$ under every law of the family needs
+\[
+n\;\ge\;\frac{\kl(p_0\,\|\,1/m)}{2\,I(\Delta,d)}
+\;\ge\;\frac{d}{1.39\,\Delta^{2}}\big(p_0\log m-\log2\big)
+\]
+instances.
+\end{theorem}
+
+Theorem~\ref{main:power} is Theorem~\ref{thm:ident-power} at the threshold
+$\alpha/(m-1)$, and parts~(a) and~(b) of Theorem~\ref{main:lower} are
+parts~(b) and~(a) of Theorem~\ref{thm:ident-lower}. The dependence on
+$d/\Delta^2$ is that of covariance-adaptive best-arm identification
+\citep[Theorems~4.1 and~6.1]{saad2023covariance}, and the logarithm of the
+number of near competitors is that of \citet{kim2025locally}. This paper
+adds explicit constants for the exact paired test when every circuit is
+scored on every prompt, and lower bounds that hold when faithfulness is near
+one.
+
+By Theorem~\ref{main:power}, the set $\Chat$ excludes a rival with
+probability at least $1-\beta$ once
+\[
+n\;\approx\;\frac{d}{\Delta^{2}}\,\log\frac{m-1}{\alpha},
+\]
+up to a constant factor and terms of lower order: what enters is the
+discordance of the pair, not the variance of either score. The factor
+$\log m$ is the price of the $m-1$ comparisons. Part~(b) of
+Theorem~\ref{main:lower} shows that it is unavoidable when many rivals are
+equally close, that is, when the task is to name the best of $m$ near ties.
+For a single close rival the lower bound of part~(a) is only of order
+$(d/\Delta^2)\log(1/\alpha)$, and the split-sample set below pays no factor
+for the class at all. On the family of part~(b), the arg-max, which
+carries no guarantee, attains the lower bound to first order: for every
+$\varepsilon>0$, $(1+\varepsilon)\log m/(2I(\Delta,d))$ prompts suffice for
+it to name the best circuit with probability tending to one as $m$ grows
+(Proposition~\ref{prop:ident-argmax}). Theorem~\ref{main:power}, applied to
+each of the $m-1$ rivals with $\beta/(m-1)$ in place of $\beta$, guarantees
+that $\Chat$ is the best circuit alone with probability at least
+$1-\alpha-\beta$ at a sample size between $8$ and $15$ times
+$\log m/(2I(\Delta,d))$ when $m$ is large, and at a larger multiple when $m$
+is moderate (see the technical supplement).
+
+For the set, a rival that disagrees with the better circuit on most prompts
+($d$ of order one) needs of order $\log((m-1)/\alpha)/\Delta^2$ prompts, the
+classical rate. A rival whose gap is a fixed fraction $\rho$ of its
+discordance ($\Delta=\rho\,d$) needs of order
+$\log((m-1)/\alpha)/(\rho^2 d)$: the number of prompts is \emph{inversely}
+proportional to the rate of disagreement. Two circuits that differ on one
+prompt in a hundred cannot be separated by any valid confidence set at
+$\alpha=0.05$ with power $0.9$ from fewer than $343$ prompts whatever the
+gap, and not from fewer than $1{,}817$ if the worse circuit wins at least a
+quarter of the disagreements.
+
+\paragraph{Rivals that rarely disagree.}
+Theorems~\ref{main:optimism} and~\ref{main:power} can be read side by side.
+In expectation, the search overstates the selected circuit by at most about
+$\sqrt{2\,d\log|\mathcal N_t|/n}$, where $d$ bounds the discordance of the
+near-best circuits with the best; and a rival with discordance $d$ is
+excluded once its gap exceeds a constant multiple of
+$\sqrt{2\,d\log((m-1)/\alpha)/n}$
+(Proposition~\ref{prop:resolution-finite} gives the sample size to first
+order, as $\log((m-1)/\alpha)$ divided by the information $I(\Delta,d)$ of
+Theorem~\ref{main:lower}). Near-best circuits that rarely disagree with the
+best therefore keep the optimism of the search small and make the
+identification of the circuit expensive, for the same reason: on most prompts
+they give the same outcome as the best, and such prompts neither inflate the
+maximum nor tell the circuits apart.
+
+\paragraph{Ties in the population and ties in the sample.}
+Two regimes should be kept apart. If two rivals are exactly tied
+($\Delta=0$), for instance because they never disagree on any input of the
+task ($d=0$), as for the circuits with zero error that
+\citet{meloux2025everything} enumerate, no number of prompts separates them,
+and the right report is the tied class, which $\Chat_{\mathrm{all}}$ contains
+with probability at least $1-\alpha$ when the tie is for the best. If
+$\Delta>0$ but $d$ is small, the rivals are only hard to tell apart in a
+finite sample: prompts on which they disagree resolve them, at the cost the
+theorems give. A sample can show that $\Delta>0$, but never that $\Delta=0$
+or $d=0$: it can only bound $|\Delta|$ and $d$ from above. Equally accurate circuits with
+little overlap in GPT-2 \citep{chen2026all} may therefore be of either kind.
+Section~\ref{sec:exp-rivals} measures $d$ and $\Delta$ for circuits returned
+by repeated discovery runs.
+
+\paragraph{Other ways of paying for the class.}
+The set $\Chat$ pays for the class with a Bonferroni factor in the level, and
+needs the class to be enumerated. Three variations pay differently; each
+applies a known principle.
+The \emph{split-sample set} nominates a rival of a candidate on one half of
+the prompts, by any means (for instance by running a discovery method again),
+and tests the candidate against that single rival on the other half at level
+$\alpha$. A most faithful candidate is rejected with probability at most
+$\alpha$, with no factor for the size of the class, which need not be
+enumerated at all, and a rejection comes with the rival as a witness
+(Remark~\ref{rem:resolution-split}). This is sample splitting
+\citep{cox1975note} in the form of \citet{kim2025locally}, with a test that
+is exact in finite samples for binary scores.
+The \emph{leader-bet set} processes the prompts in a stream and lets each
+candidate's wealth bet, with a stake fixed from the past, that the current
+leader among the others beats it. If the candidate is a best circuit its
+wealth is a non-negative supermartingale, so by Ville's inequality the
+candidates whose wealth stays below $1/\alpha$ contain each most faithful
+circuit at every sample size at once with probability at least $1-\alpha$
+(Proposition~\ref{prop:trials-leader}), in the spirit of the sequential model
+confidence sets of \citet{arnold2024sequential}. The same argument lets a
+\emph{race} stop evaluating a circuit as soon as it is beaten, which saves
+forward passes without invalidating the set (Remark~\ref{rem:trials-race}).
+Both need every new prompt to be drawn from $P$ independently of the past,
+which a fixed number of prompts per template does not provide.
+The \emph{near-best set} $\Chat_\varepsilon$ replaces the hypothesis
+$\theta(a)\ge\theta(b)$ by $\theta(a)\ge\theta(b)-\varepsilon$, tested with
+the paired bounds of Lemma~\ref{lem:trials-margin} at the level
+$\alpha/(m-1)$. It contains each circuit within $\varepsilon$ of the best with
+probability at least $1-\alpha$ and, unlike $\Chat$, does not shrink towards a
+single circuit as $n$ grows, which is the right behaviour when differences
+below $\varepsilon$ do not matter.
+
+Except for $\Chat_{\mathrm{all}}$, these sets cover each most faithful circuit
+separately. When several
+circuits are exactly tied, at least one of them is lost with probability up
+to their number times $\alpha$, and statements that are read off the set
+must be calibrated accordingly; this is the subject of the next section.

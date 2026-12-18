@@ -1,0 +1,1380 @@
+{
+ "task": "sva",
+ "description": "Subject-verb agreement. A frame contains exactly one noun placeholder ({NOUN}: a noun of any class; {PERSON}, {THING}, {ANIMAL}: a noun of that class) which is the head of a subject, possibly followed by a modifier, a prepositional phrase or a relative clause, and ends at the position of the verb that agrees with it. The noun is singular or plural with probability one half; the rest of the frame is compatible with both numbers. The corrupted prompt is the same frame with the other number of the same noun; both forms are single GPT-2 tokens. Slots come in aligned pairs <CLASS>_SG / <CLASS>_PL. A prompt counts as correct when the summed probability of the verb forms of the right number exceeds that of the verb forms of the wrong number.",
+ "answer_rule": "singular subject: correct = {' is', ' was', ' has', ' does'}, incorrect = {' are', ' were', ' have', ' do'}; plural subject: the two sets are swapped. The score is logsumexp(logits[correct]) - logsumexp(logits[incorrect]).",
+ "slots": {
+  "PERSON_SG": [
+   "teacher",
+   "doctor",
+   "student",
+   "farmer",
+   "driver",
+   "player",
+   "writer",
+   "singer",
+   "officer",
+   "soldier",
+   "lawyer",
+   "nurse",
+   "pilot",
+   "artist",
+   "author",
+   "actor",
+   "manager",
+   "worker",
+   "boy",
+   "girl",
+   "friend",
+   "neighbor",
+   "priest",
+   "king",
+   "scientist",
+   "engineer",
+   "reporter",
+   "editor",
+   "director",
+   "professor",
+   "minister",
+   "senator",
+   "governor",
+   "mayor",
+   "child",
+   "man",
+   "woman",
+   "brother",
+   "sister",
+   "cousin",
+   "guest",
+   "visitor",
+   "customer",
+   "passenger",
+   "sailor",
+   "hunter",
+   "detective",
+   "prisoner",
+   "tourist",
+   "stranger"
+  ],
+  "PERSON_PL": [
+   "teachers",
+   "doctors",
+   "students",
+   "farmers",
+   "drivers",
+   "players",
+   "writers",
+   "singers",
+   "officers",
+   "soldiers",
+   "lawyers",
+   "nurses",
+   "pilots",
+   "artists",
+   "authors",
+   "actors",
+   "managers",
+   "workers",
+   "boys",
+   "girls",
+   "friends",
+   "neighbors",
+   "priests",
+   "kings",
+   "scientists",
+   "engineers",
+   "reporters",
+   "editors",
+   "directors",
+   "professors",
+   "ministers",
+   "senators",
+   "governors",
+   "mayors",
+   "children",
+   "men",
+   "women",
+   "brothers",
+   "sisters",
+   "cousins",
+   "guests",
+   "visitors",
+   "customers",
+   "passengers",
+   "sailors",
+   "hunters",
+   "detectives",
+   "prisoners",
+   "tourists",
+   "strangers"
+  ],
+  "THING_SG": [
+   "book",
+   "bottle",
+   "letter",
+   "picture",
+   "painting",
+   "flower",
+   "computer",
+   "phone",
+   "camera",
+   "key",
+   "box",
+   "bag",
+   "clock",
+   "lamp",
+   "coin",
+   "stone",
+   "map",
+   "flag",
+   "ticket",
+   "photo",
+   "magazine",
+   "newspaper",
+   "shirt",
+   "hat",
+   "ring",
+   "candle",
+   "mirror",
+   "guitar",
+   "bell",
+   "toy",
+   "ball",
+   "knife",
+   "cup",
+   "plate",
+   "drum",
+   "radio",
+   "basket",
+   "blanket",
+   "jacket",
+   "coat",
+   "pen",
+   "notebook",
+   "glove",
+   "shoe",
+   "boot",
+   "card",
+   "jar",
+   "bowl",
+   "tool",
+   "document"
+  ],
+  "THING_PL": [
+   "books",
+   "bottles",
+   "letters",
+   "pictures",
+   "paintings",
+   "flowers",
+   "computers",
+   "phones",
+   "cameras",
+   "keys",
+   "boxes",
+   "bags",
+   "clocks",
+   "lamps",
+   "coins",
+   "stones",
+   "maps",
+   "flags",
+   "tickets",
+   "photos",
+   "magazines",
+   "newspapers",
+   "shirts",
+   "hats",
+   "rings",
+   "candles",
+   "mirrors",
+   "guitars",
+   "bells",
+   "toys",
+   "balls",
+   "knives",
+   "cups",
+   "plates",
+   "drums",
+   "radios",
+   "baskets",
+   "blankets",
+   "jackets",
+   "coats",
+   "pens",
+   "notebooks",
+   "gloves",
+   "shoes",
+   "boots",
+   "cards",
+   "jars",
+   "bowls",
+   "tools",
+   "documents"
+  ],
+  "ANIMAL_SG": [
+   "dog",
+   "cat",
+   "horse",
+   "bird",
+   "cow",
+   "pig",
+   "wolf",
+   "lion",
+   "tiger",
+   "rabbit",
+   "mouse",
+   "rat",
+   "snake",
+   "monkey",
+   "elephant",
+   "chicken",
+   "goat",
+   "frog",
+   "turtle",
+   "spider",
+   "puppy",
+   "kitten",
+   "bear",
+   "duck",
+   "bee"
+  ],
+  "ANIMAL_PL": [
+   "dogs",
+   "cats",
+   "horses",
+   "birds",
+   "cows",
+   "pigs",
+   "wolves",
+   "lions",
+   "tigers",
+   "rabbits",
+   "mice",
+   "rats",
+   "snakes",
+   "monkeys",
+   "elephants",
+   "chickens",
+   "goats",
+   "frogs",
+   "turtles",
+   "spiders",
+   "puppies",
+   "kittens",
+   "bears",
+   "ducks",
+   "bees"
+  ]
+ },
+ "roles": {
+  "NOUN": [
+   "PERSON_SG",
+   "PERSON_PL",
+   "THING_SG",
+   "THING_PL",
+   "ANIMAL_SG",
+   "ANIMAL_PL"
+  ],
+  "PERSON": [
+   "PERSON_SG",
+   "PERSON_PL"
+  ],
+  "THING": [
+   "THING_SG",
+   "THING_PL"
+  ],
+  "ANIMAL": [
+   "ANIMAL_SG",
+   "ANIMAL_PL"
+  ]
+ },
+ "notes": [
+  "125 nouns in three classes (50 PERSON, 50 THING, 25 ANIMAL); singular and plural are both single GPT-2 tokens after a space. Irregular plurals: children, men, women, wolves, mice, knives, puppies. {NOUN} draws uniformly from all 125 nouns. No noun was removed on the basis of model behaviour: in a pilot with GPT-2 small on 61 pilot frames every candidate noun had an agreement accuracy of at least 97% in both numbers. After the pilot, whale, dolphin and shark were replaced by bear, duck and bee because several ANIMAL frames only suit land animals; these three nouns were not part of the pilot.",
+  "Frames are number-neutral apart from the noun: there is no number-marked determiner (a, this, these, each, every, ...) before the noun and no verb or pronoun that agrees with the subject between the noun and the end of the frame (verbs inside relative clauses are past tense, modal, or agree with a different subject). The families pp_sg_attractor and pp_pl_attractor contain an intervening singular or plural noun.",
+  "The frame fixes the context and the noun is random, so some combinations are semantically odd; all are grammatical. The shortest prompts have two tokens ('The {NOUN}').",
+  "Size of the prompt population: a template has 250 ({NOUN}), 100 ({PERSON}, {THING}) or 50 ({ANIMAL}) distinct clean prompts, and the corrupted twin is determined by the clean prompt. LMTask.sample draws with replacement, so larger samples per template repeat prompts.",
+  "Selection disclosure: a pilot of 61 frames for this task (228 over the five tasks) was scored with GPT-2 small before the pool was written, to see which frame types are feasible. Pilot frames that are not in this file verbatim were reworded or left out for linguistic or definitional reasons; all of them had passed the pilot. This file contains every template written for the task: none was removed, replaced or reworded because of its pilot or screening score. After the first complete screening run sva_088 and sva_135 were reworded for semantic plausibility; both had passed."
+ ],
+ "templates": [
+  {
+   "id": "sva_000",
+   "text": "The {NOUN}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_001",
+   "text": "Today the {NOUN}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_002",
+   "text": "In my opinion, the {NOUN}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_003",
+   "text": "As usual, the {PERSON}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_004",
+   "text": "Honestly, the {NOUN}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_005",
+   "text": "Once again the {NOUN}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_006",
+   "text": "At the moment the {PERSON}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_007",
+   "text": "For some reason the {THING}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_008",
+   "text": "Unfortunately, the {NOUN}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_009",
+   "text": "By now the {ANIMAL}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_010",
+   "text": "Strangely enough, the {THING}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_011",
+   "text": "Without a doubt, the {NOUN}",
+   "family": "bare_subject"
+  },
+  {
+   "id": "sva_012",
+   "text": "The {NOUN} near the old bridge",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_013",
+   "text": "The {NOUN} in the corner",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_014",
+   "text": "The {PERSON} from the village",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_015",
+   "text": "The {THING} on the kitchen table",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_016",
+   "text": "The {ANIMAL} behind the barn",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_017",
+   "text": "The {PERSON} at the front desk",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_018",
+   "text": "The {THING} inside the wooden box",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_019",
+   "text": "The {NOUN} beside the river",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_020",
+   "text": "The {PERSON} with the heavy suitcase",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_021",
+   "text": "The {THING} under the bed",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_022",
+   "text": "The {ANIMAL} in the neighbor's garden",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_023",
+   "text": "The {PERSON} outside the bank",
+   "family": "pp_sg_attractor"
+  },
+  {
+   "id": "sva_024",
+   "text": "The {NOUN} behind the trees",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_025",
+   "text": "The {PERSON} with the red shoes",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_026",
+   "text": "The {THING} under the blankets",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_027",
+   "text": "The {ANIMAL} beside the cars",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_028",
+   "text": "The {PERSON} between the two houses",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_029",
+   "text": "The {THING} among the old papers",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_030",
+   "text": "The {NOUN} near the gates",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_031",
+   "text": "The {PERSON} from the northern islands",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_032",
+   "text": "The {THING} next to the windows",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_033",
+   "text": "The {ANIMAL} in the fields",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_034",
+   "text": "The {PERSON} in the photographs",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_035",
+   "text": "The {THING} on the shelves",
+   "family": "pp_pl_attractor"
+  },
+  {
+   "id": "sva_036",
+   "text": "The {NOUN} that I saw yesterday",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_037",
+   "text": "The {PERSON} we met in Paris",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_038",
+   "text": "The {THING} my uncle bought",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_039",
+   "text": "The {ANIMAL} that the boys chased",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_040",
+   "text": "The {PERSON} that the committee chose",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_041",
+   "text": "The {THING} that you left on the bus",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_042",
+   "text": "The {NOUN} they were talking about",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_043",
+   "text": "The {PERSON} whom the police arrested",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_044",
+   "text": "The {THING} that the storm damaged",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_045",
+   "text": "The {NOUN} you told me about",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_046",
+   "text": "The {THING} we found in the attic",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_047",
+   "text": "The {ANIMAL} the farmer sold last week",
+   "family": "object_relative"
+  },
+  {
+   "id": "sva_048",
+   "text": "The {PERSON} who arrived late",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_049",
+   "text": "The {THING} that fell off the shelf",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_050",
+   "text": "The {ANIMAL} that bit my brother",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_051",
+   "text": "The {PERSON} who had lived next door",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_052",
+   "text": "The {PERSON} who won the prize last year",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_053",
+   "text": "The {THING} that used to be in the hall",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_054",
+   "text": "The {ANIMAL} that escaped from the zoo",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_055",
+   "text": "The {PERSON} who helped us move",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_056",
+   "text": "The {THING} that came with the house",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_057",
+   "text": "The {PERSON} who could speak five languages",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_058",
+   "text": "The {ANIMAL} that followed us home",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_059",
+   "text": "The {THING} that got lost during the move",
+   "family": "subject_relative"
+  },
+  {
+   "id": "sva_060",
+   "text": "My {NOUN}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_061",
+   "text": "As you know, our {PERSON}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_062",
+   "text": "Apparently her {THING}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_063",
+   "text": "The company's {PERSON}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_064",
+   "text": "John's {ANIMAL}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_065",
+   "text": "In the end their {THING}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_066",
+   "text": "My brother's {NOUN}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_067",
+   "text": "I am afraid your {PERSON}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_068",
+   "text": "His old {THING}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_069",
+   "text": "Our neighbor's {ANIMAL}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_070",
+   "text": "The museum's most famous {THING}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_071",
+   "text": "The team's new {PERSON}",
+   "family": "possessive_determiner"
+  },
+  {
+   "id": "sva_072",
+   "text": "I think that the {NOUN}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_073",
+   "text": "She said the {PERSON}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_074",
+   "text": "Everyone knows the {THING}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_075",
+   "text": "It seems that the {ANIMAL}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_076",
+   "text": "We were told that the {PERSON}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_077",
+   "text": "He believes the {THING}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_078",
+   "text": "They discovered that the {NOUN}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_079",
+   "text": "I am sure the {PERSON}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_080",
+   "text": "Nobody doubts that the {ANIMAL}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_081",
+   "text": "You will find that the {NOUN}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_082",
+   "text": "It turned out that the {PERSON}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_083",
+   "text": "I had assumed that the {THING}",
+   "family": "embedded_complement"
+  },
+  {
+   "id": "sva_084",
+   "text": "Every morning the {PERSON}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_085",
+   "text": "After the storm, the {THING}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_086",
+   "text": "In the summer, the {ANIMAL}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_087",
+   "text": "According to the report, the {NOUN}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_088",
+   "text": "At the end of the street, the {PERSON}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_089",
+   "text": "During the long winter months, the {ANIMAL}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_090",
+   "text": "Because of the strike, the {PERSON}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_091",
+   "text": "On the top floor of the building, the {THING}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_092",
+   "text": "Despite the rain, the {PERSON}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_093",
+   "text": "Since last week, the {NOUN}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_094",
+   "text": "Just before midnight, the {ANIMAL}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_095",
+   "text": "Throughout the war, the {PERSON}",
+   "family": "fronted_adverbial"
+  },
+  {
+   "id": "sva_096",
+   "text": "The old {NOUN}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_097",
+   "text": "The tall young {PERSON}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_098",
+   "text": "The expensive new {THING}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_099",
+   "text": "The hungry little {ANIMAL}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_100",
+   "text": "The famous French {PERSON}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_101",
+   "text": "The small dusty {THING}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_102",
+   "text": "The big black {ANIMAL}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_103",
+   "text": "The most experienced {PERSON}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_104",
+   "text": "The cheap old {THING}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_105",
+   "text": "The tired and hungry {PERSON}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_106",
+   "text": "The beautiful but fragile {THING}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_107",
+   "text": "The newly hired {PERSON}",
+   "family": "adjective_modifier"
+  },
+  {
+   "id": "sva_108",
+   "text": "The {PERSON} standing by the door",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_109",
+   "text": "The {THING} borrowed from my uncle",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_110",
+   "text": "The {NOUN} mentioned in the report",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_111",
+   "text": "The {ANIMAL} sleeping in the barn",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_112",
+   "text": "The {PERSON} sitting in the back row",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_113",
+   "text": "The {THING} lying on the floor",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_114",
+   "text": "The {PERSON} chosen by the committee",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_115",
+   "text": "The {ANIMAL} kept at the zoo",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_116",
+   "text": "The {THING} stolen from the museum",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_117",
+   "text": "The {PERSON} waiting for the bus",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_118",
+   "text": "The {NOUN} shown in the picture",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_119",
+   "text": "The {THING} left behind by the guests",
+   "family": "participial_modifier"
+  },
+  {
+   "id": "sva_120",
+   "text": "I wonder why the {NOUN}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_121",
+   "text": "Nobody knows where the {PERSON}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_122",
+   "text": "Tell me whether the {THING}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_123",
+   "text": "Do you know if the {ANIMAL}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_124",
+   "text": "She asked when the {PERSON}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_125",
+   "text": "It is unclear how the {THING}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_126",
+   "text": "We could not see whether the {ANIMAL}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_127",
+   "text": "Can you explain why the {NOUN}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_128",
+   "text": "He wanted to know if the {PERSON}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_129",
+   "text": "I have no idea where the {THING}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_130",
+   "text": "They never found out why the {ANIMAL}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_131",
+   "text": "Please check whether the {THING}",
+   "family": "wh_embedded_question"
+  },
+  {
+   "id": "sva_132",
+   "text": "If the {NOUN}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_133",
+   "text": "We will leave early if the {PERSON}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_134",
+   "text": "I stayed home because the {NOUN}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_135",
+   "text": "The room looked empty although the {THING}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_136",
+   "text": "Nothing will change unless the {PERSON}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_137",
+   "text": "Please call me when the {THING}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_138",
+   "text": "Dinner burned while the {PERSON}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_139",
+   "text": "You may keep it as long as the {ANIMAL}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_140",
+   "text": "The meeting went on even though the {PERSON}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_141",
+   "text": "Let me know as soon as the {THING}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_142",
+   "text": "I would not worry even if the {NOUN}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_143",
+   "text": "Do not panic just because the {ANIMAL}",
+   "family": "adverbial_clause"
+  },
+  {
+   "id": "sva_144",
+   "text": "The {NOUN} always",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_145",
+   "text": "In those days the {PERSON} probably",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_146",
+   "text": "The {PERSON}, however,",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_147",
+   "text": "The {NOUN}, of course,",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_148",
+   "text": "The {THING}, in fact,",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_149",
+   "text": "The {PERSON}, as far as I know,",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_150",
+   "text": "The {THING}, I am told,",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_151",
+   "text": "The {ANIMAL}, according to the keeper,",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_152",
+   "text": "The {PERSON}, to everyone's surprise,",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_153",
+   "text": "The {ANIMAL}, unlike the others,",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_154",
+   "text": "The {THING}, though very old,",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_155",
+   "text": "The {ANIMAL} usually",
+   "family": "parenthetical_adverb"
+  },
+  {
+   "id": "sva_156",
+   "text": "Which {NOUN}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_157",
+   "text": "Whose {PERSON}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_158",
+   "text": "I asked which {THING}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_159",
+   "text": "Guess which {ANIMAL}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_160",
+   "text": "Tell me which {PERSON}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_161",
+   "text": "Nobody could say whose {THING}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_162",
+   "text": "It depends on which {NOUN}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_163",
+   "text": "Do you remember which {PERSON}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_164",
+   "text": "I can never tell which {ANIMAL}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_165",
+   "text": "No matter which {THING}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_166",
+   "text": "The question is which {PERSON}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_167",
+   "text": "We need to decide which {THING}",
+   "family": "wh_determiner"
+  },
+  {
+   "id": "sva_168",
+   "text": "The rain stopped and the {NOUN}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_169",
+   "text": "I arrived early, but the {PERSON}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_170",
+   "text": "The door opened and the {ANIMAL}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_171",
+   "text": "We looked everywhere, yet the {THING}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_172",
+   "text": "The music was loud, and the {PERSON}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_173",
+   "text": "The house is old, but the {THING}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_174",
+   "text": "It was getting dark, and the {ANIMAL}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_175",
+   "text": "The train was late, so the {PERSON}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_176",
+   "text": "The lights went out, and the {NOUN}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_177",
+   "text": "The bell rang, and the {PERSON}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_178",
+   "text": "The gate was open, so the {ANIMAL}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_179",
+   "text": "Winter came early, and the {ANIMAL}",
+   "family": "coordination"
+  },
+  {
+   "id": "sva_180",
+   "text": "Officials said the {PERSON}",
+   "family": "news"
+  },
+  {
+   "id": "sva_181",
+   "text": "According to police, the {NOUN}",
+   "family": "news"
+  },
+  {
+   "id": "sva_182",
+   "text": "A spokesman confirmed that the {THING}",
+   "family": "news"
+  },
+  {
+   "id": "sva_183",
+   "text": "Local media report that the {PERSON}",
+   "family": "news"
+  },
+  {
+   "id": "sva_184",
+   "text": "Witnesses told reporters that the {ANIMAL}",
+   "family": "news"
+  },
+  {
+   "id": "sva_185",
+   "text": "The ministry announced on Monday that the {THING}",
+   "family": "news"
+  },
+  {
+   "id": "sva_186",
+   "text": "Experts warn that the {NOUN}",
+   "family": "news"
+  },
+  {
+   "id": "sva_187",
+   "text": "Court papers show that the {PERSON}",
+   "family": "news"
+  },
+  {
+   "id": "sva_188",
+   "text": "Residents complain that the {ANIMAL}",
+   "family": "news"
+  },
+  {
+   "id": "sva_189",
+   "text": "In a statement, the company said the {THING}",
+   "family": "news"
+  },
+  {
+   "id": "sva_190",
+   "text": "Researchers reported last week that the {ANIMAL}",
+   "family": "news"
+  },
+  {
+   "id": "sva_191",
+   "text": "The union claims that the {PERSON}",
+   "family": "news"
+  },
+  {
+   "id": "sva_192",
+   "text": "\"Look,\" she said, \"the {NOUN}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_193",
+   "text": "\"Hurry up,\" he shouted, \"the {ANIMAL}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_194",
+   "text": "\"Be careful,\" said the guide, \"the {THING}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_195",
+   "text": "\"Listen,\" said my father, \"the {PERSON}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_196",
+   "text": "\"Oh no,\" she cried, \"the {THING}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_197",
+   "text": "\"Trust me,\" he said, \"the {NOUN}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_198",
+   "text": "\"As I told you,\" she replied, \"the {PERSON}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_199",
+   "text": "\"Quiet,\" whispered the hunter, \"the {ANIMAL}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_200",
+   "text": "\"To be honest,\" he admitted, \"the {THING}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_201",
+   "text": "\"Good news,\" said the nurse, \"the {PERSON}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_202",
+   "text": "\"You see,\" the old man explained, \"the {ANIMAL}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_203",
+   "text": "\"I am sorry,\" said the clerk, \"but the {THING}",
+   "family": "dialogue"
+  },
+  {
+   "id": "sva_204",
+   "text": "The {NOUN} in the photo on the wall",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_205",
+   "text": "The {THING} that my brother bought last year in London",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_206",
+   "text": "The {PERSON} from the small town near the border",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_207",
+   "text": "The {ANIMAL} that the children saw at the farm last weekend",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_208",
+   "text": "The {PERSON} who came to dinner with my parents last night",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_209",
+   "text": "The {THING} at the back of the shop near the station",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_210",
+   "text": "The {NOUN} that everyone in the office was talking about this morning",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_211",
+   "text": "The {PERSON} sitting at the table next to the window",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_212",
+   "text": "The {THING} that the old woman from the bakery gave me",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_213",
+   "text": "The {ANIMAL} hiding under the porch behind the house",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_214",
+   "text": "The {THING} in the bottom drawer of the desk in my office",
+   "family": "long_distance"
+  },
+  {
+   "id": "sva_215",
+   "text": "The {PERSON} that my cousin met on the train to Berlin",
+   "family": "long_distance"
+  }
+ ]
+}

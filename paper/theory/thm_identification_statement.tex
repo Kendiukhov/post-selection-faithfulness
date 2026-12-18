@@ -1,0 +1,368 @@
+% ===========================================================================
+% Theorem D: identifying the best circuit -- a finite-sample confidence set
+% and its sample complexity.
+% STATEMENTS for the main text.
+%
+% Proofs, two auxiliary lemmas and two remarks are in
+% paper/theory/thm_identification_proof.tex.
+%
+% Source: notes/theory_v2.md, Theorem D (D.1, D.2, D.3), in the version
+% corrected by the referee: the non-emptiness claim is restricted to thresholds
+% at most 1/2; the one-comparison step is isolated as a lemma; the guarantee is
+% stated per maximiser, with its scope (fixed n, i.i.d. instances, class fixed
+% in advance); D.2 is stated for any better comparator and any threshold, with
+% L/3 in place of 2L/3; the union over competitors is a corollary; the lower
+% bound is proved by a change of measure to a reference law (constant 2 log 2
+% or 6 log 3 - 8 log 2 instead of 5, no restriction Delta <= d/2, non-trivial
+% for every m >= 2) and completed by a bound for one competitor and any valid
+% set, a two-point bound and an attainment result; the construction of the set
+% is attributed to its classical sources.
+%
+% Notation that differs from the notes: the binomial upper tail is
+% \bar B(x;N,q), as in thm_selection_statement.tex (the notes write the
+% p-value as a probability and the referee's text uses a letter that clashes
+% with the number of templates); l of the notes is \ell; the quantity
+% d kl(1/2 + Delta/(2d) || 1/2) is I(Delta,d).
+%
+% Requires only paper/macros.tex.
+% Labels defined here:
+%   def:ident-set         Definition   (paired p-values and the confidence set)
+%   lem:ident-paired      Lemma        (D.0: one paired comparison)
+%   prop:ident-validity   Proposition  (D.1: validity, non-emptiness, tightness)
+%   rem:ident-scope       Remark       (what D.1 does not cover)
+%   thm:ident-power       Theorem      (D.2: sample size that excludes a competitor)
+%   cor:ident-exact       Corollary    (D.2': the set is exactly {c*})
+%   thm:ident-lower       Theorem      (D.3: lower bounds (a), (b), (c))
+%   prop:ident-argmax     Proposition  (the arg-max attains D.3(a))
+%   eq:ident-n, eq:ident-n-exact, eq:ident-info, eq:ident-lower-a,
+%   eq:ident-lower-b, eq:ident-lower-c, eq:ident-argmax
+% Labels used from elsewhere: rem:ident-constants
+%   (thm_identification_proof.tex).
+% Citation keys: mcnemar1947note (in the agreed list); adolfi2025complexity
+%   (already in paper/references.bib); gupta1965multiple, hsu1981simultaneous,
+%   hsu1984constrained, finner2002partitioning (NOT in the agreed list: the
+%   referee asks for this attribution of D.1; bibliography entries must be
+%   added, see the note before the paragraph that follows
+%   Proposition prop:ident-validity).
+% ===========================================================================
+
+\begin{definition}[Paired $p$-values and the confidence set for the best hypothesis]
+\label{def:ident-set}
+Let the scores be binary, $\varphi(c;Z)\in\{0,1\}$; let the instances
+(interventions) $Z_1,\dots,Z_n$ be i.i.d.\ from $P$, with $n$ fixed before the
+data are seen; and let the class $\Cclass$, of size $m\ge 2$, be fixed without
+reference to the evaluation sample. For hypotheses $a\neq b$ in $\Cclass$ let
+\begin{align*}
+p_{a>b}&=\Prb\big(\varphi(a;Z)=1,\ \varphi(b;Z)=0\big),\\
+d(a,b)&=p_{a>b}+p_{b>a}=\Prb\big(\varphi(a;Z)\neq\varphi(b;Z)\big)
+\end{align*}
+be the probability that $a$ succeeds where $b$ fails, and the
+\emph{discordance} of the pair. The \emph{gap} between the two is
+$\theta(a)-\theta(b)=p_{a>b}-p_{b>a}$, so that
+$|\theta(a)-\theta(b)|\le d(a,b)$. On the sample, let
+\[
+W_{ab}=\#\big\{i\le n:\ \varphi(b;Z_i)=1,\ \varphi(a;Z_i)=0\big\},
+\qquad
+D_{ab}=W_{ab}+W_{ba}
+\]
+be the number of instances that $b$ wins against $a$, and the number of
+discordant instances. For integers $N\ge 0$ and $x$, and for $q\in[0,1]$, let
+$\bar B(x;N,q)=\Prb\big(\Bin(N,q)\ge x\big)$ be the binomial upper tail, where
+$\Bin(0,q)$ is the point mass at $0$, and define the \emph{paired $p$-value}
+\[
+p(a,b)=\bar B\big(W_{ab};D_{ab},\tfrac12\big)
+=2^{-D_{ab}}\sum_{k=W_{ab}}^{D_{ab}}\binom{D_{ab}}{k},
+\]
+which equals $1$ when $D_{ab}=0$. For a threshold $t\in(0,1)$ and a level
+$\alpha\in(0,1)$ let
+\begin{gather*}
+\Chat_t=\big\{a\in\Cclass:\ p(a,b)>t\ \text{for every}\ b\in\Cclass\setminus\{a\}\big\},\\
+\Chat=\Chat_{\alpha/(m-1)},
+\qquad
+\Chat_{\mathrm{all}}=\Chat_{\alpha/(m(m-1))} .
+\end{gather*}
+Throughout, $\log$ is the natural logarithm.
+\end{definition}
+
+The number $p(a,b)$ is the $p$-value of the exact one-sided sign test of
+$H_{ab}\colon\theta(a)\ge\theta(b)$ on the discordant instances, that is, of
+McNemar's test in its exact conditional form \citep{mcnemar1947note}. It is
+small when $b$ wins clearly more than half of the instances on which the two
+hypotheses differ; the instances on which they agree do not enter, however many
+there are. The set $\Chat$ keeps a hypothesis unless some other member of the
+class beats it at the Bonferroni-adjusted level $\alpha/(m-1)$.
+
+\begin{lemma}[One paired comparison]
+\label{lem:ident-paired}
+In the setting of Definition~\ref{def:ident-set}, let $a\neq b$ be fixed
+hypotheses with $\theta(a)\ge\theta(b)$. Then, for every $u\in[0,1]$,
+\[
+\Prb\big(p(a,b)\le u \,\big|\, D_{ab}\big)\le u\ \ \text{almost surely,}
+\quad\text{and hence}\quad
+\Prb\big(p(a,b)\le u\big)\le u .
+\]
+\end{lemma}
+
+The lemma assumes nothing about the joint law of the two scores, estimates no
+variance and involves no approximation. The test is exact in this sense; it is
+conservative, because $p(a,b)$ takes only finitely many values.
+
+\begin{proposition}[Validity of the confidence set]
+\label{prop:ident-validity}
+In the setting of Definition~\ref{def:ident-set}, and whatever the dependence
+between the scores of different hypotheses:
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Each maximiser.} If $\cstar\in\Cclass$ is a fixed
+hypothesis with $\theta(\cstar)=\max_{c\in\Cclass}\theta(c)$, then
+$\Prb(\cstar\in\Chat)\ge 1-\alpha$.
+\item[\textup{(ii)}] \emph{All maximisers.} With probability at least
+$1-\alpha$, every maximiser of $\theta$ over $\Cclass$ belongs to
+$\Chat_{\mathrm{all}}$. If $\theta$ has $k$ maximisers, the expected number of
+them that are missing from $\Chat$ is at most $k\alpha$.
+\item[\textup{(iii)}] \emph{Non-emptiness.} Every hypothesis $a$ with the
+largest sample mean $\thetahat_n(a)$ satisfies $p(a,b)>1/2$ for all $b\neq a$.
+Hence $\Chat_t$ is non-empty whenever $t\le 1/2$: $\Chat_{\mathrm{all}}$ is
+never empty, and $\Chat$ is never empty if $m\ge 3$ or $\alpha\le 1/2$. For
+$m=2$ and $\alpha>1/2$ the set $\Chat$ can be empty; for instance, with $n=2$
+and one instance won by each hypothesis, $p(a,b)=p(b,a)=3/4$, so that
+$\Chat=\emptyset$ for every $\alpha\ge 3/4$.
+\item[\textup{(iv)}] \emph{Tightness.} The bound in \textup{(i)} is attained:
+if $m=2$, $\varphi(b;Z)=1-\varphi(a;Z)$, $\theta(a)=1/2$ and $\alpha=2^{-n}$,
+then $\Prb(a\in\Chat)=1-\alpha$ exactly.
+\end{enumerate}
+\end{proposition}
+
+% NOTE ON THE BIBLIOGRAPHY.  The next paragraph cites four classical sources
+% whose keys are NOT in the agreed list.  Entries to add to references.bib
+% (journal, volume and pages as verified by the referee):
+%   @article{gupta1965multiple, author={Gupta, Shanti S.},
+%     title={On Some Multiple Decision (Selection and Ranking) Rules},
+%     journal={Technometrics}, volume={7}, number={2}, pages={225--245}, year={1965}}
+%   @article{hsu1981simultaneous, author={Hsu, Jason C.},
+%     title={Simultaneous Confidence Intervals for All Distances from the ``Best''},
+%     journal={The Annals of Statistics}, volume={9}, number={5}, pages={1026--1034}, year={1981}}
+%   @article{hsu1984constrained, author={Hsu, Jason C.},
+%     title={Constrained Simultaneous Confidence Intervals for Multiple Comparisons with the Best},
+%     journal={The Annals of Statistics}, volume={12}, number={3}, pages={1136--1144}, year={1984}}
+%   @article{finner2002partitioning, author={Finner, Helmut and Strassburger, Klaus},
+%     title={The Partitioning Principle: A Powerful Tool in Multiple Decision Theory},
+%     journal={The Annals of Statistics}, volume={30}, number={4}, pages={1194--1213}, year={2002}}
+The construction is classical, and we do not claim it as new. Keeping every
+candidate that is not significantly beaten in a level-adjusted pairwise
+comparison is the subset-selection rule of \citet{gupta1965multiple}; that only
+the $m-1$ comparisons with the true best can remove it, so that the correction
+is $m-1$ and not the number of pairs, is the idea behind the multiple
+comparisons with the best of \citet{hsu1981simultaneous,hsu1984constrained} and
+behind the partitioning principle of \citet{finner2002partitioning}. What is
+specific to circuits is the pairwise test. All hypotheses are scored on the
+same instances, so only disagreements carry information, and
+Theorems~\ref{thm:ident-power} and~\ref{thm:ident-lower} show that the number
+of instances needed to tell two circuits apart is governed by their
+discordance, not by their individual error rates.
+
+\begin{remark}[Scope of the guarantee]
+\label{rem:ident-scope}
+Proposition~\ref{prop:ident-validity} holds for a sample size fixed in advance,
+i.i.d.\ instances and a class fixed without looking at the evaluation sample.
+Four limits follow.
+\emph{(a) Ties.} Part~(i) concerns one maximiser at a time. In the example of
+part~(iv) both hypotheses are maximisers and one of them is missing from
+$\Chat$ with probability $2\alpha$; $\Chat_{\mathrm{all}}$ controls that event,
+at the price of a threshold $m$ times smaller.
+\emph{(b) Optional stopping.} The guarantee is lost if $n$ is increased until
+the set shrinks. For two exactly tied hypotheses that disagree on every
+instance, recomputing $p(a,b)$ after each instance and stopping at the first
+exclusion at $\alpha=0.05$ removes a given one of them with probability $0.245$
+within $200$ instances and $0.376$ within $2000$ (exact computation).
+\emph{(c) Templates.} When prompts are generated from a fixed list of
+templates, the statement concerns new fills of those templates and says nothing
+about new templates. Suppose that on each template one of two hypotheses
+succeeds on every prompt and the other fails on every prompt, each of the two
+being the successful one with probability $1/2$, independently across
+templates, so that they are tied over new templates. With $15$ templates and
+$20$ prompts per template the test at $\alpha=0.05$ then excludes a given one
+of them with probability $\Prb(\Bin(15,\tfrac12)\ge 9)=0.304$. A statement about new templates requires
+a test of the mean of the template-level differences, with templates as the
+units.
+\emph{(d) Conservativeness.} The coverage in part~(i) is at least $1-\alpha$
+and in general strictly larger, because the $p$-values are discrete and because
+of the union bound; part~(iv) is a case of equality.
+\end{remark}
+
+\begin{theorem}[Sample size that suffices to exclude a competitor]
+\label{thm:ident-power}
+In the setting of Definition~\ref{def:ident-set}, let $b,c\in\Cclass$ be fixed
+hypotheses with gap $\Delta=\theta(b)-\theta(c)>0$ and discordance $d=d(b,c)$,
+so that $0<\Delta\le d\le 1$. Let $t\in(0,1)$ be the threshold of the set,
+$0<\beta<1$, and
+\[
+\ell=\log(1/t),\qquad L=\log(2/\beta) .
+\]
+If
+\begin{equation}
+\label{eq:ident-n}
+n\ \ge\ \frac{2d}{\Delta^{2}}\big(\sqrt{\ell}+\sqrt{L}\,\big)^{2}
++\frac{2}{\Delta}\Big(\sqrt{\ell L}+\frac{L}{3}\Big),
+\end{equation}
+then
+\[
+\Prb\big(c\in\Chat_t\big)\ \le\ \Prb\big(p(c,b)>t\big)\ \le\ \beta .
+\]
+The right-hand side of \eqref{eq:ident-n} is at most
+$(2d+\Delta)\big(\sqrt{\ell}+\sqrt{L}\,\big)^{2}/\Delta^{2}$, so
+$n\ge(2d+\Delta)\big(\sqrt{\ell}+\sqrt{L}\,\big)^{2}/\Delta^{2}$ also suffices.
+For $\Chat$, $\ell=\log((m-1)/\alpha)$; for $\Chat_{\mathrm{all}}$,
+$\ell=\log(m(m-1)/\alpha)$.
+\end{theorem}
+
+\begin{corollary}[Exact identification]
+\label{cor:ident-exact}
+In the setting of Definition~\ref{def:ident-set}, suppose that $\cstar$ is the
+unique maximiser of $\theta$ over $\Cclass$, and for $c\neq\cstar$ let
+$\Delta_c=\theta(\cstar)-\theta(c)>0$ and $d_c=d(c,\cstar)$. Let $0<\beta<1$,
+$\ell=\log((m-1)/\alpha)$ and $L'=\log(2(m-1)/\beta)$. If
+\begin{equation}
+\label{eq:ident-n-exact}
+n\ \ge\ \max_{c\neq\cstar}\bigg[\frac{2d_c}{\Delta_c^{2}}\big(\sqrt{\ell}+\sqrt{L'}\,\big)^{2}
++\frac{2}{\Delta_c}\Big(\sqrt{\ell L'}+\frac{L'}{3}\Big)\bigg],
+\end{equation}
+then $\Prb\big(\Chat=\{\cstar\}\big)\ge 1-\alpha-\beta$. In particular it
+suffices that
+\[
+n\ \ge\ 4\,\max_{c\neq\cstar}\frac{2d_c+\Delta_c}{\Delta_c^{2}}\;
+\log\frac{2(m-1)}{\min(\alpha,\beta)} .
+\]
+\end{corollary}
+
+The leading term of \eqref{eq:ident-n} is
+$(2d/\Delta^{2})(\sqrt{\ell}+\sqrt{L}\,)^{2}$: what enters is the discordance
+of the pair, not the variance of either score. Two regimes are worth
+separating. A competitor that disagrees with $b$ often ($d$ of order one) needs
+of the order of $\log m/\Delta^{2}$ instances, the classical rate. A competitor
+that disagrees rarely and loses a fixed fraction of the disagreements
+($\Delta=\rho d$) needs of the order of $\log m/(\rho^{2}d)$ instances:
+inversely proportional to the disagreement rate. The comparator $b$ need not be
+the best hypothesis; a competitor may be removed soonest by a slightly better
+near-copy of itself, with which its discordance is small. The factor $\log m$
+enters through the Bonferroni threshold only.
+
+\begin{theorem}[Lower bounds]
+\label{thm:ident-lower}
+Let $\kl(q\,\|\,r)=q\log\frac{q}{r}+(1-q)\log\frac{1-q}{1-r}$ be the binary
+relative entropy and, for $0<\Delta\le d\le 1$, let
+\begin{equation}
+\label{eq:ident-info}
+I(\Delta,d)=d\,\kl\Big(\frac12+\frac{\Delta}{2d}\,\Big\|\,\frac12\Big),
+\qquad\text{so that}\qquad
+\frac{\Delta^{2}}{2d}\ \le\ I(\Delta,d)\ \le\ c\,\frac{\Delta^{2}}{2d},
+\end{equation}
+where $c=2\log 2<1.387$ in general and $c=6\log 3-8\log 2<1.047$ if
+$\Delta\le d/2$.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Identifying the best of $m$.} Let $m\ge 2$,
+$0<d\le 1/2$ and $0<\Delta\le d$. For $j=1,\dots,m$ let $P_j$ be the
+distribution of the score vector on $\{0,1\}^{m}$ under which an instance is
+\emph{easy} with probability $1-2d$, in which case every hypothesis scores $1$,
+and \emph{hard} otherwise, in which case the scores are independent,
+$\mathrm{Bernoulli}\big(\tfrac12+\tfrac{\Delta}{2d}\big)$ for hypothesis $j$
+and $\mathrm{Bernoulli}\big(\tfrac12\big)$ for the others; write $\Prb_j$ for
+probabilities when the $n$ instances are i.i.d.\ from $P_j$. Under $P_j$,
+hypothesis $j$ is the unique maximiser of $\theta$, and every other hypothesis
+has gap exactly $\Delta$ to it and discordance exactly $d$ with it. Let
+$p_0>1/m$. Any procedure, possibly randomised, that for every $j$ outputs the
+singleton $\{j\}$ with $\Prb_j$-probability at least $p_0$ needs
+\begin{equation}
+\label{eq:ident-lower-a}
+n\ \ge\ \frac{\kl(p_0\,\|\,1/m)}{2\,I(\Delta,d)}
+\ \ge\ \frac{d}{c\,\Delta^{2}}\,\big(p_0\log m-\log 2\big) .
+\end{equation}
+\item[\textup{(b)}] \emph{One competitor, any valid confidence set.} Let
+$m=2$ and $\Cclass=\{b,c\}$, and let $S$ be a set-valued procedure, possibly
+randomised, such that under every distribution of the scores each maximiser of
+$\theta$ belongs to $S$ with probability at least $1-\alpha$. Let $P$ be a
+distribution with gap $\Delta=\theta(b)-\theta(c)>0$ and discordance
+$d=d(b,c)$, and suppose that $c\in S$ with probability at most $\beta$ when the
+$n$ instances are i.i.d.\ from $P$, where $\alpha+\beta<1$. Then
+\begin{equation}
+\label{eq:ident-lower-b}
+n\ \ge\ \frac{\kl(\beta\,\|\,1-\alpha)}{I(\Delta,d)}
+\ \ge\ \frac{2d}{c\,\Delta^{2}}\Big((1-\beta)\log\frac{1}{\alpha}-\log 2\Big),
+\end{equation}
+and, if $\Delta<d$, also
+$n\ge 2\,\kl(1-\alpha\,\|\,\beta)\big/\big(d\log\frac{d^{2}}{d^{2}-\Delta^{2}}\big)$.
+For a class of any size $m\ge 2$ the same bounds hold when $\Delta<d$ and no
+hypothesis other than $b$ is more faithful than $c$ under $P$.
+\item[\textup{(c)}] \emph{Naming the better of two.} Let $P$ be as in
+\textup{(b)} and let $P^{\sigma}$ be its mirror image, in which the scores of
+$b$ and $c$ are exchanged. A procedure, possibly randomised, that names one of
+the two hypotheses, and names the less faithful one with probability at most
+$\delta<1/2$ both under $P$ and under $P^{\sigma}$, needs
+\begin{equation}
+\label{eq:ident-lower-c}
+n\ \ge\ \frac{\kl(1-\delta\,\|\,\delta)}{\Delta\log\frac{d+\Delta}{d-\Delta}}
+\ \ \text{if }\Delta<d,
+\qquad
+n\ \ge\ \frac{\log\big(1/(2\delta)\big)}{\log\big(1/(1-d)\big)}
+\ \ \text{if }d<1 .
+\end{equation}
+Here $\kl(1-\delta\,\|\,\delta)=(1-2\delta)\log\frac{1-\delta}{\delta}$, and
+for $\Delta\le d/2$ the first bound is at least
+\mbox{$\frac{d}{2\log 3\,\Delta^{2}}\,\kl(1-\delta\,\|\,\delta)$}.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:ident-lower} holds for every procedure, not only for $\Chat$.
+\emph{For one competitor} it matches Theorem~\ref{thm:ident-power} up to a
+constant: with $m=2$ and $\beta$ fixed, the right-hand side of
+\eqref{eq:ident-n} is $(2d/\Delta^{2})\log(1/\alpha)\,(1+o(1))$ as
+$\alpha\to 0$, while by \eqref{eq:ident-lower-b} no valid set can do with fewer
+than $(1-\beta)\log(1/\alpha)\,(1+o(1))/I(\Delta,d)$ instances; by
+\eqref{eq:ident-info} the two differ by a factor between $1/(1-\beta)$ and
+$c/(1-\beta)$. The limit is approached slowly; at $\alpha=0.05$ the two bounds
+are compared with the exact sample size in Remark~\ref{rem:ident-constants}.
+\emph{A concrete consequence:} two circuits that differ on one prompt in a
+hundred ($d=0.01$) cannot be separated by any valid set at $\alpha=0.05$ with
+power $0.9$ from fewer than $\kl(0.1\,\|\,0.95)/(d\log 2)=343$ prompts,
+whatever the gap, and not from fewer than $1817$ prompts if the less faithful
+circuit wins at least a quarter of the disagreements ($\Delta\le d/2$); a
+procedure that merely names the better circuit and errs with probability at
+most $0.05$ either way needs at least $230$.
+
+\begin{proposition}[The arg-max attains the bound of Theorem~\ref{thm:ident-lower}(a)]
+\label{prop:ident-argmax}
+In the setting of Theorem~\ref{thm:ident-lower}\textup{(a)} put $\lambda=2d$
+and $\eta=\Delta/(2d)$, and let $\hat\jmath$ be a maximiser of the sample mean
+$\thetahat_n$ over the class, ties being broken in an arbitrary way. Let
+$\varepsilon_1\in(0,1)$, and let $a\in(\tfrac12,\tfrac12+\eta)$ if
+$\eta<\tfrac12$ and $a=1$ if $\eta=\tfrac12$. Then, for every $j$,
+\begin{multline}
+\label{eq:ident-argmax}
+\Prb_j\big(\hat\jmath\neq j\big)\ \le\
+\exp\!\big(-2\varepsilon_1^{2}\lambda^{2}n\big)
++\exp\!\big(-2(\tfrac12+\eta-a)^{2}(1-\varepsilon_1)\lambda n\big)\\
++(m-1)\exp\!\big(-(1-\varepsilon_1)\lambda n\,\kl(a\,\|\,\tfrac12)\big),
+\end{multline}
+where the second term is omitted if $\eta=\tfrac12$. Consequently, for fixed
+$d$, $\Delta$ and $\varepsilon\in(0,1)$, if
+$n=n(m)\ge(1+\varepsilon)\log m\big/\big(2\,I(\Delta,d)\big)$ for every $m$,
+then $\max_{j\le m}\Prb_j(\hat\jmath\neq j)\to 0$ as $m\to\infty$.
+\end{proposition}
+
+\emph{For the best of $m$}, in the worst case over classes in which all $m-1$
+competitors have the same gap $\Delta$ and discordance $d\le 1/2$,
+Theorem~\ref{thm:ident-lower}(a) and Proposition~\ref{prop:ident-argmax}
+determine the sample size to first order: a success probability $p_0$ requires
+$(p_0\log m-\log 2)/(2I(\Delta,d))$ instances, and
+$(1+\varepsilon)\log m/(2I(\Delta,d))$ suffice for a success probability
+tending to one, where $\log m/(2I(\Delta,d))$ lies between $0.72$ and $1$ times
+$(d/\Delta^{2})\log m$. The arg-max names a winner but carries no guarantee.
+The set $\Chat$, which does, equals $\{\cstar\}$ with probability at least
+$1-\alpha-\beta$ once \eqref{eq:ident-n-exact} holds; on this family the
+right-hand side of \eqref{eq:ident-n-exact} is, in the limit $m\to\infty$ with
+$\alpha$ and $\beta$ fixed, between $8$ and $15$ times
+$\log m/(2I(\Delta,d))$, and more for moderate $m$. The factor $\log m$ of the
+Bonferroni correction is therefore unavoidable when many competitors are
+equally close; when a single competitor is close, \eqref{eq:ident-lower-b}
+requires $\log(1/\alpha)$ only.
+These limits are the statistical counterpart of the computational hardness of
+circuit discovery \citep{adolfi2025complexity}.
