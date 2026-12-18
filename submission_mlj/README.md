@@ -1,7 +1,7 @@
 # Submission to *Machine Learning* (Springer Nature)
 
-Regular paper (not the ECML PKDD journal track), submitted through SNAPP:
-<https://submission.springernature.com/new-submission/10994/3>.
+Regular paper (not the ECML PKDD journal track). The journal's submission system
+is SNAPP: <https://submission.springernature.com/new-submission/10994/3>.
 
 Everything here except the hand-written `MLJ_contribution_information_sheet.tex`
 and `cover_letter.tex` is generated from the paper sources in `../paper` by
@@ -25,8 +25,7 @@ and the `pypdf` module. Edit `../paper`, not the generated files, and rebuild.
 | `ESM_2.pdf` | Online Resource 2: technical supplement (154 pages); it opens with a table mapping each result of Appendix A to its number there | Supplementary material |
 
 `abstract.txt` holds the abstract as plain text for the form (245 words). The
-other form fields are in `submission_metadata.md`, and the remaining steps are
-in `SUBMISSION_CHECKLIST.md`.
+other form fields are in `submission_metadata.md`.
 
 ## How the build works
 

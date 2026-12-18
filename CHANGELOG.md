@@ -2,8 +2,8 @@
 
 ## Unreleased (second version)
 
-An independent audit of the first version (0.1.0, the archived release) was made
-on 2026-12-18. It found that several procedures are numerically broken or
+An audit of the first version (0.1.0, the archived release), carried out with
+language models, was made on 2026-12-18. It found that several procedures are numerically broken or
 statistically invalid, and that a number of statements in the first paper are
 contradicted by its own stored results. This section records what was found and
 what was done. Labels such as B4 or D13 are the item numbers of the audit.
