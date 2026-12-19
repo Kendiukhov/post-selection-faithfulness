@@ -20,9 +20,12 @@ paper/*.toc
 results/models/*.pt
 results/*.log
 
-# Cached per-instance score matrices are committed so that every statistical
-# result can be re-derived without a GPU.  The two largest are excluded; re-run
-# the corresponding script to rebuild them.
+# Cached per-instance score matrices are committed so that nearly every
+# statistical result can be re-derived without a GPU.  The one too large for the
+# repository (tt_b_scores.npz, 57 MB) is excluded; its checkpoint is not
+# committed either, so rebuild it with train_tiny_models.py --only b and then
+# tiny_score_matrices.py --which B (see README); a retrained model need not
+# reproduce it exactly.
 results/tiny/tt_b_scores.npz
 
 # raw agent transcripts of the reference-verification runs; the curated

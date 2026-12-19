@@ -58,6 +58,10 @@ def main() -> None:
     tex = re.sub(r"\\hypertarget\{[^}]*\}\{%\n", "", tex)
     tex = re.sub(r"\}\n(?=\\subsection|\\subsubsection|\\paragraph)", "\n", tex)
     tex = fix_tables(tex)
+    # longtable steps the table counter even without a caption (the \LTcaptype
+    # line removed above would have prevented it); give the number back.
+    tex = tex.replace("\\end{longtable}\n",
+                      "\\end{longtable}\n\\addtocounter{table}{-1}% no caption, so no number\n")
     tex = re.sub(r"(\\label\{protocol:[^}]*\})\}", r"\1", tex)
     tex = re.sub(r"\\(sub)*section\{([0-9]+)\. ", lambda m: m.group(0)[: m.group(0).index("{") + 1], tex)
     umap = {"α": "$\\alpha$", "γ": "$\\gamma$", "θ": "$\\theta$", "Δ": "$\\Delta$", "ε": "$\\varepsilon$", "≤": "$\\le$",

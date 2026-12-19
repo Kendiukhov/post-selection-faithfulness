@@ -292,6 +292,24 @@ These are errors of the text; the code and the stored results are as described.
   the first version's synthetic study for the methods that do not depend on the
   bootstrap backend and compares every stored number, to 1e-10.
 
+### Availability statements (2026-12-19)
+
+* The data and code availability statements, Appendix E and the declarations
+  of the journal manuscript said that `experiments/make_paper_assets.py`
+  regenerates every table and figure, and that the one score matrix left out of
+  the repository (`results/tiny/tt_b_scores.npz`) is rebuilt by
+  `experiments/tiny_score_matrices.py`. Corrected: that script makes every
+  figure, the eight tables of experimental results and nearly every
+  experimental number; `make_corrections.py` makes the table and numbers of
+  Appendix B; three tables are written by hand. The matrix's checkpoint is not
+  committed either, so a new matrix is made by retraining
+  (`train_tiny_models.py --only b`) and scoring (`tiny_score_matrices.py
+  --which B`); a retrained model may not reproduce it exactly. No script that
+  builds the paper reads it.
+* The uncaptioned table of the protocol appendix no longer takes a table number
+  (`make_protocol_appendix.py`), so the preprint's tables run from 1 to 12
+  without a gap.
+
 ## 0.1.0
 
 First public release: the library, the experiments and the paper.

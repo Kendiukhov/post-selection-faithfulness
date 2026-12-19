@@ -1,13 +1,17 @@
-"""Every number, table and figure of the paper, generated from stored results.
+"""Nearly every experimental number, the eight tables of experimental results
+and every figure of the second paper, generated from stored results.
 
     python experiments/make_paper_assets.py            # draft: missing inputs become "??"
     python experiments/make_paper_assets.py --strict   # final: any missing input is an error
 
-The text of the paper contains no hand-typed experimental number: each one is
-a LaTeX macro written here to ``paper/generated/numbers_v2.tex``.  A macro
-that the text uses and this script does not define makes the LaTeX build fail,
-and with ``--strict`` so does a result file that is missing.  Tables go to
-``paper/generated/tab_*.tex`` and figures to ``paper/figures``.
+Nearly every experimental number in the text is a LaTeX macro written here to
+``paper/generated/numbers_v2.tex``; a few are typed in the text.  A macro that
+the text uses and this script does not define makes the LaTeX build fail, and
+with ``--strict`` so does a result file that is missing.  Tables go to
+``paper/generated/tab_*.tex`` and figures to ``paper/figures``.  Not made
+here: the numbers and table of Appendix B (``make_corrections.py``), and three
+hand-written tables (the roadmap in ``paper/sections/experiments.tex``, and
+``paper/generated/tab_related_guarantees.tex`` and ``tab_tools.tex``).
 """
 
 from __future__ import annotations

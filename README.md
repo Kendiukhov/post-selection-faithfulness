@@ -4,7 +4,7 @@
 
 📄 **Paper:** [`paper/main_v2.pdf`](https://github.com/Kendiukhov/post-selection-faithfulness/blob/main/paper/main_v2.pdf) (preprint with Appendices A–G, 139 pp.)
 · technical supplement [`paper/supplement.pdf`](https://github.com/Kendiukhov/post-selection-faithfulness/blob/main/paper/supplement.pdf) (152 pp.)
-· journal manuscript [`submission_mlj/manuscript.pdf`](https://github.com/Kendiukhov/post-selection-faithfulness/blob/main/submission_mlj/manuscript.pdf) (47 pp.), with its Online Resources in [`submission_mlj/`](submission_mlj/)
+· journal manuscript [`submission_mlj/manuscript.pdf`](https://github.com/Kendiukhov/post-selection-faithfulness/blob/main/submission_mlj/manuscript.pdf) (48 pp.), with its Online Resources in [`submission_mlj/`](submission_mlj/)
 
 This is the second version of this work. The first version, *How Faithful Is the Circuit You
 Found? Post-Selection-Valid Confidence Bounds for Mechanistic Interpretability* (release 0.1.0,
@@ -31,7 +31,7 @@ are necessary or replaceable, what holds for new prompt templates, and how to ch
 | Analysis protocol, written before the confirmatory runs, with every amendment and its time (the times are the author's own record: the file was not deposited with a third party) | `PROTOCOL.md` |
 | Control circuits for the component trials; size calibration for a second model | `experiments/trial_controls.py`, `experiments/calibrate_sizes.py` |
 | Experiments and analyses | `experiments/` (see `experiments/README.md`) |
-| Nearly every number of the paper, and the tables and figures of its experiments, from stored results | `experiments/make_paper_assets.py`; Appendix B: `experiments/make_corrections.py`; Appendix D, from `PROTOCOL.md`: `experiments/make_protocol_appendix.py` (needs pandoc, at the path set by `PANDOC` at the top of the script) |
+| Nearly every experimental number of the paper, and the tables and figures of its experiments, from stored results | `experiments/make_paper_assets.py`; Appendix B: `experiments/make_corrections.py`; Appendix D, from `PROTOCOL.md`: `experiments/make_protocol_appendix.py` (needs pandoc, at the path set by `PANDOC` at the top of the script) |
 | Source of the preprint and the technical supplement | `paper/main_v2.tex`, `paper/supplement.tex`, `paper/sections/`, `paper/appendix/`, `paper/theory/` |
 | Journal manuscript, its two Online Resources and the files for the submission form | `submission_mlj/` (see `submission_mlj/README.md`) |
 | Tests | `tests/` |
@@ -49,7 +49,9 @@ cd paper && latexmk -pdf main_v2.tex && latexmk -pdf supplement.tex
 `make_paper_assets.py` redraws the figures only if matplotlib is installed
 (`pip install -e ".[experiments]"`); without it, it keeps the committed figures and reports
 `paper_parts module` as a missing input. The analyses that produce the stored outputs are
-listed, with their inputs, in `experiments/README.md`. The supplement takes its
+listed, with their inputs, in `experiments/README.md`. One score matrix of the first version,
+`results/tiny/tt_b_scores.npz`, is not in the repository; these commands do not need it, and
+[Reproducing the first paper](#reproducing-the-first-paper) says how to rebuild it. The supplement takes its
 cross-references from the paper, so build `main_v2.tex` first. The journal manuscript and its
 Online Resources are built from the same sources by `python scripts/build_mlj_submission.py`,
 which needs TeX Live and `pypdf` (see `submission_mlj/README.md`).
@@ -59,7 +61,9 @@ which needs TeX Live and `pypdf` (see `submission_mlj/README.md`).
 The first version is the paper in
 [`paper/main.pdf`](https://github.com/Kendiukhov/post-selection-faithfulness/blob/main/paper/main.pdf) (preprint, 26 pp.)
 and [`submission/manuscript.pdf`](https://github.com/Kendiukhov/post-selection-faithfulness/blob/main/submission/manuscript.pdf)
-(journal-formatted manuscript, 39 pp.). Its code and cached score matrices are release 0.1.0
+(journal-formatted manuscript, 39 pp.). Its code and cached score matrices (all but
+`results/tiny/tt_b_scores.npz`, which was never committed; see
+[Reproducing the first paper](#reproducing-the-first-paper)) are release 0.1.0
 (Git tag `release1`), archived at Zenodo ([`10.5281/zenodo.21891261`](https://doi.org/10.5281/zenodo.21891261)).
 
 ### Erratum
@@ -172,20 +176,21 @@ python experiments/ioi_analysis.py --scores results/ioi/ioi_scores.npz --out res
 python experiments/make_figures.py
 ```
 
+The one exception is `results/tiny/tt_b_scores.npz` (57 MB), which is excluded
+for size. The model checkpoints in `results/models/` are not committed either, so
+rebuild it with `python experiments/train_tiny_models.py --only b` followed by
+`python experiments/tiny_score_matrices.py --which B`. The original runs used a GPU, but
+both scripts also run on a CPU (about ten minutes together on an Apple M2 Pro); the second
+defaults to `--device mps`, so pass `--device cuda` or `--device cpu` elsewhere. A retrained
+model need not reproduce the original matrix exactly.
+
 Since the audit: the stored results were not produced by `run_all.sh` as written, and the
 bootstrap-based numbers were computed on the MPS backend, so a re-run on a CPU matches them only
-up to Monte-Carlo error (`CHANGELOG.md`, D18 and D25). The first command overwrites the committed
+up to Monte-Carlo error (`CHANGELOG.md`, D18 and D25). The `ioi_analysis.py` command overwrites the committed
 `results/ioi/ioi_analysis.json`, which Appendix B of the second paper also reads. `make_figures.py`
 (which `run_all.sh` also runs) wraps every table in `paper/generated/` in an `adjustbox`, the second
 version's included, after which `main_v2.tex` no longer builds; restore them with
 `git checkout paper/generated` before building it.
-
-The one exception is `results/tiny/tt_b_scores.npz` (57 MB), which is excluded
-for size. The model checkpoints in `results/models/` are not committed either, so
-rebuild it with `python experiments/train_tiny_models.py --only b` followed by
-`python experiments/tiny_score_matrices.py --which B` (GPU runs; the second script
-defaults to `--device mps`, so add `--device cuda` on a CUDA machine; a retrained model
-need not reproduce the stored matrix exactly).
 
 #### Set `OPENBLAS_NUM_THREADS=1`
 

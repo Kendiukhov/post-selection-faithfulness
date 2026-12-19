@@ -3,8 +3,9 @@
 Regular paper (not the ECML PKDD journal track). The journal's submission system
 is SNAPP: <https://submission.springernature.com/new-submission/10994/3>.
 
-Everything here except the hand-written `MLJ_contribution_information_sheet.tex`
-and `cover_letter.tex` is generated from the paper sources in `../paper` by
+Everything here except this README, Springer's files in `template/` and the
+hand-written `MLJ_contribution_information_sheet.tex`, `cover_letter.tex` and
+`submission_metadata.md` is generated from the paper sources in `../paper` by
 
 ```bash
 python scripts/build_mlj_submission.py
@@ -12,13 +13,15 @@ python scripts/build_mlj_submission.py
 
 Run it from the repository root. It needs TeX Live (pdflatex, bibtex, latexmk)
 and the `pypdf` module. Edit `../paper`, not the generated files, and rebuild.
+`submission_metadata.md` repeats the declarations, which the build script writes
+into the manuscript; after changing them there, update it to match.
 
 ## Files to upload
 
 | File | What it is | SNAPP item |
 |---|---|---|
 | `source_package.zip` | Flat LaTeX source: `manuscript.tex` (one file, bibliography pasted in), `references.bib`, `sn-jnl.cls`, `sn-apacite.bst`, `Fig1.pdf`–`Fig4.pdf` | Manuscript (LaTeX .zip) |
-| `manuscript.pdf` | The manuscript compiled from exactly those files (47 pages: text and declarations to p. 41, then references) | Compiled PDF, if the form asks for one |
+| `manuscript.pdf` | The manuscript compiled from exactly those files (48 pages: text and declarations to p. 41, then references) | Compiled PDF, if the form asks for one |
 | `cover_letter.pdf` | One-page cover letter | Cover letter |
 | `MLJ_contribution_information_sheet.pdf` | The journal's mandatory 1–2 page sheet | Upload as an additional file. SNAPP has no dedicated slot, and the cover letter mentions it |
 | `ESM_1.pdf` | Online Resource 1: Appendices A–G (106 pages) | Supplementary material |

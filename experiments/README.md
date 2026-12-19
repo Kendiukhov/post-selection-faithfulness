@@ -36,7 +36,7 @@ The table lists every `*.py` file present on 2026-12-18. A script that is not in
 | `lattice_scores.py` | second version | scores complete classes of circuits under counterfactual patching | |
 | `lm_common.py` | second version | shared plumbing for the language-model experiments (a module, not an experiment) | |
 | `make_corrections.py` | second version | numbers and table of the paper's appendix on corrections, from stored results | |
-| `make_paper_assets.py` | second version | numbers, tables and figures of the second paper, from stored results | |
+| `make_paper_assets.py` | second version | nearly every experimental number, the eight tables of experimental results and the figures of the second paper, from stored results | |
 | `paper_parts.py` | second version | second part of `make_paper_assets.py` (a module, not an experiment) | |
 | `pool_paths.py` | second version | discovery paths scored on a pool of templates | |
 | `rival_class.py` | second version | a class of rival circuits produced by repeated discovery runs | |

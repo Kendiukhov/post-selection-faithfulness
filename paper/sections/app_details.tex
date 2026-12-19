@@ -6,11 +6,13 @@ of $16$ heads and MLP layers of $4{,}096$ neurons ($408$ units at the coarse
 granularity, $98{,}688$ at the fine one); its weights were already on the
 machine, and it uses the templates screened on GPT-2 small. All prompts of a template have the same length,
 and a clean prompt and its corrupted twin have the same number of tokens and
-differ only at the critical positions. The code, the task files, the
-per-prompt score matrices (one is rebuilt by a script) and the script that
-regenerates every table and figure, and nearly every number, of this paper
-from them are in the repository (see the statement on data and code
-availability).
+differ only at the critical positions. The code, the task files and the
+per-prompt score matrices are in the repository, except for the $57$~MB matrix
+of the first version's small induction transformer, which is left out because
+of its size. The code includes the scripts that regenerate the figures, the
+tables of results and nearly every experimental number from the stored
+results; the availability statements at the end of the main text give the
+details.
 
 \paragraph{Tasks.}
 Each task file defines slots (names, objects, places, years, nouns of three

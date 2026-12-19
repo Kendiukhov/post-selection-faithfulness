@@ -1,8 +1,28 @@
-All code, the task files, the per-prompt score matrices, the analysis outputs,
-the protocol and its amendments, and the source of this paper are available at
-\url{https://github.com/Kendiukhov/post-selection-faithfulness}. The first version
-of this work is archived at Zenodo \citep[DOI: 10.5281/zenodo.21891261]{kendiukhov2026zenodo};
-its errors are listed in the repository's change log and in
-Appendix~\ref{app:corrections}. Every table and figure, and nearly every
-experimental number, in this paper is produced from the stored results by \texttt{experiments/make\_paper\_assets.py}
-without a GPU.
+All code, the task files, the per-prompt score matrices (all but one; see
+below), the analysis outputs, the protocol and its amendments, and the source
+of this paper are available at
+\url{https://github.com/Kendiukhov/post-selection-faithfulness}. Two scripts
+work from these stored results and need no GPU:
+\texttt{experiments/make\_paper\_assets.py} produces every figure, the eight
+tables of experimental results (Tables~\ref{tab:tasks}--\ref{tab:templates}
+and~\ref{tab:trials}--\ref{tab:nearbest}) and nearly every experimental number
+in this paper, and \texttt{experiments/make\_corrections.py} produces
+Table~\ref{tab:corrections} and the other numbers of
+Appendix~\ref{app:corrections}; Tables~\ref{tab:roadmap}, \ref{tab:related}
+and~\ref{tab:tools} are written by hand.
+
+The one score matrix not in the repository is the $57$~MB matrix of the first
+version's small induction transformer (the induction row of
+Table~\ref{tab:corrections}), left out because of its size. Neither script
+reads it; they read the stored outputs of the analyses that do, so it is
+needed only to rerun those analyses. The model's checkpoint is not in the
+repository either, so a new matrix is made by retraining the model with
+\texttt{experiments/train\_tiny\_models.py -{}-only b} and scoring it with
+\texttt{experiments/tiny\_score\_matrices.py -{}-which B}, as the repository's
+README describes; a retrained model may not reproduce the original matrix
+exactly.
+
+The first version of this work (paper, code and its cached score matrices,
+likewise without this one) is archived at Zenodo
+\citep[DOI: 10.5281/zenodo.21891261]{kendiukhov2026zenodo}; its errors are
+listed in the repository's change log and in Appendix~\ref{app:corrections}.

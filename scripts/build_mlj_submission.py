@@ -7,8 +7,8 @@ script turns it into
 * ``submission_mlj/manuscript.tex``: one flat file in the Springer Nature
   template (``sn-jnl``): main text, declarations and references.  Springer's
   submission compiler does not accept ``\\input``, so everything is inlined.
-* ``submission_mlj/Online_Resource_1.pdf``: Appendices A--G.
-* ``submission_mlj/Online_Resource_2.pdf``: the technical supplement.
+* ``submission_mlj/ESM_1.pdf`` (Online Resource 1): Appendices A--G.
+* ``submission_mlj/ESM_2.pdf`` (Online Resource 2): the technical supplement.
 * ``submission_mlj/source_package.zip``: the flat source to upload.
 
 The appendices are typeset once, together with the main text, in a "combined"
@@ -199,10 +199,10 @@ def shared_body() -> str:
         "the analyses, proposed and critiqued design options, derived and checked\n"
         "proofs, searched the literature and drafted text; they also acted as the\n"
         "separate reviewers that this article mentions (the design panel, the review\n"
-        "of the draft and the checks of Appendices~D, E and~G). Every table and\n"
-        "figure, and nearly every experimental number, is regenerated from the stored\n"
-        "results by \\texttt{experiments/make\\_paper\\_assets.py}; the engines that\n"
-        "produced those results were checked as described in Appendix~E.\n\n"
+        "of the draft and the checks of Appendices~D, E and~G). Every figure, every\n"
+        "table of results and nearly every experimental number is regenerated from the\n"
+        "stored results by the scripts named in the statement on code availability; the\n"
+        "engines that produced those results were checked as described in Appendix~E.\n\n"
         "\\subsection{Where the truth is known}",
         "start of Section 7.2")
     # Pointers into the technical supplement cite its items by number; the
@@ -503,19 +503,34 @@ transformers are trained by it. The only external artefacts are the publicly
 available GPT-2 small and GPT-2 medium checkpoints, obtained from the Hugging
 Face Hub. The task files, the per-prompt score matrices, the analysis outputs
 and the analysis protocol with its amendments are available at
-\url{{{REPO_URL}}}; the one score matrix too large for the repository (57~MB)
-is rebuilt by \texttt{{experiments/tiny\_score\_matrices.py}}. The first version
-of this work (paper, code and cached score matrices) is archived at Zenodo
+\url{{{REPO_URL}}}, with one exception: the 57~MB score matrix of the first
+version's small induction transformer (the induction row of
+Table~\ref{{tab:corrections}}), left out because of its size. The two scripts
+named under Code availability do not read it; they read the stored outputs of
+the analyses that do, so it is needed only to rerun those analyses. The
+model's checkpoint is not in the repository either, so a new matrix is made by
+retraining the model with
+\texttt{{experiments/train\_tiny\_models.py -{{}}-only b}} and scoring it with
+\texttt{{experiments/tiny\_score\_matrices.py -{{}}-which B}}, as the
+repository's README describes; a retrained model may not reproduce the original
+matrix exactly. The first version of this work (paper, code and its cached
+score matrices, likewise without this one) is archived at Zenodo
 (\url{{https://doi.org/{ZENODO_V1}}}).
 
 \bmhead{{Materials availability}}
 Not applicable.
 
 \bmhead{{Code availability}}
-All code and the source of the article are available at \url{{{REPO_URL}}},
-including the script that regenerates every table and figure, and nearly every
-experimental number, from the stored results without a GPU
-(\texttt{{experiments/make\_paper\_assets.py}}).
+All code and the source of the article are available at \url{{{REPO_URL}}}.
+Two scripts work from the stored results and need no GPU:
+\texttt{{experiments/make\_paper\_assets.py}} regenerates every figure, the
+eight tables of experimental results
+(Tables~\ref{{tab:tasks}}--\ref{{tab:templates}}
+and~\ref{{tab:trials}}--\ref{{tab:nearbest}}) and nearly every experimental
+number, and \texttt{{experiments/make\_corrections.py}} regenerates
+Table~\ref{{tab:corrections}} and the other numbers of
+Appendix~\ref{{app:corrections}}. Table~\ref{{tab:roadmap}} and
+Tables~\ref{{tab:related}} and~\ref{{tab:tools}} are written by hand.
 
 \bmhead{{Author contribution}}
 {AUTHOR_GIVEN} {AUTHOR_FAMILY}: conceptualization, methodology, software,
@@ -528,8 +543,8 @@ described in the AI declaration.
 System: large language models of Anthropic's Claude family (including Claude
 Opus 5.5), used in 2026 through the Claude Code agent environment, which let
 the models write and run code. Purpose and extent: the models implemented the
-software, including the code that draws every figure and table from the stored
-results; ran the experiments and analyses; proposed and critiqued design
+software, including the code that draws every figure and every table of
+results from the stored results; ran the experiments and analyses; proposed and critiqued design
 options; derived, revised and checked mathematical statements and proofs;
 searched for and checked the literature; drafted and edited text in all
 sections; and performed the separate checking and review passes that the
@@ -830,6 +845,17 @@ def main() -> None:
     statics = static_labels(cited & app_labels, combined)
     abstract = drop_comments(flatten("sections/abstract_mlj")).strip()
     ms = build_manuscript(to_template(body), macros, statics, abstract, supplement_macros(supp))
+    # The declarations also cite appendix tables (those of Appendix B, C and F),
+    # some of which the body does not cite: define their numbers too.
+    back_cited = set(re.findall(r"\\(?:ref|eqref|pageref)\{([^}]*)\}",
+                                ms.split("\\backmatter", 1)[1]))
+    extra = (back_cited - body_labels) & set(combined)
+    if extra - (cited & app_labels):
+        statics = static_labels((cited & app_labels) | extra, combined)
+        ms = build_manuscript(to_template(body), macros, statics, abstract, supplement_macros(supp))
+    undefined = back_cited - body_labels - set(combined)
+    if undefined:
+        raise SystemExit(f"the declarations cite undefined labels: {sorted(undefined)}")
     (BUILD / "manuscript.tex").write_text(ms)
     latexmk("manuscript.tex", BUILD)
     manuscript = aux_labels(BUILD / "manuscript.aux")
